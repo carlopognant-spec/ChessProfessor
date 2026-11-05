@@ -12,10 +12,15 @@ import { createRefinementWorkerClient } from '../lib/refinementWorkerClient.js'
 import { historyFromSan } from '../lib/analysisHistory.js'
 import { createPracticeEngineSession } from '../lib/practiceEngineSession.js'
 import { evaluationBarState } from '../lib/evaluationBar.js'
+import { cachedPositionAnalysis, rememberPositionAnalysis, enginePvRows } from '../lib/selectedPositionAnalysis.js'
 
 export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisArchiveData, savedAnalysis = null,
   practiceActive = false, onPracticeEngine, evaluationHost = null }) {
-  const { fen, analysisHistorySan: navigationHistorySan, moveHistorySan, baseFen, isExploring, boardOrientation } = useGame()
+  const { fen, analysisHistorySan: navigationHistorySan, moveHistorySan, baseFen, isExploring, boardOrientation, activeLineId, analysisPositionKey, rapidNavigation } = useGame()
+  const confirmedBranch = isExploring && activeLineId !== 'draft'
+  const [branchRequest, setBranchRequest] = useState(null)
+  const selectionRef = useRef(null)
+  selectionRef.current = { key: analysisPositionKey, isExploring }
   const [useSaved, setUseSaved] = useState(true)
   const savedMatches = useSaved && savedAnalysis?.baseFen === baseFen
     && JSON.stringify(savedAnalysis.moves) === JSON.stringify(navigationHistorySan)
@@ -150,11 +155,14 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
   fenRef.current = fen
   onEngineDataRef.current = onEngineData
 
-  const applyEngineData = useCallback((data, positionFen) => {
+  const applyEngineData = useCallback((data, positionFen, positionKey = null) => {
     if (!data || positionFen !== fenRef.current) return
+    if (positionKey ? selectionRef.current.key !== positionKey || !selectionRef.current.isExploring
+      : selectionRef.current.isExploring) return
     const normalized = {
       ...data,
       fen: positionFen,
+      positionKey,
       evalCp: normalizeEvalToWhite(data?.evalCp, positionFen.split(' ')[1] === 'b' ? 'black' : 'white'),
       mate: normalizeEvalToWhite(data?.mate, positionFen.split(' ')[1] === 'b' ? 'black' : 'white'),
     }
@@ -314,6 +322,14 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
   }, [isExploring, refinementWorker])
 
   useEffect(() => {
+    // Navigation never requests a branch search; every new position needs consent.
+    setBranchRequest(null)
+    setEvalData(null)
+    onEngineDataRef.current?.(null)
+    setEngineError('')
+  }, [analysisPositionKey])
+
+  useEffect(() => {
     if (!savedMatches) {
       if (!engineReady && !analysisEntriesRef.current.length) { publishAnalysis([]); setEvalData(null); onEngineData?.(null) }
       return
@@ -405,13 +421,15 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
   }, [isExploring, practiceActive, navigationHistorySan, baseFen, savedMatches, analysisPaused, applyEngineData, publishAnalysis, engineReady])
 
   useEffect(() => {
-    if (isExploring || practiceActive || savedMatches || !engineReady || !engineRef.current || engineRef.current.failure) return
+    if (practiceActive || !engineReady || !engineRef.current || engineRef.current.failure) return
+    const branch = confirmedBranch && branchRequest?.positionKey === analysisPositionKey && !branchRequest.paused
+    if (isExploring ? !branch : savedMatches) return
 
     setEvalData(null)
     onEngineData?.(null)
     setEngineError('')
 
-    if (navigationHistorySan.length > 0) {
+    if (!branch && navigationHistorySan.length > 0) {
       const cached = resolveEngineForFen(fen, currentView(analysisEntriesRef.current))
       if (cached?.lines?.length) {
         applyEngineData(cached, fen)
@@ -420,16 +438,24 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
       if (gameAnalyzingRef.current || refinementControllerRef.current) return
     }
 
-    if (analysisPaused || refinementControllerRef.current) return
+    if ((!branch && analysisPaused) || refinementControllerRef.current) return
+    const history = branch ? branchRequest.history : historyFromSan(baseFen, moveHistorySan)
+    const positionKey = branch ? analysisPositionKey : null
+    const cached = cachedPositionAnalysis(analysisSessionRef.current, fen, history, analysisEntriesRef.current)
+    if (cached) { applyEngineData(cached, fen, positionKey); return }
     const controller = new AbortController()
     const engine = engineRef.current
     positionControllerRef.current = controller
+    const selectionKey = analysisPositionKey
     const isActive = () => positionControllerRef.current === controller && !controller.signal.aborted
+      && selectionRef.current.key === selectionKey
     setAnalyzing(true)
 
-    engine.analyze(fen, ENGINE_CONFIG.nodes, ENGINE_CONFIG.multiPv, { history: historyFromSan(baseFen, moveHistorySan) })
+    engine.analyze(fen, ENGINE_CONFIG.nodes, ENGINE_CONFIG.multiPv, { history })
       .then((data) => {
-        if (isActive()) applyEngineData(data, fen)
+        if (!isActive()) return
+        rememberPositionAnalysis(analysisSessionRef.current, data)
+        applyEngineData(data, fen, positionKey)
       })
       .catch((error) => {
         if (isActive() && error?.name !== 'AbortError' && error?.message !== 'analysis superseded') {
@@ -448,9 +474,21 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
       if (positionControllerRef.current === controller) {
         positionControllerRef.current = null
         engine.cancel()
+        if (!gameAnalyzingRef.current) setAnalyzing(false)
       }
     }
-  }, [isExploring, practiceActive, fen, baseFen, moveHistorySan, navigationHistorySan, savedMatches, analysisPaused, applyEngineData, onEngineData, engineReady, currentView])
+  }, [isExploring, confirmedBranch, branchRequest, analysisPositionKey, practiceActive, fen, baseFen, moveHistorySan, navigationHistorySan, savedMatches, analysisPaused, applyEngineData, onEngineData, engineReady, currentView])
+
+  const requestBranchAnalysis = () => {
+    try {
+      const history = historyFromSan(baseFen, moveHistorySan)
+      setBranchRequest({ positionKey: analysisPositionKey, history, paused: false })
+      setEngineError('')
+      const cached = cachedPositionAnalysis(analysisSessionRef.current, fen, history, analysisEntriesRef.current)
+      if (cached) { applyEngineData(cached, fen, analysisPositionKey); return }
+      setAnalysisEnabled(true)
+    } catch (error) { setEngineError(error.message) }
+  }
 
   const interruptAnalysis = () => {
     gameControllerRef.current?.abort()
@@ -460,6 +498,7 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
     gameAnalyzingRef.current = false
     engineRef.current?.cancel()
     setAnalysisPaused(true)
+    if (confirmedBranch) setBranchRequest(request => request ? { ...request, paused: true } : request)
     setAnalyzing(false)
     if (engineLoading) {
       setAnalysisEnabled(false)
@@ -501,11 +540,13 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
     }
   }
 
-  const displayedData = !isExploring && evalData?.fen === fen ? evalData : null
+  const displayedData = evalData?.fen === fen && (isExploring
+    ? confirmedBranch && evalData.positionKey === analysisPositionKey : !evalData.positionKey) ? evalData : null
+  const pvRows = useMemo(() => enginePvRows(rapidNavigation ? null : displayedData), [displayedData, rapidNavigation])
   const gameAnalyzing = analyzing && gameAnalyzingRef.current
   const bar = evaluationBarState(displayedData, fen, boardOrientation)
 
-  const evaluationBar = <div className="engine-bar" role="img" data-orientation={boardOrientation}
+  const evaluationBar = <div className="engine-bar" role="img" data-orientation={boardOrientation} data-fen={displayedData?.fen} data-position-key={displayedData?.positionKey}
     aria-label={`Valutazione della posizione: ${displayedData ? bar.score : 'non disponibile'}; positivo per il Bianco, negativo per il Nero`}>
     <div className="engine-bar-fill" style={{ height: `${bar.bottomPercent}%` }} />
     <span className="engine-bar-score">{bar.score}</span>
@@ -513,7 +554,7 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
   return (
     <div className="engine-controls" aria-busy={engineLoading || analyzing || refinementWorking}>
       {evaluationHost ? createPortal(evaluationBar, evaluationHost) : evaluationBar}
-      <p className="engine-eval-label" data-fen={displayedData?.fen} role="status" aria-atomic="true">
+      <p className="engine-eval-label" data-fen={displayedData?.fen} data-position-key={displayedData?.positionKey} role="status" aria-atomic="true">
         {!analysisEnabled && !analysisPaused && (savedMatches
           ? (savedEntries[0]?.engine?.history ? 'Analisi salvata. ' : 'Analisi salvata senza storia della partita. Ricalcola per includere le ripetizioni. ')
           : 'Analisi non avviata.')}
@@ -526,7 +567,10 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
         {analysisEnabled && !engineLoading && !engineError && !analyzing && displayedData?.mate == null && displayedData?.evalCp == null && 'Nessuna valutazione disponibile.'}
       </p>
       {gameAnalyzing && <progress aria-label="Avanzamento analisi partita" max="100" value={progress} />}
-      {isExploring && <p role="status">Continuazione ipotetica: analisi automatica sospesa. La partita originale è conservata.</p>}
+      {isExploring && <p role="status">{confirmedBranch
+        ? 'Variante salvata: analizza la posizione selezionata. Valutazione senza classificazioni o spiegazioni automatiche.'
+        : 'Continuazione ipotetica: salva la variante per analizzarla. La partita originale è conservata.'}</p>}
+      {confirmedBranch && branchRequest?.paused && <p role="status">Analisi della posizione interrotta. Puoi riprenderla.</p>}
       {analysisPaused && !isExploring && <p role="status">Analisi interrotta. {analysisEntriesRef.current.length}/{navigationHistorySan.length} semimosse completate; i risultati sono conservati.</p>}
       {(analyzing || engineLoading) && !refinementJob && <button type="button" onClick={interruptAnalysis}>Interrompi analisi</button>}
       {analysisPaused && !isExploring && !engineFailed && !engineLoading && <button type="button" onClick={() => {
@@ -534,16 +578,21 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
         setAnalysisPaused(false)
         setAnalysisEnabled(true)
       }}>Riprendi analisi</button>}
-      {!analysisEnabled && !analysisPaused && (
+      {confirmedBranch && !analyzing && !engineLoading && !engineFailed && <button type="button" disabled={rapidNavigation}
+        onClick={requestBranchAnalysis}>{branchRequest?.paused ? 'Riprendi analisi' : 'Avvia analisi'}</button>}
+      {!isExploring && !analysisEnabled && !analysisPaused && (
         <div>
           {!assetsCached && <p className="notice">La prima analisi scarica circa 100 MB. Il motore viene conservato nella cache di questo browser, se disponibile.</p>}
           <button type="button" disabled={isExploring} onClick={() => { setUseSaved(false); setAnalysisEnabled(true) }}>Avvia analisi</button>
         </div>
       )}
       {cacheNote && <p className="notice">{cacheNote}</p>}
-      {!refinementPlan && !refinementJob && rawEntries.length > 0 && rawEntries.length === navigationHistorySan.length
+      {pvRows.length > 0 && <ol className="engine-lines" aria-label="Linee Stockfish" data-fen={displayedData.fen} data-position-key={displayedData.positionKey}>
+        {pvRows.map(row => <li key={row.multipv}><strong>{row.score}</strong> {row.san}</li>)}
+      </ol>}
+      {!isExploring && !refinementPlan && !refinementJob && rawEntries.length > 0 && rawEntries.length === navigationHistorySan.length
         && <p role="status">Preparazione delle verifiche…</p>}
-      {(refinementPlan || refinementJob || refinementNote) && <div className="analysis-refinement">
+      {!isExploring && (refinementPlan || refinementJob || refinementNote) && <div className="analysis-refinement">
         <button type="button" disabled={isExploring || analyzing || refinementJob !== null || engineFailed || !refinementPlan?.selectedPlies.length}
           onClick={() => startRefinement({}, 'Nessuna mossa dubbia da approfondire.', refinementPlan)}>
           Approfondisci le mosse dubbie{refinementPlan?.selectedPlies.length ? ` (${refinementPlan.selectedPlies.length})` : ''}

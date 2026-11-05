@@ -1,0 +1,24 @@
+{
+  "lot": "P02.2-SIC-05",
+  "completed": [
+    {
+      "id": "sicilian:chekhover-nf6",
+      "side": "w",
+      "plies": 10
+    },
+    {
+      "id": "sicilian:chekhover-nf6",
+      "side": "b",
+      "plies": 10
+    },
+    {
+      "id": "sicilian:chekhover-early-bd7",
+      "side": "w",
+      "plies": 10
+    }
+  ],
+  "exercise": "practice:sicilian:chekhover-nf6",
+  "legacyProgressPreserved": true,
+  "workerStarted": false,
+  "errors": []
+}

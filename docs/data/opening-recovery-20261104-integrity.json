@@ -1,0 +1,23 @@
+{
+  "snapshot": "C:\\Users\\carlo\\Documents\\ChessProfessor-checkpoints\\20261104-204645Z-openings-recovery",
+  "filesCompared": 2503,
+  "unchanged": 2492,
+  "approvedExistingChanges": [
+    "docs/data/opening-commentary-coverage.json",
+    "docs/data/opening-coverage.json",
+    "docs/OPENING-COMMENTARY-COVERAGE.md",
+    "docs/OPENING-COVERAGE.md",
+    "src/lib/openingJourneys.js",
+    "src/lib/openingPracticalLibrary.js",
+    "tests/opening-chekhover-roadmap.test.js",
+    "tests/opening-full-notes.test.js",
+    "tests/opening-move-review.test.js",
+    "tests/opening-sicilian-roadmap.test.js",
+    "tests/opening-zaitsev-roadmap.test.js"
+  ],
+  "unexpectedChanges": [],
+  "historicalRecoveredFilesVerified": 21,
+  "openingBookSha256": "7a0187a755c4c566e8aeb541b81477a2fa98708621256135624bd06b2655513c",
+  "head": "808c0aa2a924af52322b1feb48788b0f8fa125e6",
+  "branch": "work/grande-candidate-20261030"
+}

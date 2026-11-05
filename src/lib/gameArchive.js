@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js'
+import { parsePgnDocument, pgnArchiveIdentity } from './pgnDocument.js'
 import { isAnalysisCurrent } from './analysisMetadata.js'
 import { refinementFor } from './analysisRefinement.js'
 import {mergeGrandeProof} from './grandeProofs.js'
@@ -10,12 +11,9 @@ export const ARCHIVE_SCHEMA_VERSION = 1
 export const ANALYSIS_SCHEMA_VERSION = 1
 
 export function describePgn(pgn) {
-  const game = new Chess()
-  game.loadPgn(pgn)
-  const moves = game.history()
-  if (!moves.length) throw new Error('La partita non contiene mosse.')
-  const headers = game.getHeaders()
-  return { pgn: game.pgn(), moves, headers, baseFen: headers.FEN ?? new Chess().fen() }
+  const document = parsePgnDocument(pgn)
+  return { pgn: document.sourcePgn, moves: document.moves, headers: { ...document.headers, Result: document.result },
+    baseFen: document.baseFen, document }
 }
 
 export function validatedAnalysis(pgn, entries = []) {
@@ -109,7 +107,7 @@ export function createGameArchive(options = {}) {
     async save({ pgn, title, analysisEntries = [] }) {
       const document = describePgn(pgn)
       if (!crypto?.subtle) throw new Error('Per salvare le partite apri l’app tramite HTTPS o localhost.')
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(document.pgn))
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pgnArchiveIdentity(document.document)))
       const id = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
       const entries = validatedAnalysis(document.pgn, analysisEntries)
       if (entries.length !== analysisEntries.length) throw new Error('L’analisi non corrisponde alla partita: salvataggio annullato.')
@@ -120,7 +118,7 @@ export function createGameArchive(options = {}) {
             const previous = request.result
             const now = new Date().toISOString()
             const record = {
-              ...previous, id, schemaVersion: ARCHIVE_SCHEMA_VERSION, pgn: document.pgn,
+              ...previous, id, schemaVersion: ARCHIVE_SCHEMA_VERSION, pgn: document.pgn, pgnDocument: document.document,
               title: title?.trim() || previous?.title || `${document.headers.White || 'Bianco'} – ${document.headers.Black || 'Nero'}`,
               players: { white: document.headers.White ?? '?', black: document.headers.Black ?? '?' },
               date: document.headers.Date ?? '?', result: document.headers.Result ?? '*',

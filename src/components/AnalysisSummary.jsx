@@ -69,7 +69,7 @@ function Traceability({ row }) {
 }
 
 export default function AnalysisSummary({ entries = [], onPractice }) {
-  const { fen, moveHistorySan, analysisHistorySan, isExploring, rapidNavigation } = useGame()
+  const { fen, moveHistorySan, analysisHistorySan, isExploring, rapidNavigation, activeLineId } = useGame()
   const summary = useMemo(() => buildAnalysisSummary(entries), [entries])
   const row = !isExploring && summary.rows.find(entry => entry.ply === moveHistorySan.length && entry.fenAfter === fen)
   return <section className="analysis-summary" aria-label="Resoconto analisi">
@@ -82,7 +82,7 @@ export default function AnalysisSummary({ entries = [], onPractice }) {
               <button type="button" onClick={() => onPractice({ ply: row.ply, side: row.side })}>Riprova posizione {row.ply}</button>}
             {!rapidNavigation && <Traceability row={row} />}
           </div> : <div className="explanation-empty"><h2>{moveHistorySan.length === 0 ? 'Posizione iniziale' : 'Mossa selezionata'}</h2>
-            <p className="notice">{isExploring ? 'Continuazione ipotetica: nessuna classificazione della partita originale viene applicata alle nuove mosse.' : moveHistorySan.length === 0 ? 'Scegli una mossa della partita per scoprirne le idee.' : 'Avvia o completa l’analisi per leggere la spiegazione di questa mossa.'}</p></div>}
+            <p className="notice">{isExploring ? `${activeLineId === 'draft' ? 'Continuazione ipotetica' : 'Variante salvata'}: nessuna classificazione della partita originale viene applicata alle nuove mosse.` : moveHistorySan.length === 0 ? 'Scegli una mossa della partita per scoprirne le idee.' : 'Avvia o completa l’analisi per leggere la spiegazione di questa mossa.'}</p></div>}
         </section>
         <h2 className="notation-heading">Partita</h2>
         <MoveList entries={entries} />

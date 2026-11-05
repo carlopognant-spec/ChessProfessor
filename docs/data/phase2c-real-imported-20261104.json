@@ -1,0 +1,221 @@
+{
+  "mainlinePlies": 6,
+  "cacheReused": true,
+  "archivedPrefixReusedWithoutEngine": true,
+  "pgnUnchanged": true,
+  "importedFen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+  "nestedFen": "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+  "searched": [
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+    "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+    "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+    "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+    "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+    "rnbqkb1r/pppppppp/5n2/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2"
+  ],
+  "workers": [
+    "/ChessProfessor/stockfish-19.0.0-single.js"
+  ],
+  "commands": [
+    {
+      "command": "uci",
+      "at": 1397.5
+    },
+    {
+      "command": "setoption name Threads value 1",
+      "at": 2664.199999999255
+    },
+    {
+      "command": "setoption name Hash value 16",
+      "at": 2664.199999999255
+    },
+    {
+      "command": "isready",
+      "at": 2664.199999999255
+    },
+    {
+      "command": "ucinewgame",
+      "at": 2738.099999997765
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 2738.199999999255
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 2738.199999999255
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "at": 2738.199999999255
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 2738.199999999255
+    },
+    {
+      "command": "ucinewgame",
+      "at": 3441.5
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 3441.5
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 3441.5
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves e2e4",
+      "at": 3441.5
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 3441.5
+    },
+    {
+      "command": "ucinewgame",
+      "at": 4088.699999999255
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 4088.699999999255
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 4088.699999999255
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves e2e4 e7e5",
+      "at": 4088.699999999255
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 4088.699999999255
+    },
+    {
+      "command": "ucinewgame",
+      "at": 4687.599999997765
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 4687.599999997765
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 4687.599999997765
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves e2e4 e7e5 g1f3",
+      "at": 4687.699999999255
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 4687.699999999255
+    },
+    {
+      "command": "ucinewgame",
+      "at": 5355.199999999255
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 5355.199999999255
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 5355.29999999702
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves e2e4 e7e5 g1f3 b8c6",
+      "at": 5355.29999999702
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 5355.29999999702
+    },
+    {
+      "command": "ucinewgame",
+      "at": 5975.29999999702
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 5975.29999999702
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 5975.29999999702
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves e2e4 e7e5 g1f3 b8c6 f1b5",
+      "at": 5975.29999999702
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 5975.29999999702
+    },
+    {
+      "command": "ucinewgame",
+      "at": 6631.5
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 6631.5
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 6631.5
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves e2e4 e7e5 g1f3 b8c6 f1b5 a7a6",
+      "at": 6631.5
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 6631.599999997765
+    },
+    {
+      "command": "ucinewgame",
+      "at": 7991.79999999702
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 7991.79999999702
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 7991.79999999702
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves d2d4 d7d5 c2c4",
+      "at": 7991.79999999702
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 7991.79999999702
+    },
+    {
+      "command": "ucinewgame",
+      "at": 9075.29999999702
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 9075.29999999702
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 9075.29999999702
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves d2d4 g8f6 c2c4",
+      "at": 9075.29999999702
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 9075.29999999702
+    }
+  ],
+  "mismatches": []
+}

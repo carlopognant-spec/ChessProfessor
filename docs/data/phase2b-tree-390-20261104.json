@@ -1,0 +1,9 @@
+{
+  "width": 390,
+  "mainlineUnchanged": true,
+  "nestedFen": "rnbqk1nr/pppp1ppp/8/2b1p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3",
+  "savedPgn": "[Event \"User variants\"]\n[Result \"0-1\"]\n\n1. e4 {opening} e5\n(1... c5)\n 2. Nf3\n(2. Bc4 2... Nf6\n(2... Bc5)\n)\n Nc6 3. Bb5 a6 0-1 {original result comment}",
+  "roundtrip": true,
+  "draftExcludedUntilSaved": true,
+  "errors": []
+}

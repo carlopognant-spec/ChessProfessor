@@ -66,13 +66,13 @@ describe('branching opening curriculum',()=>{
       expect(fetch).toHaveBeenCalledTimes(1)
       fetch.mockRejectedValueOnce(Error('offline'))
       const b=new Chess();b.move('e4')
-      expect(await openingFrequencies(b.fen())).toEqual({status:'unavailable'})
+      expect(await openingFrequencies(b.fen())).toMatchObject({status:'unavailable',reason:'network',retryAt:expect.any(Number)})
       fetch.mockResolvedValueOnce({ok:true,json:async()=>({white:0,draws:0,black:0,moves:[]})})
       b.move('e5');expect(await openingFrequencies(b.fen())).toEqual({status:'empty'})
       fetch.mockResolvedValueOnce({ok:false,status:401})
-      b.move('Nf3');expect(await openingFrequencies(b.fen())).toEqual({status:'unavailable'})
+      b.move('Nf3');expect(await openingFrequencies(b.fen())).toMatchObject({status:'unavailable',reason:'http-401',retryAt:expect.any(Number)})
       const calls=fetch.mock.calls.length
-      b.move('Nc6');expect(await openingFrequencies(b.fen())).toEqual({status:'unavailable'})
+      b.move('Nc6');expect(await openingFrequencies(b.fen())).toMatchObject({status:'unavailable',reason:'http-401',retryAt:expect.any(Number)})
       expect(fetch).toHaveBeenCalledTimes(calls)
     }finally{fetch.mockRestore()}
   })

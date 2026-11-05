@@ -507,9 +507,25 @@ button:focus-visible {
 .notation-table td { padding: .15rem; border-top: 1px solid #443b2e; }
 .analysis-shell .notation-table .move-button { display: block; width: 100%; min-width: 0; margin: 0; padding: .4rem; font-size: .85rem; text-align: left; border-color: transparent; }
 .analysis-shell [aria-current="step"] { background: #594521; color: #fff0c9; border-color: #e0bc67; }
+.notation-branch { margin: .2rem 0 .2rem .35rem; padding-left: .35rem; border-left: 2px solid #77623f; min-width: 0; }
+.notation-branch > summary { padding: .5rem .15rem; font-size: .78rem; cursor: pointer; overflow-wrap: anywhere; }
+.notation-branch.branch-active { border-left-color: #e0bc67; }
+.notation-branch-row > td { padding: 0 !important; }
+.notation-branch .notation-table { font-size: .78rem; }
+.notation-draft { padding: .5rem; border-top: 1px dashed #a38957; font-size: .8rem; }
+.notation-draft p { margin: .25rem 0; color: var(--bone-dim); }
+.variant-actions, .draft-moves { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
+.variant-actions button, .draft-moves button { font-size: .8rem; padding: .45rem; }
+@media (max-width: 760px) {
+  .notation-branch { margin-left: .15rem; padding-left: .15rem; }
+  .analysis-shell .notation-table .move-button, .variant-actions button, .draft-moves button { min-height: 40px; }
+}
 .game-totals, .engine-workspace, .practice-workspace { border-top: 1px solid #594a34; margin-top: .75rem; }
 .engine-controls { font-size: .8rem; }
 .engine-controls button { margin: .2rem .3rem .2rem 0; }
+.engine-lines { padding-left: 1.5rem; font-size: .8rem; overflow-wrap: anywhere; }
+.engine-lines li { margin: .4rem 0; }
+.engine-lines strong { color: var(--bone); margin-right: .35rem; }
 .practice-launcher { align-items: center; gap: .4rem; }
 .game-notice { color: var(--bone-dim); font-size: .8rem; }
 .game-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }

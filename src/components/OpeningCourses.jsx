@@ -4,7 +4,7 @@ import {familyJourneys} from '../lib/openingJourneys.js'
 import {normalizeOpeningQuery} from '../lib/openingLibrary.js'
 import practicalCases from '../lib/openingPracticalLibrary.js'
 
-export default function OpeningCourses({family,onFamily,onStart,onCatalog,progress}){
+export default function OpeningCourses({family,onFamily,onStart,onCatalog,progress,reviewSection}){
   const [query,setQuery]=useState('')
   const [variantQuery,setVariantQuery]=useState('')
   useEffect(()=>setVariantQuery(''),[family])
@@ -17,6 +17,7 @@ export default function OpeningCourses({family,onFamily,onStart,onCatalog,progre
   const exercises=guide?practicalCases.entries.filter(item=>item.family===guide.id):[]
   return <main className="opening-library opening-courses">
     <header className="opening-course-header"><div><p className="opening-eyebrow">PERCORSI DI APERTURA</p><h1>{guide?guide.title:'Quale apertura vuoi studiare?'}</h1><p>{guide?'Parti dalle basi, poi affronta le risposte alternative.':'Un’apertura, più strutture da riconoscere e giocare.'}</p></div><button onClick={onCatalog}>Catalogo completo</button></header>
+    {reviewSection}
     {guide?<>
       <button className="opening-back-link" onClick={()=>onFamily(null)}>← Tutte le aperture</button>
       <p className="opening-small">Inizia dalla linea principale: al termine il corso ti riporta ai bivi per affrontare le altre varianti. Puoi anche scegliere direttamente un percorso qui sotto.</p>

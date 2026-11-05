@@ -1,0 +1,29 @@
+{
+  "lot": "P02.2-SIC-06",
+  "completed": [
+    {
+      "id": "sicilian:early-g6-bc4",
+      "side": "w",
+      "plies": 14
+    },
+    {
+      "id": "sicilian:early-g6-bc4",
+      "side": "b",
+      "plies": 14
+    },
+    {
+      "id": "sicilian:early-a6",
+      "side": "w",
+      "plies": 10
+    },
+    {
+      "id": "sicilian:early-e5",
+      "side": "w",
+      "plies": 10
+    }
+  ],
+  "exercise": "practice:sicilian:early-g6-bc4",
+  "legacyProgressPreserved": true,
+  "workerStarted": false,
+  "errors": []
+}

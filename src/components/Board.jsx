@@ -29,7 +29,7 @@ function Arrow({ arrow }) {
 }
 
 export default function Board({ id = 'study-board', editorPiece = null, displayFen, onEditorSquare, analysisEntries = [], engineData = null, evaluationSlot = null }) {
-  const { fen, moveHistorySan, navigationHistorySan, applyMove, boardOrientation, rapidNavigation, isExploring } = useGame()
+  const { fen, moveHistorySan, navigationHistorySan, applyMove, boardOrientation, rapidNavigation, isExploring, analysisPositionKey } = useGame()
   const [moveFrom, setMoveFrom] = useState(null)
   const [optionSquares, setOptionSquares] = useState({})
   const [userArrows, setUserArrows] = useState([])
@@ -63,11 +63,13 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
   const squareStyles = useMemo(() => ({ ...reviewSquareStyles, ...optionSquares }), [reviewSquareStyles, optionSquares])
 
   const analysisEngine = useMemo(
-    () => resolveEngineForFen(boardFen, analysisEntries, engineData),
-    [analysisEntries, engineData, boardFen],
+    () => isExploring
+      ? engineData?.fen === boardFen && engineData.positionKey === analysisPositionKey ? engineData : null
+      : resolveEngineForFen(boardFen, analysisEntries, engineData?.positionKey ? null : engineData),
+    [analysisEntries, engineData, boardFen, isExploring, analysisPositionKey],
   )
   const engineArrows = useMemo(() => {
-    if (rapidNavigation || isExploring || editorPiece !== null) return []
+    if (rapidNavigation || editorPiece !== null) return []
     if (reviewingGame && review?.entry.isBookMove && !['mistake', 'blunder'].includes(review.entry.classification)) return []
     const primary = analysisEngine?.lines?.find(line => (line.multipv ?? 1) === 1)
     return buildEngineArrows(primary ? [primary] : [])
@@ -185,7 +187,7 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
     <>
     <div className="board-with-evaluation">
     {evaluationSlot}
-    <div className="board-stage" ref={boardStage} tabIndex={-1} aria-label="Scacchiera di analisi" data-fen={boardFen} data-orientation={boardOrientation}>
+    <div className="board-stage" ref={boardStage} tabIndex={-1} aria-label="Scacchiera di analisi" data-fen={boardFen} data-position-key={analysisPositionKey} data-orientation={boardOrientation}>
       <Chessboard options={chessboardOptions} />
       {engineArrowSegments.length > 0 && (
         <svg className="engine-arrow-overlay" data-fen={boardFen} viewBox="0 0 100 100" aria-label="Migliore mossa nella posizione mostrata">

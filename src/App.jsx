@@ -23,7 +23,7 @@ const OpeningLibrary = lazy(() => import('./components/OpeningLibrary.jsx'))
 const EDITOR_AVAILABLE = false
 
 function AppContent({ active = true }) {
-  const { fen, moveHistorySan, navigationHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation } = useGame()
+  const { fen, moveHistorySan, navigationHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId } = useGame()
   const [opening, setOpening] = useState(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [evaluationHost, setEvaluationHost] = useState(null)
@@ -160,15 +160,16 @@ function AppContent({ active = true }) {
   }
 
   const handleOpenArchive = record => {
-    closePractice()
     const document = describePgn(record.pgn)
-    if (!importPgn(record.pgn)) throw new Error('PGN salvato non valido.')
     const entries = archiveAnalysisStatus(record) === 'current' ? reclassifyAnalysisMoves(record.analysisEntries) : []
+    const legacyEntries = entries.length ? entries : prepareLegacyPracticeEntries(record.analysisEntries ?? [])
+    if (!importPgn(record.pgn)) throw new Error('PGN salvato non valido.')
+    closePractice()
     setSavedAnalysis(entries.length ? { entries, moves: document.moves, baseFen: document.baseFen } : null)
     setAnalysisEntries(entries)
     setArchiveEntries(entries)
     // Old scores only select candidates; practice still requires fresh engine evidence.
-    setLegacyPracticeEntries(entries.length ? entries : prepareLegacyPracticeEntries(record.analysisEntries ?? []))
+    setLegacyPracticeEntries(legacyEntries)
     setEngineData(null)
     setGameNotice('Partita aperta dall’archivio.')
     setPgnInput(record.pgn)
@@ -223,7 +224,7 @@ function AppContent({ active = true }) {
                 onEditorSquare={handleEditorSquare} analysisEntries={analysisEntries} engineData={engineData}
                 evaluationSlot={<div className="board-evaluation" ref={setEvaluationHost} />} />
               {isExploring && <div className="exploration-notice" role="status">
-                <p>Continuazione ipotetica. PGN, risultato e analisi originali restano invariati.</p>
+                <p>{activeLineId === 'draft' ? 'Continuazione ipotetica. PGN, risultato e analisi originali restano invariati.' : 'Variante salvata nella partita. Salva anche nell’archivio prima di chiudere. Mainline e risultato originali restano invariati.'}</p>
                 <button type="button" onClick={returnToGame}>Torna alla partita</button>
               </div>}
             </section>

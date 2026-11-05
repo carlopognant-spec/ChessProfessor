@@ -1,0 +1,13 @@
+{
+  "fixture": "Derived 87-ply prefix, not original incident",
+  "trustedKeydowns": 240,
+  "mainlinePlies": 87,
+  "branchPlies": 12,
+  "metrics": {
+    "moveCalls": 0,
+    "frames": 197,
+    "maxFrameGapMs": 55.59999999999991,
+    "maxLongTaskMs": 53
+  },
+  "errors": []
+}
