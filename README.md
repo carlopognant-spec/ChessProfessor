@@ -11,7 +11,9 @@ scacchiera interattiva, motore Stockfish lato client, database Lichess,
 analisi automatica e classificazione delle semimosse.
 
 Riferimento operativo attuale: [consegna tecnica del 5 novembre](docs/PROJECT-HANDOFF-20261105.md),
-con directory permanente, fasi PGN/RAV 2A–2C, aperture 3A–3D e verifiche.
+con directory permanente, fasi PGN/RAV 2A–2C, aperture 3A–3F e verifiche.
+La [fase 3E locale](docs/OPENING-GAME-REPERTOIRE-3E-20261105.md) collega partite e repertori con esercizi su conferma e riuso dell'SRS.
+Il [collaudo integrato 3F](docs/INTEGRATED-UX-3F-20261105.md) verifica i flussi desktop/mobile e la protezione dei salvataggi falliti; checkpoint e residui P0 sono descritti nell'handoff.
 L'[handoff del 9 ottobre](HANDOFF-2026-10-09.md) e le descrizioni storiche del
 classificatore più sotto restano documenti di provenienza.
 

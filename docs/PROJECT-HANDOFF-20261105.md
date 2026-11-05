@@ -1,11 +1,11 @@
 # ChessProfessor — consegna tecnica del 5 novembre 2026
 
-Questo è il riferimento operativo per il passaggio a un nuovo agente, inizialmente Antigravity. I rapporti precedenti descrivono verifiche storiche; non sostituiscono il controllo dei sorgenti e della worktree corrente. Non ripartire da zero e non avviare la fase 3E.
+Questo è il riferimento operativo per il passaggio a un nuovo agente, inizialmente Antigravity. Le fasi **3A–3F sono completate**: recovery, allenamento guidato, SRS locale, repertori personali, confronto partita/repertorio e collaudo integrato. Leggere [il rapporto 3E](OPENING-GAME-REPERTOIRE-3E-20261105.md) e [il rapporto 3F](INTEGRATED-UX-3F-20261105.md), che conservano le verifiche e lo stato Git di quelle fasi prima del presente consolidamento. Non ripartire da zero e non avviare altre fasi senza nuova autorizzazione.
 
 ## Identità del progetto e Git
 
 - Directory operativa definitiva: `C:\Users\carlo\Documents\ChessProfessor\worktrees\grande-candidate-20261030`.
-- Branch: `work/grande-candidate-20261030`. Ultimo commit locale di consolidamento: il commit che contiene questo documento; risolverne lo SHA con `git log -1 --format="%H %s"`. Il suo parent è `808c0aa2a924af52322b1feb48788b0f8fa125e6`. Lo SHA effettivo e il contenuto sono registrati anche nella verifica esterna del checkpoint finale, senza un secondo commit autoreferenziale.
+- Branch: `work/grande-candidate-20261030`. Ultimo commit locale di consolidamento: il commit che contiene questo aggiornamento, messaggio `Checkpoint ChessProfessor: game repertoire training and integrated UX fixes`; risolverne lo SHA con `git log -1 --format="%H %s"`. Parent: `71709a1b1d89354e76e637b540b78263649528cb`, precedente consolidamento fino alla 3D. Lo SHA effettivo e i file inclusi sono registrati in `postcommit-verification.json` nel checkpoint 3E–3F sotto indicato: evita un secondo commit autoreferenziale.
 - Linked worktree gestita dal repository principale `C:\Users\carlo\Desktop\ChessProfessor\.git`. Il checkout sul Desktop e le altre worktree restano indipendenti; il Desktop non è la directory da aprire per questa consegna. La worktree dipende ancora da quel Git common directory: non cancellarlo o spostarlo separatamente.
 - Vecchia posizione, esclusivamente storica: `C:\Users\carlo\AppData\Local\Temp\chessprofessor-grande-candidate-20261030`. La migrazione usa `git worktree move`, non una copia del puntatore `.git`.
 - `main` iniziale: `23834bdc135610bfeae71ac3f1c48f192572573f`; non deve cambiare. Non sono autorizzati push, pull/fetch non necessari, merge, rebase o deploy. L'unico commit di questa consegna non autorizza commit futuri.
@@ -46,6 +46,12 @@ Grande V3 è una baseline da preservare, non un nuovo incarico di ricerca. Conse
 
 `repertoireCourses` è l'adattatore verso allenamento e SRS esistenti. Sequenze identiche conservano l'identità dopo rinomina, commenti e riordino; nuove sequenze ricevono identità nuove. Eliminazioni con conferma e `deletedAt`, revisioni precedenti e storico conservati. Non associare progressi per indice nell'elenco o per sola FEN. Le sessioni di contenuti cambiati/eliminati vengono rifiutate senza sovrascriverle.
 
+### Confronto partita/repertorio e collaudo 3E–3F
+
+`RepertoireComparison` confronta la mainline della partita con i repertori scelti, distingue deviazioni proprie, risposte avversarie non preparate e trasposizioni prudenti. Le RAV analitiche non diventano mosse giocate. `repertoireStudy.js` conserva solo gli esercizi confermati esplicitamente, con provenienza e revisione esatte; conferma e confronto non creano risultati SRS. Il completamento effettivo riusa sessioni, aiuti, valutazione automatica/correzione facoltativa e «Ripassa oggi» esistenti. Revoche o modifiche della fonte non trasferiscono né cancellano lo storico.
+
+La fase 3F ha provato l'intero percorso desktop/mobile in profili isolati, comprese RAV annidate, reload, ripresa assistita, trasposizioni, esercizio confermato e calendario. Il P1 riprodotto sul salvataggio fallito è stato corretto con autorizzazione esplicita e ricollaudato: `useRepertoireWorkspace` protegge il reload quando repertori o selezioni restano in memoria; l'editor mantiene lo stato non salvato e permette il retry. I pulsanti globali riprovano la stessa copia senza nuove revisioni o eventi SRS. Gli archivi inizialmente illeggibili restano in sola lettura. Formati, scheduler e contenuti pubblicati invariati.
+
 ## Persistenza utente: separata dal repository
 
 | Dato | Storage |
@@ -54,6 +60,7 @@ Grande V3 è una baseline da preservare, non un nuovo incarico di ricerca. Conse
 | Sessione interrotta | localStorage `chessprofessor.opening-session.v1` |
 | Eventi e calendario SRS | localStorage `chessprofessor.opening-srs.v1` |
 | Repertori, documenti e revisioni personali | localStorage `chessprofessor.personal-repertoires.v1` |
+| Esercizi da partite confermati dall'utente (3E) | localStorage `chessprofessor.repertoire-study.v1` |
 | Progressi del ripasso degli errori | localStorage `chessprofessor.review-practice.v1` |
 | Orientamento/preferenza scacchiera | localStorage `chessprofessor.board-view.v1` |
 | Partite, PGN/RAV e analisi salvate | IndexedDB `chessprofessor-games`, store `games` |
@@ -63,13 +70,13 @@ Questi dati **non sono inclusi nel commit o nel backup dei sorgenti**. Nessun da
 Esportazione separata sicura, da effettuare volontariamente nell'origin originale:
 
 1. Salvare esplicitamente documenti/partite e completare o conservare la sessione. Dall'interfaccia esportare ogni PGN importante; gli export PGN conservano i contenuti, non SRS, preferiti o tutti i metadati di analisi.
-2. Nei DevTools, Application/Storage, copiare **soltanto** i valori grezzi delle sei chiavi sopra in un JSON locale, mantenendo nomi e stringhe originali; annotare origin e data. Non esportare tutto localStorage, cookie, credenziali o il profilo browser.
+2. Nei DevTools, Application/Storage, copiare **soltanto** i valori grezzi delle sette chiavi sopra in un JSON locale, mantenendo nomi e stringhe originali; annotare origin e data. Non esportare tutto localStorage, cookie, credenziali o il profilo browser.
 3. Per conservare anche le analisi dell'archivio, aprire in lettura il solo store `games` del database indicato ed esportarne i record JSON completi (`getAll()` in una transazione `readonly`); conservare ID, PGN, documenti e metadati senza conversioni. Se il database non esiste, non crearne uno per il backup. Controllare conteggio e leggibilità del JSON e confrontare i PGN importanti con quelli scaricati dall'app.
 4. Conservare i file personali fuori dal repository e dai report pubblici. Prima di importare in un altro origin, validare formato/versione in un profilo isolato ed effettuare un backup dello storage di destinazione. Non sovrascrivere automaticamente i progressi esistenti. Un import completo dei progressi non è una funzione UI implementata: occorre una procedura separatamente autorizzata e verificata.
 
 ## Verifiche e comandi
 
-Prima del commit: **138 test unitari mirati passati**, nove file, inclusi integrità dei 309 corsi/esercizi, PGN/RAV, navigazione, analisi di posizione, sessioni, SRS e repertori. La consegna esterna `final-verification.json` nel checkpoint registra le verifiche post-migrazione, lo SHA finale e le differenze rispetto al manifest. Non confondere queste verifiche con le prove storiche dettagliate nei rapporti 2A–3D.
+Nel consolidamento precedente fino alla 3D: 138 unitari mirati, nove file; `final-verification.json` nel vecchio checkpoint registra quella consegna e la migrazione. Per il consolidamento corrente 3E–3F sono stati rieseguiti **165 unitari mirati, 11 file, tutti passati (6,29 s)**, inclusi integrità dei 309 corsi/esercizi, confronto, selezioni confermate, persistenza personale, sessioni/SRS e PGN/RAV. **16 test browser 3E–3F passati insieme (1,9 minuti)**, compresi entrambi i viewport, conferme/revoche, retry e protezione del reload con storage fallito. **Build passata (7,44 s)**, con il noto avviso chunk oltre 500 kB. Dettagli in `qa-results.json` e `postcommit-verification.json` del checkpoint. Non è stata eseguita la suite generale. Non confondere queste prove con le misure storiche dei rapporti 2A–3F.
 
 Da PowerShell nella directory definitiva:
 
@@ -86,7 +93,9 @@ L'ultimo comando avvia il server in primo piano, fino a Ctrl+C. URL d'esempio `h
 
 ```powershell
 npx.cmd vite build --config scripts/qa-no-env-build.config.js
-npx.cmd vitest run tests/opening-recovery.test.js tests/pgn-document.test.js tests/pgn-tree-editing.test.js tests/pgn-tree-navigation.test.js tests/selected-position-analysis.test.js tests/opening-training-session.test.js tests/opening-srs.test.js tests/personal-repertoires.test.js tests/personal-training-srs.test.js
+npx.cmd vitest run tests/repertoire-comparison.test.js tests/repertoire-study.test.js tests/opening-recovery.test.js tests/pgn-document.test.js tests/pgn-tree-editing.test.js tests/pgn-tree-navigation.test.js tests/selected-position-analysis.test.js tests/opening-training-session.test.js tests/opening-srs.test.js tests/personal-repertoires.test.js tests/personal-training-srs.test.js
+npx.cmd playwright test --config scripts/qa-repertoire-comparison.config.js --max-failures=1
+npx.cmd playwright test --config scripts/qa-integrated-ux.config.js --max-failures=1
 npx.cmd playwright test --config scripts/qa-personal-repertoires.config.js --grep 'create, preview RAV|personal branch|black all-line|reload preserves color|automatic review, optional|deletion requires' --max-failures=1
 npx.cmd playwright test --config scripts/qa-variation-tree.config.js --grep 'imported nested RAV selection|free game mainline|old format archive' --max-failures=1
 git diff --check
@@ -98,17 +107,28 @@ Non avviare indiscriminatamente `npm test`, suite browser generali, pipeline dei
 
 ## Backup, recupero e residui intenzionali
 
-Checkpoint completo di consolidamento: `C:\Users\carlo\Documents\ChessProfessor-checkpoints\20261105-120930Z-final-consolidation`. Il primo snapshot contiene **2.546 file, 292.788.626 byte**, manifest SHA-256, diff/stato Git, riferimenti e bundle verificato tramite clone bare indipendente e `git fsck --full`. Le aggiunte successive conservano il nuovo commit e l'esito della migrazione, senza sovrascrivere lo snapshot iniziale. Leggere `RESTORE.md`, i manifest e `final-verification.json` di quel checkpoint prima di un recupero.
+Checkpoint corrente 3E–3F: `C:\Users\carlo\Documents\ChessProfessor-checkpoints\20261105-173601Z-consolidation-3e-3f`. Contiene lo snapshot iniziale con manifest SHA-256, i dieci P0 separati in `p0/files`, diff e riferimenti precedenti, bundle prima/dopo il commit, overlay documentale finale e verifiche di ripristino. Leggere `RESTORE.md`, `manifest.json`, `p0-manifest.json` e `postcommit-verification.json`. Il ripristino del solo bundle recupera il codice committato, ma **non** i dieci P0: occorre applicare anche le copie separate e verificarne i checksum. Il controllo indipendente ricostruisce entrambe le parti in una directory nuova del checkpoint.
+
+Checkpoint precedente fino alla 3D, intatto: `C:\Users\carlo\Documents\ChessProfessor-checkpoints\20261105-120930Z-final-consolidation`. Il suo snapshot contiene 2.546 file, 292.788.626 byte, manifest SHA-256 e bundle; i relativi `RESTORE.md` e `final-verification.json` documentano quella consegna storica.
 
 Esclusi dipendenze, build, cache e report runtime rigenerabili, puntatore `.git` e nomi sensibili. Nessuna configurazione locale ignorata necessaria è stata trovata; il solo nome `.env.example` non è stato letto/coperto come file sciolto e rimane nella storia Git. `node_modules` viene conservato dallo spostamento della worktree. Il backup non è una copia remota e non sostituisce l'esportazione dei dati browser.
 
 Checkpoint precedenti, intatti: `20261105-113541Z-personal-repertoires-3d`, `20261104-230502Z-opening-srs-3c` e gli altri snapshot elencati nei rapporti. Ripristinare da bundle in una **directory nuova**, poi applicare soltanto i file locali necessari seguendo il manifest; non copiare un vecchio puntatore `.git` e non sovrascrivere una worktree esistente.
 
-Restano deliberatamente non committati e devono essere preservati, perché anteriori alle fasi 2A–3D:
+Restano deliberatamente esclusi dal commit e preservati byte per byte i seguenti dieci P0 preesistenti. Non includerli o pulirli automaticamente:
 
-- `p0-resource-lifecycle.spec.js`: una modifica della destinazione delle evidenze.
-- `docs/STABILITY-CHECKPOINT-20261104.md` e `scripts/qa-stability-checkpoint.config.js`.
-- `docs/data/long-mainline-return-checkpoint-20261104.json`, `p0-long-game-checkpoint-20261104-real.json`, `p0-long-game-checkpoint-20261104.json`, `p0-resource-lifecycle-checkpoint-20261104.json`, `rea-stability-checkpoint-20261104.evidence.json`, `rea-stability-checkpoint-20261104.png`, `variant-integrity-checkpoint-20261104.json`.
+| File P0 | Stato Git dopo il consolidamento |
+| --- | --- |
+| `p0-resource-lifecycle.spec.js` | Modificato, non in staging; destinazione evidenze configurabile |
+| `docs/STABILITY-CHECKPOINT-20261104.md` | Non tracciato |
+| `scripts/qa-stability-checkpoint.config.js` | Non tracciato |
+| `docs/data/long-mainline-return-checkpoint-20261104.json` | Non tracciato |
+| `docs/data/p0-long-game-checkpoint-20261104-real.json` | Non tracciato |
+| `docs/data/p0-long-game-checkpoint-20261104.json` | Non tracciato |
+| `docs/data/p0-resource-lifecycle-checkpoint-20261104.json` | Non tracciato |
+| `docs/data/rea-stability-checkpoint-20261104.evidence.json` | Non tracciato |
+| `docs/data/rea-stability-checkpoint-20261104.png` | Non tracciato |
+| `docs/data/variant-integrity-checkpoint-20261104.json` | Non tracciato |
 
 Le evidenze `phase2a-*`, `phase2b-*`, `phase2c-*` e quelle delle aperture sono invece parte del consolidamento. `variant-integrity-checkpoint.spec.js` è incluso perché adattato alle fasi 2A/2B e usato dalle rispettive configurazioni. I rapporti storici mantengono i vecchi percorsi come provenienza, non come istruzioni operative.
 
@@ -116,6 +136,7 @@ Le evidenze `phase2a-*`, `phase2b-*`, `phase2c-*` e quelle delle aperture sono i
 
 - SRS locale v1 non calibrato scientificamente; una sessione attiva e nessuna sincronizzazione/conciliazione tra schede o dispositivi.
 - Storico e revisioni crescono; errori di quota sono segnalati ma non esiste eliminazione automatica o ripristino grafico dei contenuti cancellati.
+- Lo storage è locale: il retry richiede che torni disponibile. `beforeunload` riduce il rischio di perdita delle modifiche in memoria ma non garantisce avvisi durante chiusure forzate, crash o senza precedente interazione; salvare o esportare prima di uscire. Nessuna conciliazione delle scritture concorrenti è stata aggiunta.
 - Repertori personali: PGN singolo per documento, inizio standard, scacchi standard; massimo 200.000 byte, 3.000 nodi, 300 semimosse, 256 linee e 24 livelli RAV. Correzioni/rimozioni tramite PGN verificato; niente import collettivo di più partite.
 - Grammatica PGN: costrutti non supportati rifiutati esplicitamente; nessun appiattimento silenzioso delle varianti.
 - La build segnala ancora chunk oltre 500 kB. Nessun benchmark generale, audit screen reader o verifica di provider/cloud è implicito nel consolidamento.
@@ -130,8 +151,8 @@ Queste capacità dipendono dal client: skill sotto il profilo utente, strumenti 
 
 ## Primo avvio con Antigravity
 
-1. Aprire **soltanto** la directory definitiva sopra indicata; leggere questo documento, poi `OPENING-RECOVERY-20261104.md`, `OPENING-TRAINING-3B-20261104.md`, `OPENING-SRS-3C-20261105.md`, `OPENING-REPERTOIRES-3D-20261105.md`. Per il PGN leggere i tre rapporti `PHASE2A-*`, `PHASE2B-*`, `PHASE2C-*` quando serve. I vecchi handoff di ottobre sono storici.
-2. Verificare branch, SHA e `git worktree list`; confrontarli con `final-verification.json` nel checkpoint. Il Git common directory deve ancora essere quello sul Desktop. Confrontare i residui intenzionali con l'elenco sopra, senza pulirli.
+1. Aprire **soltanto** la directory definitiva sopra indicata; leggere questo documento e i rapporti 3E/3F collegati in apertura, poi `OPENING-RECOVERY-20261104.md`, `OPENING-TRAINING-3B-20261104.md`, `OPENING-SRS-3C-20261105.md`, `OPENING-REPERTOIRES-3D-20261105.md` quando serve. Per il PGN leggere i tre rapporti `PHASE2A-*`, `PHASE2B-*`, `PHASE2C-*`. I vecchi handoff di ottobre sono storici.
+2. Verificare branch, SHA e `git worktree list`; confrontarli con `postcommit-verification.json` nel checkpoint corrente. Il Git common directory deve ancora essere quello sul Desktop. Confrontare i dieci P0 con l'elenco e il manifest separato, senza pulirli.
 3. Controllare versioni e strumenti già presenti; usare i comandi mirati sopra, senza reinstallare. Aprire l'URL della worktree corretta e verificare notazione RAV, «Ripassa oggi» e «I miei repertori»; HTTP 200 da solo non prova che il server serva la copia corretta.
 4. Verificare che i file corrispondano ai manifest, che il bundle sia valido e che la migrazione non abbia cambiato gli altri branch. Non interpretare un vecchio rapporto come una nuova misura.
-5. Primo incarico consigliato: **ricognizione in sola lettura** di stato Git, disponibilità strumenti e funzioni visibili, con elenco delle differenze rispetto alla consegna. Nessuna modifica, installazione, ricerca Stockfish o fase 3E. Chiedere a Carlo il successivo incarico prima di sviluppare.
+5. Primo incarico consigliato: **ricognizione in sola lettura** di stato Git, disponibilità strumenti e funzioni visibili del ciclo 3A–3F consolidato. Nessuna modifica, installazione, ricerca Stockfish o ulteriore fase. Chiedere a Carlo il successivo incarico prima di sviluppare.

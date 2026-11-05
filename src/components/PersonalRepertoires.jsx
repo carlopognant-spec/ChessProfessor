@@ -35,7 +35,7 @@ export default function PersonalRepertoires({ state, onChange, onTrain, onBack, 
   const index = useMemo(() => draft ? indexPgnTree(draft.document) : null, [draft?.document])
   const entry = index?.nodes.get(nodeId)
   const fen = entry?.node.fenAfter ?? draft?.document.baseFen
-  const dirty = Boolean(draft && draft.source !== draft.saved)
+  const dirty = Boolean(draft && (draft.source !== draft.saved || !readOnly && storageError))
   const previewCurrent = draft && draft.source === draft.document.sourcePgn
   const visibleLibrary = ALL_OPENING_JOURNEYS.filter(course =>
     `${course.title} ${course.family}`.toLocaleLowerCase('it').includes(libraryQuery.toLocaleLowerCase('it')))

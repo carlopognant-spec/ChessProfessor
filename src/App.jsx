@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { GameProvider, useGame } from './context/GameContext.jsx'
 import Board from './components/Board.jsx'
 import OpeningPanel from './components/OpeningPanel.jsx'
@@ -17,13 +17,27 @@ import { archiveAnalysisStatus, createGameArchive, describePgn } from './lib/gam
 import { reclassifyAnalysisMoves } from './lib/reviewMoves.js'
 import { setPieceAtFen } from './lib/positionEditor.js'
 import { getKeyboardNavigationTarget, resolveAnalysisEntryForPosition } from './lib/analysisPresentation.js'
+import { parsePgnDocument } from './lib/pgnDocument.js'
+import { useRepertoireWorkspace } from './lib/useRepertoireWorkspace.js'
+import RepertoireComparison from './components/RepertoireComparison.jsx'
 
 const OpeningLibrary = lazy(() => import('./components/OpeningLibrary.jsx'))
 // The editor implementation remains available for a future advanced entry point.
 const EDITOR_AVAILABLE = false
 
-function AppContent({ active = true }) {
-  const { fen, moveHistorySan, navigationHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId } = useGame()
+function AppContent({ active = true, workspace, onTrainStudy }) {
+  const { fen, moveHistorySan, navigationHistorySan, analysisHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId } = useGame()
+  const [comparisonOpen, setComparisonOpen] = useState(false)
+  const [archiveSource, setArchiveSource] = useState(null)
+  const comparisonPgn = comparisonOpen ? exportPgn() : null
+  const comparisonDocument = useMemo(() => comparisonPgn?.trim() ? parsePgnDocument(comparisonPgn, { allowEmpty: true }) : null, [comparisonPgn])
+  const comparisonArchiveId = comparisonDocument && archiveSource?.mainline === JSON.stringify([comparisonDocument.baseFen, comparisonDocument.moves]) ? archiveSource.id : null
+  function navigateComparison(ply) {
+    returnToGame()
+    loadMoveSequence(analysisHistorySan.slice(0, ply))
+    boardSection.current?.scrollIntoView({ block: 'start' })
+    boardSection.current?.focus({ preventScroll: true })
+  }
   const [opening, setOpening] = useState(null)
   const [chatOpen, setChatOpen] = useState(false)
   const [evaluationHost, setEvaluationHost] = useState(null)
@@ -140,6 +154,7 @@ function AppContent({ active = true }) {
       setArchiveEntries([])
       setEngineData(null)
       setSavedAnalysis(null)
+      setArchiveSource(null)
       setLegacyPracticeEntries([])
       finishImport()
     } catch (error) {
@@ -148,6 +163,7 @@ function AppContent({ active = true }) {
   }
 
   const handleResetGame = () => {
+    setArchiveSource(null)
     closePractice()
     resetGame()
     setPgnError('')
@@ -164,6 +180,7 @@ function AppContent({ active = true }) {
     const entries = archiveAnalysisStatus(record) === 'current' ? reclassifyAnalysisMoves(record.analysisEntries) : []
     const legacyEntries = entries.length ? entries : prepareLegacyPracticeEntries(record.analysisEntries ?? [])
     if (!importPgn(record.pgn)) throw new Error('PGN salvato non valido.')
+    setArchiveSource({ id: record.id, mainline: JSON.stringify([document.baseFen, document.moves]) })
     closePractice()
     setSavedAnalysis(entries.length ? { entries, moves: document.moves, baseFen: document.baseFen } : null)
     setAnalysisEntries(entries)
@@ -230,6 +247,10 @@ function AppContent({ active = true }) {
             </section>
             <section className="panel review-column" aria-label="Analisi e spiegazioni" ref={reviewSection} tabIndex={-1}>
               <AnalysisSummary entries={analysisEntries} onPractice={startPractice} />
+              <button type="button" disabled={!analysisHistorySan.length} aria-expanded={comparisonOpen}
+                onClick={() => setComparisonOpen(open => !open)}>Confronta con il repertorio</button>
+              {comparisonOpen && comparisonDocument && <RepertoireComparison document={comparisonDocument}
+                archiveId={comparisonArchiveId} workspace={workspace} onNavigate={navigateComparison} onTrain={onTrainStudy} />}
               <details className="board-settings"><summary>Vista e suoni</summary>
                 <BoardOrientationControls />
                 <MoveSound moves={moveHistorySan} timeline={navigationHistorySan} rapid={rapidNavigation} editing={editing} />
@@ -295,6 +316,8 @@ function AppContent({ active = true }) {
 }
 
 export default function App() {
+  const workspace = useRepertoireWorkspace()
+  const [trainingRequest, setTrainingRequest] = useState(null)
   const [section, setSection] = useState(() => window.location.hash === '#aperture' ? 'openings' : 'analysis')
   const [libraryVisited, setLibraryVisited] = useState(section === 'openings')
   useEffect(() => {
@@ -312,8 +335,21 @@ export default function App() {
         <a href="#partita" aria-current={section === 'analysis' ? 'page' : undefined}>Partita e analisi</a>
         <a href="#aperture" aria-current={section === 'openings' ? 'page' : undefined}>Biblioteca aperture</a>
       </nav>
-      <div hidden={section !== 'analysis'}><AppContent active={section === 'analysis'} /></div>
-      {libraryVisited && <div hidden={section !== 'openings'}><Suspense fallback={<p className="notice">Caricamento biblioteca…</p>}><OpeningLibrary /></Suspense></div>}
+      {!workspace.readOnly && workspace.repertoireError && <p className="notice" role="alert">
+        Repertori non salvati: le modifiche sono solo in memoria.{' '}
+        <button type="button" onClick={() => workspace.saveRepertoires(workspace.repertoires)}>Riprova salvataggio dei repertori</button>
+      </p>}
+      {!workspace.studyReadOnly && workspace.studyError && <p className="notice" role="alert">
+        Allenamenti non salvati: le modifiche sono solo in memoria.{' '}
+        <button type="button" onClick={() => workspace.saveStudy(workspace.study)}>Riprova salvataggio degli allenamenti</button>
+      </p>}
+      <div hidden={section !== 'analysis'}><AppContent active={section === 'analysis'} workspace={workspace}
+        onTrainStudy={course => { setTrainingRequest({ id: crypto.randomUUID(), courseId: course.id }); setLibraryVisited(true); setSection('openings'); window.location.hash = '#aperture' }} /></div>
+      {libraryVisited && <div hidden={section !== 'openings'}><Suspense fallback={<p className="notice">Caricamento biblioteca…</p>}>
+        <OpeningLibrary workspace={workspace} trainingRequest={trainingRequest} onTrainingHandled={success => {
+          setTrainingRequest(null)
+          if (!success) { setSection('analysis'); window.location.hash = '#partita' }
+        }} /></Suspense></div>}
     </GameProvider>
   )
 }

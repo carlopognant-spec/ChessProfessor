@@ -7,7 +7,8 @@ import OpeningCourses from './OpeningCourses.jsx'
 import OpeningBranchPanel from './OpeningBranchPanel.jsx'
 import OpeningTurnReview from './OpeningTurnReview.jsx'
 import PersonalRepertoires from './PersonalRepertoires.jsx'
-import {PERSONAL_REPERTOIRES_KEY,emptyRepertoires,validateRepertoires,repertoireCourses} from '../lib/personalRepertoires.js'
+import {repertoireCourses} from '../lib/personalRepertoires.js'
+import {ConfirmedRepertoireStudies} from './RepertoireComparison.jsx'
 import {OpeningDueReviews,OpeningReviewResult} from './OpeningSrs.jsx'
 import {OPENING_SRS_KEY,emptyOpeningSrs,validateOpeningSrs,recordOpeningReview,localDay,dueOpeningItems} from '../lib/openingSrs.js'
 import {openingTurnReview} from '../lib/openingMoveReview.js'
@@ -26,23 +27,11 @@ const traps=OPENING_TRAPS.map(trap=>{const b=new Chess();b.loadPgn(trap.pgn);ret
 const numbered=moves=>moves.map((san,i)=>(i%2===0?`${Math.floor(i/2)+1}. `:'')+san).join(' ')
 const publishedCourses=[...ALL_OPENING_JOURNEYS,...practicalCases.entries]
 
-export default function OpeningLibrary(){
-  const initialRepertoires=useRef(undefined)
-  if(initialRepertoires.current===undefined){
-    try{initialRepertoires.current={state:validateRepertoires(JSON.parse(localStorage.getItem(PERSONAL_REPERTOIRES_KEY)))}}
-    catch{initialRepertoires.current={state:emptyRepertoires(),error:true}}
-  }
-  const [repertoires,setRepertoires]=useState(initialRepertoires.current.state)
-  const [repertoireStorageError,setRepertoireStorageError]=useState('')
+export default function OpeningLibrary({workspace,trainingRequest,onTrainingHandled}){
+  const repertoires=workspace.repertoires
+  const saveRepertoires=workspace.saveRepertoires
   const personalCourses=useMemo(()=>repertoireCourses(repertoires),[repertoires])
-  const srsCourses=useMemo(()=>[...publishedCourses,...personalCourses],[personalCourses])
-  function saveRepertoires(next){
-    if(initialRepertoires.current.error)return false
-    validateRepertoires(next)
-    setRepertoires(next)
-    try{localStorage.setItem(PERSONAL_REPERTOIRES_KEY,JSON.stringify(next));setRepertoireStorageError('');return true}
-    catch{setRepertoireStorageError('Il browser non permette di salvare i repertori. Le modifiche restano in memoria: esporta i PGN prima di chiudere.');return false}
-  }
+  const srsCourses=useMemo(()=>[...publishedCourses,...personalCourses,...workspace.targetedCourses],[personalCourses,workspace.targetedCourses])
   const [catalog,setCatalog]=useState(null),[loadError,setLoadError]=useState('')
   const [query,setQuery]=useState(''),[family,setFamily]=useState('all'),[filter,setFilter]=useState('fundamentals'),[page,setPage]=useState(0)
   const [branch,setBranch]=useState(null)
@@ -101,19 +90,20 @@ export default function OpeningLibrary(){
   const selected=catalog?.find(e=>e.id===selectedId)??foundations.find(e=>e.family==='italian')??catalog?.[0]
   const trap=traps.find(t=>t.id===trapId)
   const guided=mode==='lesson'
+  const unavailableJourney=guided&&attempt&&attempt.courseId===journeyId&&!srsCourses.some(course=>course.id===journeyId)
   const journey=srsCourses.find(j=>j.id===journeyId)??OPENING_JOURNEYS[0]
   const guide=OPENING_LESSONS.find(g=>g.id===(guided?journey.family:selected?.family))??OPENING_LESSONS.at(-1)
   const interactive=screen!=='repertoires'&&(guided||mode==='train')
   const moves=guided?journey.moves:trap?.moves??selected?.moves??[]
   const line=useMemo(()=>linePositions(moves),[moves])
-  const turnReview=useMemo(()=>reviewIndex===null?null:openingTurnReview(moves,reviewIndex,side),[moves,reviewIndex,side])
+  const turnReview=useMemo(()=>reviewIndex===null||unavailableJourney?null:openingTurnReview(moves,reviewIndex,side),[moves,reviewIndex,side,unavailableJourney])
   const activeCourse=guided?journey:trap??selected
   const title=guided?journey.title:trap?.title??selected?.displayName??''
   const drillId=(guided?`journey:v1:${journey.id}`:trap?`trap:${trap.id}`:selected?.id)+':'+side
   const complete=step===moves.length
   const fen=line.positions[Math.min(step,moves.length)]
   const result=progress.sessions[drillId]
-  const coach=guided?journeyCoach(journey,step,side):null
+  const coach=guided?journeyCoach(journey,unavailableJourney?0:step,side):null
   const courses=useMemo(()=>journey.personal?personalCourses.filter(row=>row.family===journey.family):familyJourneys(journey.family),[journey.family,journey.personal,personalCourses])
   // Also announce an opponent fork just before our move triggers its reply.
   const fork=useMemo(()=>guided&&!journey.practice&&!complete&&!revisit?(curriculumFork(courses,moves,step)??curriculumFork(courses,moves,step+1)):null,[guided,journey.practice,complete,revisit,courses,moves,step])
@@ -135,6 +125,15 @@ export default function OpeningLibrary(){
   }
   const branchStatistics=journey.personal?{}:statistics
   const nextRoute=guided&&!journey.practice&&complete&&curriculum.automatic?nextCurriculumRoute(courses,curriculum.completed,branchStatistics):null
+  const handledTraining=useRef(null)
+  useEffect(()=>{
+    if(!trainingRequest||!sessionReady||!catalog||handledTraining.current===trainingRequest.id)return
+    handledTraining.current=trainingRequest.id
+    const course=workspace.targetedCourses.find(item=>item.id===trainingRequest.courseId)
+    const success=course?startDueReview({side:course.exerciseSide,startPly:course.startIndex},course):false
+    if(!course)setSessionNotice('Allenamento non disponibile: la linea è cambiata o la conferma è stata rimossa. I dati sono conservati.')
+    onTrainingHandled(success)
+  },[trainingRequest,sessionReady,catalog,workspace.targetedCourses])
   const arrowTargets=guided&&!revisit&&!complete&&showArrows?coach.opponent?.arrowTargets??[]:[]
   const opponentArrows=arrowTargets.map(target=>({startSquare:target.from,endSquare:target.to,color:{attack:'#d94d45',control:'#ddab38',defense:'#3c9b85'}[target.kind]}))
   const filtered=useMemo(()=>{
@@ -211,11 +210,12 @@ export default function OpeningLibrary(){
   }
   function startDueReview(item,course){
     const pending=savedSession.current.raw?.attempt
-    if(pending?.status==='in-progress'&&!window.confirm('Sostituire il tentativo interrotto con questo ripasso? Annulla per conservarlo.'))return
-    if(!startJourney(item.side,course,false))return
+    if(pending?.status==='in-progress'&&!window.confirm('Sostituire il tentativo interrotto con questo ripasso? Annulla per conservarlo.'))return false
+    if(!startJourney(item.side,course,false))return false
     setStep(item.startPly);setAttempt(createOpeningAttempt(course,item.side,item.startPly))
     setCurriculum({completed:[],automatic:false,resumeIndex:item.startPly})
     if(item.startPly%2!==(item.side==='w'?0:1))setRevisit({index:item.startPly,reason:'fork',previousTitle:course.title})
+    return true
   }
   function trainRepertoire(course,{all=false,side:color='w'}={}){
     const pending=savedSession.current.raw?.attempt
@@ -368,11 +368,12 @@ export default function OpeningLibrary(){
     {initialSrs.current.error&&<p className="notice" role="alert">Il calendario dei ripassi non è leggibile o compatibile: i dati sono conservati senza sovrascriverli. I nuovi ripassi restano solo in questa pagina.</p>}
     {srsStorageError&&<p className="notice" role="status">Il calendario non può essere salvato nel browser. Le scadenze rimangono solo in questa pagina.</p>}
     {screen==='courses'&&savedSession.current.raw&&<button type="button" onClick={resumeSession}>Riprendi allenamento</button>}</>
+  if(unavailableJourney&&screen==='lesson')return <main className="opening-library">{sessionBanner}<p role="status">Il percorso è cambiato, è stato eliminato o la conferma è stata rimossa. La sessione e lo storico sono conservati.</p><button onClick={()=>setScreen('courses')}>Torna ai corsi</button></main>
   if(screen==='repertoires')return <>{sessionBanner}<PersonalRepertoires state={repertoires} onChange={saveRepertoires} onTrain={trainRepertoire}
-    onBack={()=>setScreen('courses')} readOnly={Boolean(initialRepertoires.current.error)}
-    storageError={initialRepertoires.current.error?'I repertori salvati non sono leggibili o compatibili. I dati originali sono conservati senza sovrascriverli.':repertoireStorageError}/></>
+    onBack={()=>setScreen('courses')} readOnly={workspace.readOnly} storageError={workspace.repertoireError}/></>
   if(screen==='courses')return <>{sessionBanner}<OpeningCourses family={courseFamily} onFamily={setCourseFamily} onStart={course=>startJourney(side,course)} onCatalog={openCatalog} progress={progress}
-    reviewSection={<><button className="opening-primary" onClick={()=>setScreen('repertoires')}>I miei repertori</button><OpeningDueReviews items={dueReviews} courses={srsCourses} total={scheduledCount} onStart={startDueReview}/></>}/></>
+    reviewSection={<><button className="opening-primary" onClick={()=>setScreen('repertoires')}>I miei repertori</button><OpeningDueReviews items={dueReviews} courses={srsCourses} total={scheduledCount} onStart={startDueReview}/>
+      <ConfirmedRepertoireStudies workspace={workspace} onTrain={course=>startDueReview({side:course.exerciseSide,startPly:course.startIndex},course)}/></>}/></>
   const notationForm=<form onSubmit={e=>{e.preventDefault();if(sanInput.trim())submit(sanInput.trim())}}><label>Mossa in notazione<input value={sanInput} onChange={e=>setSanInput(e.target.value)} placeholder="es. Nf3" disabled={complete||!!revisit||!canTrain} autoComplete="off" /></label><button disabled={complete||!!revisit||!canTrain||!sanInput.trim()}>Gioca</button></form>
   return <main className={`opening-library${guided?' opening-focus':''}`}>
     {sessionBanner}
@@ -392,7 +393,7 @@ export default function OpeningLibrary(){
       </aside>}
       <section className="opening-workbench" aria-label="Studio dell’apertura">
         <div className="opening-line-heading"><div><p className="opening-eyebrow">{guided?(journey.personal?'REPERTORIO PERSONALE':guide.title):trap?'TRAPPOLA DIDATTICA':`${selected.eco} · ${guide.title}`}</p><h2>{title}</h2></div>{!guided&&<button className="opening-favorite" aria-label="Salva apertura nei preferiti" aria-pressed={progress.favorites.includes(selected.id)} onClick={()=>setProgress(p=>({...p,favorites:p.favorites.includes(selected.id)?p.favorites.filter(id=>id!==selected.id):[...p.favorites,selected.id]}))}>{progress.favorites.includes(selected.id)?'★':'☆'}</button>}</div>
-        {guided?<div className="opening-lesson-toolbar"><button onClick={()=>{setCourseFamily(journey.personal?null:journey.family);setScreen(journey.personal?'repertoires':'courses')}}>← Percorso e varianti</button><span>{journey.practice?'Esercizio: riconosci la risorsa':<>{coach.stage.title} · {Math.min(Math.floor(step/2),Math.ceil(moves.length/2))}/{Math.ceil(moves.length/2)}</>}</span><details><summary>Opzioni</summary>{!journey.practice&&<div className="opening-color-choice"><span>Gioca con</span><button aria-pressed={side==='w'} onClick={()=>startJourney('w')}>Bianco</button><button aria-pressed={side==='b'} onClick={()=>startJourney('b')}>Nero</button></div>}<label className="opening-option"><input type="checkbox" checked={curriculum.automatic} onChange={e=>setAutomatic(e.target.checked)}/>Continua automaticamente con le varianti</label><label className="opening-option"><input type="checkbox" checked={showArrows} onChange={e=>setShowArrows(e.target.checked)}/>Mostra le frecce avversarie</label><button onClick={()=>startJourney()}>Ricomincia</button><button onClick={openCatalog}>Catalogo completo</button></details></div>:<div className="opening-modes" aria-label="Modalità apertura">{[['lesson','Partita guidata'],['study','Esplora'],['train','Allenati'],['traps','Trappole']].map(([value,label])=><button key={value} aria-pressed={mode===value} onClick={()=>{if(value==='lesson')startJourney();else if(value==='train'){startPractice()}else{setMode(value);setStep(0);clearExercise()}}}>{label}</button>)}</div>}
+        {guided?<div className="opening-lesson-toolbar"><button onClick={()=>{setCourseFamily(journey.personal?null:journey.family);setScreen(journey.personal?'repertoires':'courses')}}>← Percorso e varianti</button><span>{journey.practice?(journey.targeted?'Allenamento mirato dal tuo repertorio':'Esercizio: riconosci la risorsa'):<>{coach.stage.title} · {Math.min(Math.floor(step/2),Math.ceil(moves.length/2))}/{Math.ceil(moves.length/2)}</>}</span><details><summary>Opzioni</summary>{!journey.practice&&<div className="opening-color-choice"><span>Gioca con</span><button aria-pressed={side==='w'} onClick={()=>startJourney('w')}>Bianco</button><button aria-pressed={side==='b'} onClick={()=>startJourney('b')}>Nero</button></div>}<label className="opening-option"><input type="checkbox" checked={curriculum.automatic} onChange={e=>setAutomatic(e.target.checked)}/>Continua automaticamente con le varianti</label><label className="opening-option"><input type="checkbox" checked={showArrows} onChange={e=>setShowArrows(e.target.checked)}/>Mostra le frecce avversarie</label><button onClick={()=>startJourney()}>Ricomincia</button><button onClick={openCatalog}>Catalogo completo</button></details></div>:<div className="opening-modes" aria-label="Modalità apertura">{[['lesson','Partita guidata'],['study','Esplora'],['train','Allenati'],['traps','Trappole']].map(([value,label])=><button key={value} aria-pressed={mode===value} onClick={()=>{if(value==='lesson')startJourney();else if(value==='train'){startPractice()}else{setMode(value);setStep(0);clearExercise()}}}>{label}</button>)}</div>}
         {mode==='traps'?<div className="opening-trap-list"><p>Queste combinazioni funzionano con le risposte mostrate. Studia anche come evitarle.</p>{traps.map(t=><article key={t.id}><p className="opening-eyebrow">{OPENING_LESSONS.find(g=>g.id===t.family)?.title}</p><h3>{t.title}</h3><p>{t.idea}</p><button onClick={()=>{setTrapId(t.id);setSide(t.side);setMode('study');setStep(0);clearExercise()}}>Apri la trappola</button></article>)}</div>:<>
           {trap&&<button className="opening-back-link" onClick={()=>{setTrapId(null);setStep(0);setMode('study');clearExercise()}}>← Torna all’apertura selezionata</button>}
           {guided&&<section className="opening-coach" aria-label="Consiglio dell’istruttore">
@@ -403,7 +404,7 @@ export default function OpeningLibrary(){
             {!complete&&!revisit&&<>{!coach.opponent&&!coach.situation.includes(coach.from)&&!coach.situation.includes(coach.to)&&<p className="opening-coach-situation">{coach.situation}</p>}<p className="opening-coach-question">{coach.question}</p></>}
             {revisit&&<div className="opening-checkpoint" role="status">{revisit.reason==='contained-route'?<p>Le mosse di <strong>{journey.title}</strong> sono già contenute nel percorso studiato. Puoi ripassarle dall’inizio: il completamento verrà registrato dopo averle giocate.</p>:revisit.reason==='continuation'?<p>Riprendiamo dalla posizione comune per proseguire con <strong>{journey.title}</strong>. Non occorre rigiocare le mosse già studiate.</p>:<><p>Riprendiamo dalla posizione comune, prima della scelta che distingue <strong>{journey.title}</strong>. Non occorre rigiocare le mosse già studiate.</p><p>Osserva come cambiano la struttura e le possibilità dell’avversario rispetto alla linea precedente.</p></>}<button className="opening-primary" onClick={beginBranch}>{revisit.reason==='contained-route'?'Ripassa questo percorso dall’inizio':revisit.reason==='continuation'?'Prosegui da questa posizione':'Inizia questa variante'}</button></div>}
             {fork&&<OpeningBranchPanel fork={fork} statistics={branchStatistics} main={courses[0]} active={journey} completed={curriculum.completed} onChoose={chooseBranch} onRetry={()=>requestFrequency(forkKey,true)}/>}
-            {complete&&journey.practice&&<div className="opening-recap"><h3>La risorsa nella posizione</h3><p>{journey.explanation}</p><h3>Come evitare questa deviazione</h3><p>{journey.prevention}</p><button onClick={()=>startJourney(side,ALL_OPENING_JOURNEYS.find(course=>course.id===journey.courseId))}>Torna alla variante</button></div>}
+            {complete&&journey.practice&&<div className="opening-recap"><h3>{journey.targeted?'La continuazione scelta':'La risorsa nella posizione'}</h3><p>{journey.explanation}</p><h3>{journey.targeted?'Contesto del ripasso':'Come evitare questa deviazione'}</h3><p>{journey.prevention}</p><button onClick={()=>startJourney(side,srsCourses.find(course=>course.id===journey.courseId),false)}>Torna alla variante</button></div>}
             {complete&&!journey.practice&&<div className="opening-recap"><h3>Rifletti sulla partita</h3><p>Quale cambio ha trasformato il centro? Quale pezzo hai migliorato? Dove cercheresti gioco adesso?</p><p>Confronta il tuo piano con quello avversario nelle note qui sotto.</p>
               {nextRoute?<button className="opening-primary" onClick={()=>returnToBranch(nextRoute.course,nextRoute.index)}>Continua con {nextRoute.course.title}</button>:curriculum.automatic&&<p className="opening-curriculum-complete" role="status">Hai affrontato tutte le {courses.length} linee guidate di questa apertura nella sessione.</p>}
               <details className="opening-other-routes"><summary>Scegli un’altra variante</summary>{courses.filter(course=>course.id!==journey.id).map(course=><button key={course.id} onClick={()=>returnToBranch(course,curriculumReturnIndex(courses,curriculum.completed.filter(id=>id!==course.id),course))}>{course.title}</button>)}</details>
