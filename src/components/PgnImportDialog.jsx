@@ -33,7 +33,7 @@ export default function PgnImportDialog({ open, draft, error, busy, onDraftChang
       if (!busy && !reading) onImport(fromFile)
     }}>
       <h2 id="pgn-import-title">Importa partita</h2>
-      <p className="notice" id="pgn-draft-help">Testo e file restano una bozza finché non confermi. Il file importato viene anche salvato nell’archivio.</p>
+      <p className="notice" id="pgn-draft-help">La partita importata viene salvata in Le mie partite.</p>
       <label htmlFor="pgn-draft">PGN da importare</label>
       <textarea id="pgn-draft" ref={field} value={draft} rows={8} disabled={busy || reading}
         aria-describedby={message ? 'pgn-draft-help pgn-import-error' : 'pgn-draft-help'} aria-invalid={!!message}

@@ -1,3 +1,4 @@
+import { DIAGNOSTICS } from '../lib/diagnostics.js'
 import { useEffect, useMemo, useState } from 'react'
 import { detectPlayerOrientation, readBoardView } from '../lib/boardOrientation.js'
 import { repertoireCourses } from '../lib/personalRepertoires.js'
@@ -159,6 +160,7 @@ export function ConfirmedRepertoireStudies({ workspace, onTrain }) {
       setNotice(saved === false ? 'Allenamento rimosso solo in memoria: il salvataggio locale non è riuscito.' : 'Allenamento rimosso. La provenienza è conservata e puoi confermarlo di nuovo dal confronto.')
     } catch (reason) { setError(reason.message) }
   }
+  if (!DIAGNOSTICS && !studyError && !error && !notice && !study.exercises.some(entry => !entry.revokedAt)) return null
   return (
     <section className="repertoire-comparison repertoire-comparison-studies" aria-label="Allenamenti confermati">
       <h3>Allenamenti confermati</h3>

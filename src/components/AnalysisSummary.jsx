@@ -8,8 +8,9 @@ import { formatEvaluationEvidence } from '../lib/reviewEvaluation.js'
 import AccuracySummary from './AccuracySummary.jsx'
 import ClassificationDetails from './ClassificationDetails.jsx'
 import MoveList from './MoveList.jsx'
-import MoveNavigation from './MoveNavigation.jsx'
 import MoveExplanation from './MoveExplanation.jsx'
+import { MoveIcon } from './MoveClassificationBadge.jsx'
+import { DIAGNOSTICS } from '../lib/diagnostics.js'
 
 const CATEGORY_LABELS = {
   book: 'Libro',
@@ -26,14 +27,14 @@ const CATEGORY_LABELS = {
   unclassified: 'Non valutabile',
 }
 
-const Totals = memo(function Totals({ entries, totalPlies, categories }) {
-  return <details className="game-totals">
-    <summary>Resoconto partita e precisione</summary>
-    <AccuracySummary entries={entries} totalPlies={totalPlies} />
+const Totals = memo(function Totals({ entries, totalPlies, categories, players }) {
+  return <details className="game-totals" open={!DIAGNOSTICS}>
+    <summary>Resoconto della partita</summary>
+    <AccuracySummary entries={entries} totalPlies={totalPlies} players={players} />
     <table className="summary-table" aria-label="Conteggi classificazioni">
-      <thead><tr className="summary-row"><th scope="col">Categoria</th><th scope="col">Bianco</th><th scope="col">Nero</th></tr></thead>
-      <tbody>{categories.map(category => <tr className="summary-row" key={category.key}>
-        <th scope="row">{CATEGORY_LABELS[category.key]}</th><td>{category.white}</td><td>{category.black}</td>
+      <thead><tr className="summary-row"><th scope="col">Mosse</th><th scope="col">Bianco</th><th scope="col">Nero</th></tr></thead>
+      <tbody>{categories.filter(category => DIAGNOSTICS || category.white + category.black > 0 || !['forced', 'unclassified'].includes(category.key)).map(category => <tr className="summary-row" key={category.key} data-empty={category.white + category.black === 0 ? '' : undefined}>
+        <th scope="row"><MoveIcon classification={category.key} />{CATEGORY_LABELS[category.key]}</th><td>{category.white}</td><td>{category.black}</td>
       </tr>)}</tbody>
     </table>
   </details>
@@ -68,25 +69,24 @@ function Traceability({ row }) {
   </details>
 }
 
-export default function AnalysisSummary({ entries = [], onPractice }) {
+export default function AnalysisSummary({ entries = [], onPractice, players }) {
   const { fen, moveHistorySan, analysisHistorySan, isExploring, rapidNavigation, activeLineId } = useGame()
   const summary = useMemo(() => buildAnalysisSummary(entries), [entries])
   const row = !isExploring && summary.rows.find(entry => entry.ply === moveHistorySan.length && entry.fenAfter === fen)
   return <section className="analysis-summary" aria-label="Resoconto analisi">
         <section className="selected-move" aria-label="Mossa selezionata" tabIndex={-1}>
           {row ? <div key={row.ply}>
-            <h3>{row.label} · {CATEGORY_LABELS[row.classification] ?? 'Non classificata'}</h3>
+            <h3><MoveIcon classification={row.classification} />{row.label} · {CATEGORY_LABELS[row.classification] ?? 'Non classificata'}</h3>
 
             {rapidNavigation ? <p className="notice">Navigazione in corso…</p> : <MoveExplanation entry={row} />}
             {onPractice && ['mistake', 'blunder', 'missed'].includes(row.classification) &&
-              <button type="button" onClick={() => onPractice({ ply: row.ply, side: row.side })}>Riprova posizione {row.ply}</button>}
-            {!rapidNavigation && <Traceability row={row} />}
+              <button type="button" onClick={() => onPractice({ ply: row.ply, side: row.side })}>{DIAGNOSTICS ? `Riprova posizione ${row.ply}` : 'Riprova questa posizione'}</button>}
+            {DIAGNOSTICS && !rapidNavigation && <Traceability row={row} />}
           </div> : <div className="explanation-empty"><h2>{moveHistorySan.length === 0 ? 'Posizione iniziale' : 'Mossa selezionata'}</h2>
             <p className="notice">{isExploring ? `${activeLineId === 'draft' ? 'Continuazione ipotetica' : 'Variante salvata'}: nessuna classificazione della partita originale viene applicata alle nuove mosse.` : moveHistorySan.length === 0 ? 'Scegli una mossa della partita per scoprirne le idee.' : 'Avvia o completa l’analisi per leggere la spiegazione di questa mossa.'}</p></div>}
         </section>
-        <h2 className="notation-heading">Partita</h2>
+        <h2 className="notation-heading">Mosse</h2>
         <MoveList entries={entries} />
-        <MoveNavigation />
-        {entries.length > 0 && <Totals entries={entries} totalPlies={analysisHistorySan.length} categories={summary.categories} />}
+        {entries.length > 0 && <Totals entries={entries} totalPlies={analysisHistorySan.length} categories={summary.categories} players={players} />}
   </section>
 }

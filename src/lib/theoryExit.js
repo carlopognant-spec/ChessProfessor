@@ -67,7 +67,7 @@ export function theoryReport(records, playerName, index, describe) {
     try {
       const document = describe(record), side = gameSide(document.headers, playerName)
       const exit = side && theoryExit(document, side, index)
-      if (exit) games.push({ id: record.id, title: record.title, date: record.date, ...exit })
+      if (exit) games.push({ id: record.id, title: record.title, date: record.date, result: record.result, ...exit })
     } catch { /* One unreadable game must not hide the others. */ }
   }
   const groups = new Map()

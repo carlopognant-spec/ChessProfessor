@@ -5,6 +5,7 @@ import OpeningPanel from './components/OpeningPanel.jsx'
 import EnginePanel from './components/EnginePanel.jsx'
 import UndoButton from './components/UndoButton.jsx'
 import BoardOrientationControls from './components/BoardOrientationControls.jsx'
+import MoveNavigation from './components/MoveNavigation.jsx'
 import MoveSound from './components/MoveSound.jsx'
 import ChatPanel from './components/ChatPanel.jsx'
 import AnalysisSummary from './components/AnalysisSummary.jsx'
@@ -21,6 +22,7 @@ import { parsePgnDocument } from './lib/pgnDocument.js'
 import { gameSide } from './lib/theoryExit.js'
 import { useRepertoireWorkspace } from './lib/useRepertoireWorkspace.js'
 import RepertoireComparison from './components/RepertoireComparison.jsx'
+import { DIAGNOSTICS } from './lib/diagnostics.js'
 
 const OpeningLibrary = lazy(() => import('./components/OpeningLibrary.jsx'))
 const HomePage = lazy(() => import('./study/HomePage.jsx'))
@@ -35,6 +37,9 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
   const { fen, moveHistorySan, navigationHistorySan, analysisHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId, boardView } = useGame()
   const [comparisonOpen, setComparisonOpen] = useState(false)
   const [archiveSource, setArchiveSource] = useState(null)
+  const headers = useMemo(() => { try { return describePgn(exportPgn()).headers } catch { return {} } }, [analysisHistorySan, archiveSource])
+  const named = name => name && name !== '?' ? name : null
+  const players = named(headers.White) && named(headers.Black) ? { white: headers.White, black: headers.Black } : null
   const comparisonPgn = comparisonOpen ? exportPgn() : null
   const comparisonDocument = useMemo(() => comparisonPgn?.trim() ? parsePgnDocument(comparisonPgn, { allowEmpty: true }) : null, [comparisonPgn])
   const comparisonArchiveId = comparisonDocument && archiveSource?.mainline === JSON.stringify([comparisonDocument.baseFen, comparisonDocument.moves]) ? archiveSource.id : null
@@ -157,7 +162,7 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
       }
       closePractice()
       setPgnError('')
-      setGameNotice('Partita importata. La bozza PGN resta disponibile per ulteriori modifiche.')
+      setGameNotice('Partita importata.')
       setAnalysisEntries([])
       setArchiveEntries([])
       setEngineData(null)
@@ -175,7 +180,7 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
     closePractice()
     resetGame()
     setPgnError('')
-    setGameNotice('Partita attiva azzerata. Bozza PGN e partite salvate conservate.')
+    setGameNotice('Scacchiera pronta per una nuova partita. Le partite salvate sono al sicuro.')
     setAnalysisEntries([])
     setArchiveEntries([])
     setEngineData(null)
@@ -216,6 +221,25 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
     }).catch(error => setGameNotice(`Partita non aperta: ${error.message}`)).finally(() => archive.close())
   }, [gameRequest, active])
 
+  const savedWork = useRef(null)
+  const saveGame = async (entries = archiveEntries) => {
+    const archive = createGameArchive()
+    try {
+      const { record } = await archive.save({ pgn: exportPgn(), analysisEntries: entries })
+      const document = describePgn(record.pgn)
+      savedWork.current = entries
+      setArchiveSource({ id: record.id, mainline: JSON.stringify([document.baseFen, document.moves]) })
+      setGameNotice('Partita salvata in Le mie partite.')
+    } catch (error) { setGameNotice(`Partita non salvata: ${error.message}`) } finally { await archive.close() }
+  }
+  // A finished analysis is kept with its game, without a button to remember.
+  useEffect(() => {
+    if (DIAGNOSTICS || isExploring || !archiveEntries.length || archiveEntries.length !== analysisHistorySan.length
+      || archiveEntries === savedWork.current || archiveEntries === savedAnalysis?.entries) return
+    const timer = setTimeout(() => { void saveGame(archiveEntries) }, 600)
+    return () => clearTimeout(timer)
+  }, [archiveEntries, analysisHistorySan, isExploring, savedAnalysis])
+
   const goTo = ref => {
     const target = ref === reviewSection ? ref.current?.querySelector('.selected-move') ?? ref.current : ref.current
     target?.scrollIntoView({ block: 'start' })
@@ -233,7 +257,13 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
   </footer>
   const heading = <header className="workspace-heading">
         <div><h1>Analisi partita</h1>
-          <p className="notice">Esplora le mosse. Comprendi le tue scelte.</p></div>
+          {players ? <p className="game-players">{players.white} – {players.black}{/\d/.test(headers.Result ?? '') && <span>{headers.Result.replace('1/2-1/2', '½-½')}</span>}</p>
+            : <p className="notice">{analysisHistorySan.length ? 'Scorri le mosse o avvia l’analisi.' : 'Importa una partita, oppure muovi i pezzi.'}</p>}</div>
+        {!DIAGNOSTICS && !practice && <div className="heading-actions">
+          <button type="button" onClick={() => setImportOpen(true)}>Importa partita</button>
+          {analysisHistorySan.length > 0 && <><button type="button" onClick={() => saveGame()}>Salva</button>
+            <button type="button" onClick={handleResetGame}>Nuova</button></>}
+        </div>}
       </header>
   return (
     <main className="app-shell analysis-shell">
@@ -262,13 +292,32 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
               <Board editorPiece={editing ? editorPiece : null} displayFen={editing ? positionDraft : fen} active={active} onPlayedMove={playedBoardMove}
                 onEditorSquare={handleEditorSquare} analysisEntries={analysisEntries} engineData={engineData}
                 evaluationSlot={<div className="board-evaluation" ref={setEvaluationHost} />} />
+              <MoveNavigation />
               {isExploring && <div className="exploration-notice" role="status">
-                <p>{activeLineId === 'draft' ? 'Continuazione ipotetica. PGN, risultato e analisi originali restano invariati.' : 'Variante salvata nella partita. Salva anche nell’archivio prima di chiudere. Mainline e risultato originali restano invariati.'}</p>
+                <p>{activeLineId === 'draft' ? 'Stai provando una continuazione: la partita originale resta invariata.' : 'Variante salvata nella partita. Salva anche nell’archivio prima di chiudere. La partita giocata resta invariata.'}</p>
                 <button type="button" onClick={returnToGame}>Torna alla partita</button>
               </div>}
             </section>
             <section className="panel review-column" aria-label="Analisi e spiegazioni" ref={reviewSection} tabIndex={-1}>
-              <AnalysisSummary entries={analysisEntries} onPractice={startPractice} />
+              <details className="engine-workspace" open={!DIAGNOSTICS}>
+                <summary>Analisi con Stockfish</summary>
+                <EnginePanel key={gameGeneration} savedAnalysis={savedAnalysis} onEngineData={setEngineData}
+                  onAnalysisData={setAnalysisEntries} onAnalysisArchiveData={setArchiveEntries}
+                  practiceActive={Boolean(practice)} onPracticeEngine={setPracticeEngine} evaluationHost={evaluationHost}
+                  libraryActive={!active} onLibraryEngine={onLibraryEngine} />
+              </details>
+              {!DIAGNOSTICS && gameNotice && <p className="game-notice" role="status">{gameNotice}</p>}
+              <AnalysisSummary entries={analysisEntries} onPractice={startPractice} players={players} />
+              <section className="practice-workspace" aria-label="Ripasso della partita">
+                <div className="controls-row practice-launcher">
+                  <label>Il mio colore <select aria-label="Il mio colore" value={practiceSide} onChange={e => setPracticeSide(e.target.value)}>
+                    <option value="w">Bianco</option><option value="b">Nero</option>
+                  </select></label>
+                  <button disabled={isExploring || practiceLaunching || !practiceEntries.length} onClick={() => startPractice()}>Ripassa i miei errori</button>
+                </div>
+                <p className="notice">Rigiochi fino a cinque posizioni in cui hai sbagliato.</p>
+                {practiceMessage && <p role="status">{practiceMessage}</p>}
+              </section>
               <button type="button" disabled={!analysisHistorySan.length} aria-expanded={comparisonOpen}
                 onClick={() => setComparisonOpen(open => !open)}>Confronta con il repertorio</button>
               {comparisonOpen && comparisonDocument && <RepertoireComparison document={comparisonDocument}
@@ -277,32 +326,15 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
                 <BoardOrientationControls />
                 <MoveSound event={boardSound} active={active} rapid={rapidNavigation} editing={editing} />
               </details>
-              <details className="engine-workspace">
-                <summary>Analisi e approfondimenti</summary>
-                <EnginePanel key={gameGeneration} savedAnalysis={savedAnalysis} onEngineData={setEngineData}
-                  onAnalysisData={setAnalysisEntries} onAnalysisArchiveData={setArchiveEntries}
-                  practiceActive={Boolean(practice)} onPracticeEngine={setPracticeEngine} evaluationHost={evaluationHost}
-                  libraryActive={!active} onLibraryEngine={onLibraryEngine} />
-              </details>
-              <section className="practice-workspace" aria-label="Ripasso della partita">
-                <div className="controls-row practice-launcher">
-                  <label>Il mio colore <select aria-label="Il mio colore" value={practiceSide} onChange={e => setPracticeSide(e.target.value)}>
-                    <option value="w">Bianco</option><option value="b">Nero</option>
-                  </select></label>
-                  <button disabled={isExploring || practiceLaunching || !practiceEntries.length} onClick={() => startPractice()}>Ripassa i miei errori</button>
-                </div>
-                <p className="notice">Fino a cinque posizioni. Stockfish verifica gli errori prima del ripasso, anche dalle vecchie analisi.</p>
-                {practiceMessage && <p role="status">{practiceMessage}</p>}
-              </section>
-              {!practice && importAction}
+              {DIAGNOSTICS && !practice && importAction}
             </section>
           </div>
         </div>
         {practice && <ReviewPracticePanel key={practice.token} candidates={practice.candidates}
           engine={practiceEngine} onClose={closePractice} />}
         <div hidden={Boolean(practice)}>
-          {gameNotice && <p className="game-notice" role="status">{gameNotice}</p>}
-          <details className="tools-menu panel" open={toolsOpen} onToggle={event => {
+          {DIAGNOSTICS && gameNotice && <p className="game-notice" role="status">{gameNotice}</p>}
+          {DIAGNOSTICS && <details className="tools-menu panel" open={toolsOpen} onToggle={event => {
             if (event.target === event.currentTarget) setToolsOpen(event.currentTarget.open)
           }}>
             <summary>Strumenti</summary>
@@ -330,7 +362,7 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
               <ChatPanel opening={opening} engineData={engineData}
                 analysisEntry={resolveAnalysisEntryForPosition(fen, moveHistorySan, analysisEntries)} />
             </details>
-          </details>
+          </details>}
         </div>
       </div>
       {practice && importAction}

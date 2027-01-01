@@ -48,7 +48,7 @@ npm run test:study       prova nel browser delle pagine nuove
 npm run build            versione da pubblicare
 ```
 
-Il file `.env.example` elenca le chiavi facoltative. Servono solo per le statistiche di Lichess e per il chatbot.
+Il file `.env.example` elenca le chiavi facoltative. Servono solo per le statistiche di Lichess. Il sito pubblicato non contiene nessuna chiave.
 Non metterle mai in un file caricato su GitHub.
 
 ## Pubblicazione

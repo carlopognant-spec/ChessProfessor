@@ -3,8 +3,7 @@ import { useGame } from '../context/GameContext.jsx'
 import { CHESS_COM_LIMITS, importChessComGames } from '../lib/chessComImport.js'
 import { describePgn } from '../lib/gameArchive.js'
 import { gameSide, theoryReport } from '../lib/theoryExit.js'
-import { familyTitle, moveLabel, sideLabel, studyFamilies, theoryIndex } from '../lib/studyCatalog.js'
-import { readMyOpenings } from '../lib/studyProgress.js'
+import { familyTitle, moveLabel, sideLabel, theoryIndex } from '../lib/studyCatalog.js'
 import { GameRow, MiniBoard, useSavedGames } from './shared.jsx'
 
 const PAGE = 15
@@ -17,7 +16,6 @@ export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, 
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [problem, setProblem] = useState('')
-  const [onlyMine, setOnlyMine] = useState(true)
   const [shown, setShown] = useState(PAGE)
   const request = useRef(null)
   useEffect(() => () => request.current?.abort(), [])
@@ -42,8 +40,8 @@ export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, 
   const index = useMemo(() => theoryIndex(workspace), [workspace])
   const report = useMemo(() => theoryReport(records ?? [], boardView.playerName, index, record => describePgn(record.pgn).document),
     [records, boardView.playerName, index])
-  const mine = useMemo(() => readMyOpenings(studyFamilies.map(row => row.id)), [])
-  const exits = report.exits.filter(row => !onlyMine || mine.some(item => item.family === row.family && item.side === row.side))
+  const { exits } = report
+  const remove = id => archive.remove(id).then(reload).catch(failure => setProblem(failure.message))
   return <main className="study-page">
     <header className="study-header"><h1>Le mie partite</h1>
       <div className="study-actions"><button type="button" onClick={onPastePgn}>Incolla un PGN</button>
@@ -59,10 +57,9 @@ export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, 
     </form>
 
     <section aria-labelledby="exits-title">
-      <div className="study-section-head"><h2 id="exits-title">Dove esci dalla teoria</h2>
-        {report.exits.length > 0 && <label className="study-check"><input type="checkbox" checked={onlyMine} onChange={event => setOnlyMine(event.target.checked)} />Solo le mie aperture</label>}</div>
+      <h2 id="exits-title">Dove esci dalla teoria</h2>
       {!report.games.length ? <p>{boardView.playerName ? 'Quando avrai partite salvate, qui vedrai la prima mossa diversa da quelle dei corsi.' : 'Importa le partite con il tuo nome utente: così so con quale colore giocavi.'}</p>
-        : !exits.length ? <p>In {report.games.length === 1 ? 'una partita' : `${report.games.length} partite`} non sei mai uscito per primo dalla teoria{onlyMine ? ' nelle aperture che hai scelto' : ''}.</p>
+        : !exits.length ? <p>In {report.games.length === 1 ? 'una partita' : `${report.games.length} partite`} non sei mai uscito per primo dalla teoria.</p>
         : <><p>Sono le posizioni in cui la tua mossa non è nei corsi. Non è per forza un errore, ma lì ti mancava una preparazione.</p>
           <ul className="study-exits">{exits.slice(0, 12).map((row, i) => <li className="study-card" key={row.key}>
             <MiniBoard id={`exit-${i}`} fen={row.fen} side={row.side} label={`Posizione prima di ${moveLabel(row.ply, row.played)}`} />
@@ -78,7 +75,7 @@ export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, 
       {error && <p role="alert">{error}</p>}
       {records && !records.length && !error && <p>Non c’è ancora nessuna partita.</p>}
       {records?.length > 0 && <ul className="study-card study-list">{records.slice(0, shown).map(record => <GameRow key={record.id} record={record}
-        side={gameSide({ White: record.players.white, Black: record.players.black }, boardView.playerName)} onOpen={onOpenGame} disabled={busy} />)}</ul>}
+        side={gameSide({ White: record.players.white, Black: record.players.black }, boardView.playerName)} onOpen={onOpenGame} disabled={busy} onRemove={remove} />)}</ul>}
       {records?.length > shown && <button type="button" onClick={() => setShown(shown + PAGE)}>Mostra altre partite</button>}
     </section>
   </main>
