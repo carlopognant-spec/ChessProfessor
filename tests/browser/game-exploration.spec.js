@@ -38,7 +38,7 @@ test('resignation exploration cancels automatic analysis, preserves original arc
   await page.locator(`[data-square="${move.from}"]`).click()
   await page.locator(`[data-square="${move.to}"]`).click()
   await expect(page.locator('.board-stage')).toHaveAttribute('data-fen', original.fen())
-  await expect(page.locator('.exploration-notice')).toContainText('PGN, risultato e analisi originali restano invariati')
+  await expect(page.locator('.exploration-notice')).toContainText('la partita originale resta invariata')
   await expect(page.getByRole('button', { name: 'Ripassa i miei errori', exact: true })).toBeDisabled()
   await expect.poll(() => page.evaluate(() => window.explorationCommands.includes('stop'))).toBe(true)
   await page.waitForTimeout(250)

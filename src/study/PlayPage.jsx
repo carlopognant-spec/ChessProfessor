@@ -7,9 +7,10 @@ import './study.css'
 import { historyFromSan } from '../lib/analysisHistory.js'
 import { createGameArchive } from '../lib/gameArchive.js'
 import { chooseReply, PLAY_LEVELS, playedPgn } from '../lib/playOpponent.js'
-import { dueToday, readMyOpenings, readStudyData } from '../lib/studyProgress.js'
+import { dueToday, readStudyData } from '../lib/studyProgress.js'
 import { allStudyCourses, coursesOf, familyTitle, moveLabel, studyFamilies, theoryIndex } from '../lib/studyCatalog.js'
 import { theoryExit } from '../lib/theoryExit.js'
+import { useMyOpenings } from './myOpenings.jsx'
 
 const PLAY_KEY = 'chessprofessor.play.v1'
 const DEPTHS = [{ id: '4', label: 'Dopo 2 mosse' }, { id: '8', label: 'Dopo 4 mosse' }, { id: 'all', label: 'Alla fine della linea' }]
@@ -27,9 +28,12 @@ function readGame() {
 
 export default function PlayPage({ workspace, engine, active, onTrain, onOpenGame }) {
   const { boardView } = useGame()
-  const mine = useMemo(() => readMyOpenings(studyFamilies.map(row => row.id)), [active])
-  const [family, setFamily] = useState(mine[0].family)
-  const [side, setSide] = useState(mine[0].side)
+  const { openings: mine, reload } = useMyOpenings(workspace)
+  const [family, setFamily] = useState('italian')
+  const [side, setSide] = useState('w')
+  const chosen = useRef(false)
+  useEffect(() => { if (active) void reload() }, [active, reload])
+  useEffect(() => { if (!chosen.current && mine.length) { setFamily(mine[0].family); setSide(mine[0].side) } }, [mine])
   const [courseId, setCourseId] = useState('')
   const [depth, setDepth] = useState('8')
   const [level, setLevel] = useState('medium')
@@ -124,11 +128,11 @@ export default function PlayPage({ workspace, engine, active, onTrain, onOpenGam
   return <main className="study-page">
     <header className="study-header"><h1>Allenamento</h1></header>
     {!game ? <div className="study-home-top">
-      <form className="study-card study-play-form" onSubmit={start}>
+      <form className="study-card study-play-form" onSubmit={start} onChange={() => { chosen.current = true }}>
         <h2>Gioca contro Stockfish</h2>
         <p>La partita comincia già dentro la tua apertura, così alleni le posizioni che incontri davvero.</p>
-        <div className="study-choice" role="group" aria-label="Le mie aperture">{mine.map(row => <button type="button" key={`${row.family}-${row.side}`} aria-pressed={family === row.family && side === row.side}
-          onClick={() => { setFamily(row.family); setSide(row.side); setCourseId('') }}>{familyTitle(row.family)}</button>)}</div>
+        {mine.length > 0 && <div className="study-choice" role="group" aria-label="Le aperture che giochi">{mine.slice(0, 6).map(row => <button type="button" key={`${row.family}-${row.side}`} aria-pressed={family === row.family && side === row.side}
+          onClick={() => { chosen.current = true; setFamily(row.family); setSide(row.side); setCourseId('') }}>{familyTitle(row.family)}</button>)}</div>}
         <div className="study-fields">
           <label>Apertura<select value={family} onChange={event => { setFamily(event.target.value); setCourseId('') }}>{studyFamilies.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}</select></label>
           <label>Variante<select value={courseId} onChange={event => setCourseId(event.target.value)}><option value="">A sorpresa</option>{coursesOf(family).map(row => <option key={row.id} value={row.id}>{row.title}</option>)}</select></label>

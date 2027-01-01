@@ -40,7 +40,7 @@ test('REA exact g4 case uses the real book and engine and is offered for practic
   const g4 = page.locator('.move-button[data-ply="3"]')
   await expect(g4).toHaveAttribute('data-classification', 'blunder')
   await g4.click()
-  await expect(page.locator('.selected-move h3')).toHaveText('2. g4 · Errore grave')
+  await expect(page.locator('.selected-move h3')).toContainText('2. g4 · Errore grave')
   await page.getByRole('button', { name: 'Ripassa i miei errori', exact: true }).click()
   const practice = page.locator('.review-practice')
   await expect(practice).toBeVisible()

@@ -4,19 +4,35 @@ import { archiveAnalysisStatus } from './gameArchive.js'
 import { gameSide } from './theoryExit.js'
 
 export const MY_OPENINGS_KEY = 'chessprofessor.my-openings.v1'
-export const DEFAULT_OPENINGS = [{ family: 'caro', side: 'b' }, { family: 'kings-indian', side: 'b' }, { family: 'english', side: 'w' }]
 
 export function readMyOpenings(families, storage = globalThis.localStorage) {
   try {
     const saved = JSON.parse(storage.getItem(MY_OPENINGS_KEY))
-    if (Array.isArray(saved) && saved.length && saved.length <= 12
+    if (Array.isArray(saved) && saved.length <= 12
       && saved.every(row => families.includes(row?.family) && ['w', 'b'].includes(row.side))) return saved
-  } catch { /* Fall back to the defaults. */ }
-  return DEFAULT_OPENINGS
+  } catch { /* An unreadable choice counts as no choice. */ }
+  return []
 }
 export function saveMyOpenings(openings, storage = globalThis.localStorage) {
   try { storage.setItem(MY_OPENINGS_KEY, JSON.stringify(openings)); return true } catch { return false }
 }
+
+// The openings of the latest games, most played first. Games come already sorted from the newest.
+export function playedOpenings(games, latest = 50) {
+  const found = new Map()
+  for (const game of games.slice(0, latest)) {
+    if (!game.family) continue
+    const key = `${game.family}:${game.side}`
+    const row = found.get(key) ?? { family: game.family, side: game.side, games: 0, won: 0, lost: 0 }
+    row.games++
+    if (['1-0', '0-1'].includes(game.result)) row[(game.result === '1-0') === (game.side === 'w') ? 'won' : 'lost']++
+    found.set(key, row)
+  }
+  return [...found.values()].sort((a, b) => b.games - a.games)
+}
+// Played openings first, then those added by hand.
+export const chosenOpenings = (played, added) => [...played.map(row => ({ ...row, added: added.some(item => item.family === row.family && item.side === row.side) })),
+  ...added.filter(item => !played.some(row => row.family === item.family && row.side === item.side)).map(item => ({ ...item, games: 0, won: 0, lost: 0, added: true }))]
 
 // Read-only view: the opening library stays the only writer of these data.
 export function readStudyData(storage = globalThis.localStorage) {

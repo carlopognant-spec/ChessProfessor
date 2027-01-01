@@ -14,6 +14,17 @@ function ClassificationIcon({ icon }) {
   </g>
 }
 
+// The same symbol shown on the board, for lists and tables.
+export function MoveIcon({ classification }) {
+  const style = MOVE_APPEARANCE[classification]
+  if (!style) return null
+  return <svg className="move-icon" viewBox="-2.5 -2.5 5 5" aria-hidden="true">
+    <circle r="2.4" fill={style.color} />
+    {style.icon ? <ClassificationIcon icon={style.icon} /> : <text y="1.15" textAnchor="middle" fill="#FFFFFF"
+      fontFamily="Arial, sans-serif" fontWeight="900" fontSize={style.symbol.length > 1 ? '2.9' : '3.4'}>{style.symbol}</text>}
+  </svg>
+}
+
 export default function MoveClassificationBadge({ entry, move, orientation = 'white', appearance, label: customLabel }) {
   const square = useMemo(() => (move ?? getReviewedMove(entry))?.to ?? null, [entry, move])
   const style = appearance ?? MOVE_APPEARANCE[entry?.classification]

@@ -1,4 +1,5 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react'
+import { MoveIcon } from './MoveClassificationBadge.jsx'
 import { useGame } from '../context/GameContext.jsx'
 
 const turnsFor = nodes => {
@@ -18,7 +19,7 @@ const Branch = memo(function Branch({ line, activeLineId, activeNodeId, entries,
   const first = line.nodes[0]
   return <details className={`notation-branch${selected ? ' branch-active' : ''}`} open={open}
     data-line-id={line.id} onToggle={event => { if (event.target === event.currentTarget) setOpen(event.currentTarget.open) }}>
-    <summary title={line.comment}>Variante {first?.moveNumber}{first?.side === 'b' ? '...' : '.'} {line.nodes.slice(0, 3).map(move => move.san).join(' ')}{line.nodes.length > 3 ? ' ?' : ''}</summary>
+    <summary title={line.comment}>Variante {first?.moveNumber}{first?.side === 'b' ? '...' : '.'} {line.nodes.slice(0, 3).map(move => move.san).join(' ')}{line.nodes.length > 3 ? ' …' : ''}</summary>
     {open && <NotationLine line={line} activeLineId={activeLineId} activeNodeId={activeNodeId} entries={entries} onSelect={onSelect} />}
   </details>
 })
@@ -26,7 +27,7 @@ const Branch = memo(function Branch({ line, activeLineId, activeNodeId, entries,
 export const NotationLine = memo(function NotationLine({ line, activeLineId, activeNodeId, entries, onSelect }) {
   const turns = useMemo(() => turnsFor(line.nodes), [line])
   return <table className={`notation-table${line.id === 'main' ? ' notation-mainline' : ''}`} data-line={line.id}>
-    {line.id === 'main' && <thead><tr><th scope="col">Turno</th><th scope="col">Bianco</th><th scope="col">Nero</th></tr></thead>}
+    {line.id === 'main' && <thead><tr><th scope="col"><span className="visually-hidden">Turno</span></th><th scope="col">Bianco</th><th scope="col">Nero</th></tr></thead>}
     <tbody>{turns.map(turn => <Fragment key={turn.number}>
       <tr data-turn={turn.number}>
         <th scope="row">{turn.number}.</th>
@@ -39,7 +40,7 @@ export const NotationLine = memo(function NotationLine({ line, activeLineId, act
             aria-label={`${move.moveNumber}${side === 'w' ? '.' : '...'} ${move.san}`}
             aria-current={selected ? 'step' : undefined} aria-pressed={Boolean(selected)}
             onClick={() => onSelect(move.id)} title={move.node.comment || `Vai alla posizione dopo ${move.san}`}>
-            {move.san}{move.node.suffix?.join('')}
+            {entry?.classification && <MoveIcon classification={entry.classification} />}{move.san}{move.node.suffix?.join('')}
           </button>}</td>
         })}
       </tr>
@@ -81,7 +82,7 @@ export default function MoveList({ entries = [] }) {
         activeNodeId={activeNodeId} entries={byPly} onSelect={selectTreeNode} /> : <p>Nessuna mossa ancora giocata.</p>}
       {draft && <section className="notation-draft" aria-label="Bozza variante">
         <strong>Bozza temporanea</strong>
-        <p>Non inclusa nel PGN finch? non scegli Salva variante.</p>
+        <p>Per conservarla scegli Salva variante.</p>
         <div className="draft-moves">{draftMoves.map(move => <button type="button" key={move.ply}
           aria-label={`Bozza ${move.label}`} aria-current={activeLineId === 'draft' && move.ply === moveHistorySan.length ? 'step' : undefined}
           onClick={() => { selectDraft(); loadMoveSequence(draft.route.moves.slice(0, move.ply)) }}>{move.label}</button>)}</div>

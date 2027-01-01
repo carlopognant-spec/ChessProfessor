@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { DIAGNOSTICS } from '../lib/diagnostics.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useGame } from '../context/GameContext.jsx'
 import { normalizeEvalToWhite } from '../lib/evaluation.js'
@@ -611,12 +612,12 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
       {!isExploring && !analysisEnabled && !analysisPaused && (
         <div>
           {!assetsCached && <p className="notice">La prima analisi scarica circa 100 MB. Il motore viene conservato nella cache di questo browser, se disponibile.</p>}
-          <button type="button" disabled={isExploring} onClick={() => { setUseSaved(false); setAnalysisEnabled(true) }}>Avvia analisi</button>
+          <button type="button" className="primary" disabled={isExploring || (!DIAGNOSTICS && !navigationHistorySan.length)} onClick={() => { setUseSaved(false); setAnalysisEnabled(true) }}>{DIAGNOSTICS || !savedMatches ? 'Avvia analisi' : 'Rifai l’analisi'}</button>
         </div>
       )}
       {cacheNote && <p className="notice">{cacheNote}</p>}
       {pvRows.length > 0 && <ol className="engine-lines" aria-label="Linee Stockfish" data-fen={displayedData.fen} data-position-key={displayedData.positionKey}>
-        {pvRows.map(row => <li key={row.multipv}><strong>{row.score}</strong> {row.san}</li>)}
+        {(DIAGNOSTICS ? pvRows : pvRows.slice(0, 3)).map(row => <li key={row.multipv}><strong>{DIAGNOSTICS ? row.score : row.score.replace('Eval ', '')}</strong> <span>{row.san}</span></li>)}
       </ol>}
       {!isExploring && !refinementPlan && !refinementJob && rawEntries.length > 0 && rawEntries.length === navigationHistorySan.length
         && <p role="status">Preparazione delle verifiche…</p>}
@@ -625,7 +626,7 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
           onClick={() => startRefinement({}, 'Nessuna mossa dubbia da approfondire.', refinementPlan)}>
           Approfondisci le mosse dubbie{refinementPlan?.selectedPlies.length ? ` (${refinementPlan.selectedPlies.length})` : ''}
         </button>
-        <details className="advanced-analysis"><summary>Verifiche avanzate</summary>
+        {DIAGNOSTICS && <details className="advanced-analysis"><summary>Verifiche avanzate</summary>
         {experimentalSpecials && hasRefinements && <button type="button"
           disabled={isExploring || analyzing || refinementJob !== null || engineFailed || !refinementPlan}
           onClick={() => startRefinement({ grandeOnly: true }, 'Nessuna Grande da verificare con i dati attuali.')}>Verifica le Grandi</button>}
@@ -635,8 +636,8 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
         {experimentalSpecials && <button type="button"
           disabled={isExploring || analyzing || refinementJob !== null || engineFailed || !refinementPlan}
           onClick={() => startRefinement({ criticalOnly: true }, 'Nessuna nuova scelta decisiva da verificare con i dati attuali.')}>Verifica le scelte decisive</button>}
-        </details>
-        <p className="notice">Analisi più lenta, fino a 12 mosse e 4 verifiche dei sacrifici per richiesta. L'analisi iniziale resta disponibile.</p>
+        </details>}
+        <p className="notice">Stockfish ricontrolla con più calma le mosse incerte, fino a 12 alla volta. Alcune etichette possono cambiare.</p>
         {refinementJob && <p role="status">{refinementWorking
           ? `Approfondimento: ${refinementProgress?.current ?? 0}/${refinementProgress?.total ?? 0} ricerche.`
           : 'Preparazione dell’approfondimento…'}</p>}
@@ -653,13 +654,13 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
         {refinementNote && <p role="status">{refinementNote}</p>}
         {hasRefinements && <label><input type="checkbox" checked={showRefined} onChange={e => setShowRefined(e.target.checked)} />Mostra analisi approfondita</label>}
       </div>}
-      <details className="analysis-display-options"><summary>Opzioni di visualizzazione</summary>
+      {DIAGNOSTICS && <details className="analysis-display-options"><summary>Opzioni di visualizzazione</summary>
       <label>
         <input type="checkbox" checked={experimentalSpecials} onChange={event => setExperimentalSpecials(event.target.checked)} />
         Mostra Grande e Geniale sperimentali
       </label>
       {experimentalSpecials && <p className="notice">Criteri locali ancora in verifica. Le etichette possono differire dalla Game Review.</p>}
-      </details>
+      </details>}
       {engineFailed && (
         <button type="button" onClick={() => {
           setEngineGeneration(generation => generation + 1)

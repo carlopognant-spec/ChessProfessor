@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const url = 'http://127.0.0.1:4176/ChessProfessor/'
+const url = 'http://127.0.0.1:4178/ChessProfessor/'
 const pgn = (moves, white, black, result, day) => `[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.12.${day}"]\n[White "${white}"]\n[Black "${black}"]\n[Result "${result}"]\n\n${moves} ${result}`
 const games = [
   pgn('1. e4 c6 2. d4 d5 3. e5 a6 4. Nf3 h6', 'Anna', 'Prova_1', '1-0', '20'),
@@ -30,7 +30,7 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
     // Opening statistics need a private token, which tests never use.
     await page.goto(url)
     await expect(page.getByRole('heading', { name: 'Cosa studiamo oggi?' })).toBeVisible()
-    await expect(page.getByRole('button', { name: /Difesa Caro-Kann|Caro-Kann/ }).first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Comincia dalle tue partite' })).toBeVisible()
     await fits(page)
     await importGames(page)
     await expect(page.getByText('3... a6', { exact: true })).toBeVisible()
@@ -47,11 +47,21 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
     await expect(page.getByRole('listitem').filter({ hasText: 'Prova_1' })).toHaveCount(3)
     await fits(page); await shot(page, `${device}-oggi`)
 
+    await expect(page.locator('[data-my-opening]')).toHaveCount(2)
+    await expect(page.locator('[data-my-opening="caro"]')).toContainText('2 partite, 1 vinta, 1 persa')
+    await nav(page, 'Aperture')
+    await expect(page.locator('[data-my-opening="caro"]')).toBeVisible()
+    await fits(page); await shot(page, `${device}-aperture`)
+    await page.locator('[data-my-opening="caro"]').click()
+    await expect(page.getByRole('heading', { name: 'Difesa Caro-Kann' })).toBeVisible()
+    await fits(page); await shot(page, `${device}-varianti`)
+
     await nav(page, 'Le mie partite')
     await page.getByRole('button', { name: 'Vedi la partita' }).first().click()
     await expect(page.getByRole('heading', { name: 'Analisi partita' })).toBeVisible()
     await expect(page.locator('.notation-table').first()).toContainText('a6')
     await expect(page.getByLabel('Il mio colore')).toHaveValue('b')
+    for (const text of ['Tracciabilità', 'Strumenti', 'Verifiche avanzate', 'Chatbot', 'semimosse', 'Formula pubblica']) await expect(page.getByText(text)).toHaveCount(0)
     await fits(page); await shot(page, `${device}-analisi`)
 
     await nav(page, 'Le mie partite')
@@ -69,6 +79,7 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
     await page.goto(url + '#allenamento')
     await expect(page.getByRole('heading', { name: 'Gioca contro Stockfish' })).toBeVisible()
     await fits(page); await shot(page, `${device}-allenamento`)
+    await page.getByRole('combobox', { name: 'Apertura', exact: true }).selectOption('caro')
     await page.getByLabel('Variante').selectOption('caro:advance')
     await page.getByLabel('Gioco con').selectOption('b')
     await page.getByLabel('Si comincia').selectOption('4')
@@ -88,6 +99,29 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
     await expect(page.getByRole('heading', { name: 'Analisi partita' })).toBeVisible()
     await expect(page.locator('.notation-table').first()).toContainText('h6')
   })
+})
+
+test('keeps a finished analysis, then deletes the game', async ({ page }) => {
+  test.setTimeout(180000)
+  await page.route('https://api.chess.com/**', route => route.abort())
+  await page.goto(url + '#partite')
+  await page.getByRole('button', { name: 'Incolla un PGN' }).click()
+  await page.getByLabel('PGN da importare').fill(pgn('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5', 'Anna', 'Luca', '0-1', '24'))
+  await page.getByRole('button', { name: 'Importa PGN' }).click()
+  await page.getByRole('button', { name: 'Avvia analisi' }).click()
+  await expect(page.getByText('Partita salvata in Le mie partite.')).toBeVisible({ timeout: 150000 })
+  await expect(page.getByRole('heading', { name: 'Precisione', exact: true })).toBeVisible()
+  await expect(page.locator('.accuracy-summary')).toContainText('Anna')
+  await page.reload()
+  await nav(page, 'Le mie partite')
+  await page.getByRole('button', { name: 'Rivedi' }).click()
+  await expect(page.locator('.summary-table')).toBeVisible()
+  await page.waitForTimeout(1500)
+  await expect(page.getByText('Partita salvata in Le mie partite.')).toHaveCount(0)
+  await nav(page, 'Le mie partite')
+  page.on('dialog', dialog => dialog.accept())
+  await page.getByRole('button', { name: 'Elimina la partita' }).click()
+  await expect(page.getByText('Non c’è ancora nessuna partita.')).toBeVisible()
 })
 
 test('explains a Chess.com failure and keeps the page usable', async ({ page }) => {

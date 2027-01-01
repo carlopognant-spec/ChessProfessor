@@ -19,7 +19,7 @@
 .study-today { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 1.3rem; align-items: center; }
 .study-today h2 { font-size: 1.4rem; }
 .study-page .study-kicker { color: var(--accent); font-size: .88rem; margin-bottom: .35rem; }
-.mini-board { border-radius: 6px; overflow: hidden; pointer-events: none; min-width: 0; align-self: start; }
+.mini-board { display: block; width: 100%; height: auto; border-radius: 6px; overflow: hidden; pointer-events: none; min-width: 0; align-self: start; }
 .study-openings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
 .study-openings .study-opening { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 1rem; align-items: center; text-align: left; color: var(--text); padding: .9rem; }
 .study-opening-text { display: grid; gap: .35rem; }
@@ -69,3 +69,8 @@
   .study-import, .study-add { grid-template-columns: minmax(0, 1fr); }
   .study-exits li { grid-template-columns: 104px minmax(0, 1fr); }
 }
+
+.study-page .study-icon { padding: 0; width: 44px; display: grid; place-items: center; border-color: transparent; color: var(--text-dim); }
+.study-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.button-link { display: inline-grid; place-items: center; min-height: 44px; padding: .5rem .9rem; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: .9rem; text-decoration: none; }
+@media (max-width: 480px) { .study-row { flex-wrap: wrap; } .study-row > span:first-child { flex-basis: 60%; } }

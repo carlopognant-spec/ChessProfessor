@@ -3,7 +3,7 @@ import { Chess } from 'chess.js'
 import { IDBFactory } from 'fake-indexeddb'
 import { chessComUsername, importChessComGames, latestChessComGames } from '../src/lib/chessComImport.js'
 import { createTheoryIndex, theoryExit, theoryReport } from '../src/lib/theoryExit.js'
-import { openingProgress, readMyOpenings, DEFAULT_OPENINGS, repeatedDifficulties, saveMyOpenings } from '../src/lib/studyProgress.js'
+import { openingProgress, playedOpenings, chosenOpenings, readMyOpenings, repeatedDifficulties, saveMyOpenings } from '../src/lib/studyProgress.js'
 import { chooseReply, playedPgn } from '../src/lib/playOpponent.js'
 import { createGameArchive, describePgn } from '../src/lib/gameArchive.js'
 import { parsePgnDocument } from '../src/lib/pgnDocument.js'
@@ -78,16 +78,24 @@ describe('progress', () => {
     expect(openingProgress([course], [done()], 'w').percent).toBe(0)
     expect(openingProgress([course], [done({ startPly: 9 })], 'b').percent).toBe(0)
   })
+  it('finds the played openings in the latest games and adds the chosen ones', () => {
+    const game = (family, side, result) => ({ family, side, result })
+    const played = playedOpenings([game('english', 'w', '1/2-1/2'), game('caro', 'b', '0-1'), game(null, 'w', '1-0'), game('caro', 'b', '1-0')])
+    expect(played).toEqual([{ family: 'caro', side: 'b', games: 2, won: 1, lost: 1 }, { family: 'english', side: 'w', games: 1, won: 0, lost: 0 }])
+    expect(playedOpenings([game('caro', 'b', '*'), game('english', 'w', '*')], 1)).toHaveLength(1)
+    expect(chosenOpenings(played, [{ family: 'caro', side: 'b' }, { family: 'italian', side: 'w' }]).map(row => [row.family, row.games, row.added]))
+      .toEqual([['caro', 2, true], ['english', 1, false], ['italian', 0, true]])
+  })
   it('lists only difficulties that come back', () => {
     expect(repeatedDifficulties([done({ hints: [hint] })], [course])).toEqual([])
     expect(repeatedDifficulties([done({ hints: [hint, hint] }), done({ hints: [hint] })], [course])).toMatchObject([{ ply: 5, count: 2 }])
   })
-  it('keeps the chosen openings and falls back when the saved value is unusable', () => {
+  it('keeps the chosen openings and ignores an unusable saved value', () => {
     const data = {}, storage = { getItem: key => data[key] ?? null, setItem: (key, value) => { data[key] = value } }
-    expect(readMyOpenings(['caro'], storage)).toBe(DEFAULT_OPENINGS)
+    expect(readMyOpenings(['caro'], storage)).toEqual([])
     saveMyOpenings([{ family: 'caro', side: 'b' }], storage)
     expect(readMyOpenings(['caro'], storage)).toEqual([{ family: 'caro', side: 'b' }])
-    expect(readMyOpenings(['english'], storage)).toBe(DEFAULT_OPENINGS)
+    expect(readMyOpenings(['english'], storage)).toEqual([])
   })
 })
 

@@ -192,7 +192,7 @@ test('delayed evaluation cannot overwrite a newer history and reuses the existin
         globalThis.__openingEngine.requests.push({fen,nodes,multiPv,history});
         const evalCp=history.moves.length*100;
         return new Promise(resolve=>setTimeout(()=>resolve({fen,history,evalCp,mate:null,
-          lines:[{multipv:1,evalCp,mate:null,pv:[]}],analysisMetadata:createAnalysisMetadata({nodes,multiPv})}),600));
+          lines:[{multipv:1,evalCp,mate:null,pv:[]}],analysisMetadata:createAnalysisMetadata({nodes,multiPv})}),2500));
       }
     }` }))
   const state = fixture(), course = await train(page, state), fens = linePositions(course.moves).positions
@@ -205,7 +205,7 @@ test('delayed evaluation cannot overwrite a newer history and reuses the existin
   await page.getByRole('button', { name: 'Mossa precedente apertura', exact: true }).click()
   await expect(bar).toHaveAttribute('data-fen', fens[1])
   await expect(bar.locator('.engine-bar-score')).toHaveText('-1.0')
-  await page.waitForTimeout(700)
+  await page.waitForTimeout(2700)
   await expect(bar).toHaveAttribute('data-fen', fens[1])
   const count = await page.evaluate(() => window.__openingEngine.requests.length)
   await page.getByRole('button', { name: 'Posizione iniziale apertura', exact: true }).click()

@@ -80,7 +80,7 @@ test('PGN and navigation change the actual board; preserve full notation and exp
   expect(await fen(page)).toBe(start)
   await expect(field).toHaveValue(pgn)
   expect(dialogs).toBe(0)
-  await expect(page.locator('.game-notice')).toContainText('Bozza PGN e partite salvate conservate')
+  await expect(page.locator('.game-notice')).toContainText('Le partite salvate sono al sicuro')
   await expect(page.getByRole('button', { name: 'Annulla mossa chat', exact: true })).toBeDisabled()
   note('Reset / Torna indietro', 'Reset explains preservation of PGN draft and archive; chat-only undo is named explicitly')
 })
