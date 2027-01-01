@@ -18,15 +18,21 @@ import { reclassifyAnalysisMoves } from './lib/reviewMoves.js'
 import { setPieceAtFen } from './lib/positionEditor.js'
 import { getKeyboardNavigationTarget, resolveAnalysisEntryForPosition } from './lib/analysisPresentation.js'
 import { parsePgnDocument } from './lib/pgnDocument.js'
+import { gameSide } from './lib/theoryExit.js'
 import { useRepertoireWorkspace } from './lib/useRepertoireWorkspace.js'
 import RepertoireComparison from './components/RepertoireComparison.jsx'
 
 const OpeningLibrary = lazy(() => import('./components/OpeningLibrary.jsx'))
+const HomePage = lazy(() => import('./study/HomePage.jsx'))
+const GamesPage = lazy(() => import('./study/GamesPage.jsx'))
+const PlayPage = lazy(() => import('./study/PlayPage.jsx'))
+const ProgressPage = lazy(() => import('./study/ProgressPage.jsx'))
+const EngineGuide = lazy(() => import('./study/EngineGuide.jsx'))
 // The editor implementation remains available for a future advanced entry point.
 const EDITOR_AVAILABLE = false
 
-function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine }) {
-  const { fen, moveHistorySan, navigationHistorySan, analysisHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId } = useGame()
+function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, gameRequest, onGameRequestHandled }) {
+  const { fen, moveHistorySan, navigationHistorySan, analysisHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId, boardView } = useGame()
   const [comparisonOpen, setComparisonOpen] = useState(false)
   const [archiveSource, setArchiveSource] = useState(null)
   const comparisonPgn = comparisonOpen ? exportPgn() : null
@@ -184,6 +190,7 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine })
     if (!importPgn(record.pgn)) throw new Error('PGN salvato non valido.')
     setArchiveSource({ id: record.id, mainline: JSON.stringify([document.baseFen, document.moves]) })
     closePractice()
+    setPracticeSide(gameSide(document.headers, boardView.playerName) ?? practiceSide)
     setSavedAnalysis(entries.length ? { entries, moves: document.moves, baseFen: document.baseFen } : null)
     setAnalysisEntries(entries)
     setArchiveEntries(entries)
@@ -195,6 +202,19 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine })
     setPgnError('')
     setGameGeneration(value => value + 1)
   }
+
+  // A game or the PGN window requested from another section.
+  useEffect(() => {
+    if (!gameRequest || !active) return
+    onGameRequestHandled()
+    setArchiveRevision(value => value + 1)
+    if (gameRequest.paste) { setImportOpen(true); return }
+    const archive = createGameArchive()
+    archive.get(gameRequest.recordId).then(record => {
+      if (!record) throw Error('Partita non più presente nell’archivio.')
+      handleOpenArchive(record)
+    }).catch(error => setGameNotice(`Partita non aperta: ${error.message}`)).finally(() => archive.close())
+  }, [gameRequest, active])
 
   const goTo = ref => {
     const target = ref === reviewSection ? ref.current?.querySelector('.selected-move') ?? ref.current : ref.current
@@ -212,7 +232,7 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine })
     <button type="button" onClick={() => setImportOpen(true)}>Importa partita</button>
   </footer>
   const heading = <header className="workspace-heading">
-        <div><p className="eyebrow">ChessProfessor</p><h1>Analisi partita</h1>
+        <div><h1>Analisi partita</h1>
           <p className="notice">Esplora le mosse. Comprendi le tue scelte.</p></div>
       </header>
   return (
@@ -318,27 +338,47 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine })
   )
 }
 
+// Each section has its own address, so the browser's back button works.
+const SECTIONS = { oggi: 'home', aperture: 'openings', partite: 'games', partita: 'analysis', allenamento: 'play', progressi: 'progress', motore: 'engine' }
+const currentSection = () => SECTIONS[window.location.hash.slice(1)] ?? 'home'
+const NAVIGATION = [
+  { hash: 'oggi', label: 'Oggi', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
+  { hash: 'aperture', label: 'Aperture', icon: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-1H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-1h6z' },
+  { hash: 'partite', label: 'Le mie partite', short: 'Partite', icon: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
+  { hash: 'partita', label: 'Analisi', sub: true },
+  { hash: 'allenamento', label: 'Allenamento', short: 'Allenati', icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' },
+  { hash: 'progressi', label: 'Progressi', icon: 'M5 20v-7M12 20V5M19 20v-11' },
+]
+
 export default function App() {
   const workspace = useRepertoireWorkspace()
   const [libraryEngine, setLibraryEngine] = useState(null)
   const [trainingRequest, setTrainingRequest] = useState(null)
-  const [section, setSection] = useState(() => window.location.hash === '#aperture' ? 'openings' : 'analysis')
-  const [libraryVisited, setLibraryVisited] = useState(section === 'openings')
+  const [gameRequest, setGameRequest] = useState(null)
+  const [section, setSection] = useState(currentSection)
+  const [visited, setVisited] = useState(() => new Set([section]))
+  const show = next => { setSection(next); setVisited(previous => previous.has(next) ? previous : new Set([...previous, next])) }
   useEffect(() => {
-    const navigate = () => {
-      const next = window.location.hash === '#aperture' ? 'openings' : 'analysis'
-      setSection(next)
-      if (next === 'openings') setLibraryVisited(true)
-    }
+    const navigate = () => { show(currentSection()); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
+  const go = hash => { show(SECTIONS[hash]); window.location.hash = `#${hash}` }
+  const train = request => { setTrainingRequest({ id: crypto.randomUUID(), origin: window.location.hash.slice(1) || 'oggi', ...request }); go('aperture') }
+  const openGame = id => { setGameRequest({ id: crypto.randomUUID(), recordId: id }); go('partita') }
+  const study = { workspace, onTrain: train, onGo: go, onOpenGame: openGame }
   return (
     <GameProvider>
       <nav className="app-navigation" aria-label="Sezioni dell’app">
-        <a href="#partita" aria-current={section === 'analysis' ? 'page' : undefined}>Partita e analisi</a>
-        <a href="#aperture" aria-current={section === 'openings' ? 'page' : undefined}>Biblioteca aperture</a>
+        <span className="app-brand">ChessProfessor</span>
+        {NAVIGATION.map(item => <a key={item.hash} href={`#${item.hash}`} className={item.sub ? 'app-navigation-sub' : undefined}
+          aria-label={item.label} aria-current={section === SECTIONS[item.hash] ? 'page' : undefined}
+          data-parent={item.hash === 'partite' && section === 'analysis' ? '' : undefined}>
+          {item.icon && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>}
+          <span className="app-navigation-long">{item.label}</span><span className="app-navigation-short">{item.short ?? item.label}</span></a>)}
+        <a className="app-navigation-help" href="#motore" aria-current={section === 'engine' ? 'page' : undefined}>Come funziona l’analisi</a>
       </nav>
+      <div className="app-content">
       {!workspace.readOnly && workspace.repertoireError && <p className="notice" role="alert">
         Repertori non salvati: le modifiche sono solo in memoria.{' '}
         <button type="button" onClick={() => workspace.saveRepertoires(workspace.repertoires)}>Riprova salvataggio dei repertori</button>
@@ -348,12 +388,23 @@ export default function App() {
         <button type="button" onClick={() => workspace.saveStudy(workspace.study)}>Riprova salvataggio degli allenamenti</button>
       </p>}
       <div hidden={section !== 'analysis'}><AppContent active={section === 'analysis'} workspace={workspace} onLibraryEngine={setLibraryEngine}
-        onTrainStudy={course => { setTrainingRequest({ id: crypto.randomUUID(), courseId: course.id }); setLibraryVisited(true); setSection('openings'); window.location.hash = '#aperture' }} /></div>
-      {libraryVisited && <div hidden={section !== 'openings'}><Suspense fallback={<p className="notice">Caricamento biblioteca…</p>}>
+        gameRequest={gameRequest} onGameRequestHandled={() => setGameRequest(null)} onTrainStudy={course => train({ courseId: course.id })} /></div>
+      {visited.has('openings') && <div hidden={section !== 'openings'}><Suspense fallback={<p className="notice">Caricamento biblioteca…</p>}>
         <OpeningLibrary workspace={workspace} engine={libraryEngine} active={section === 'openings'} trainingRequest={trainingRequest} onTrainingHandled={success => {
+          const origin = trainingRequest?.origin ?? 'partita'
           setTrainingRequest(null)
-          if (!success) { setSection('analysis'); window.location.hash = '#partita' }
+          if (!success) go(origin)
         }} /></Suspense></div>}
+      {/* The game against Stockfish survives a visit to another section. */}
+      {visited.has('play') && <div hidden={section !== 'play'}><Suspense fallback={<p className="notice">Caricamento…</p>}>
+        <PlayPage {...study} engine={libraryEngine} active={section === 'play'} /></Suspense></div>}
+      <Suspense fallback={<p className="notice">Caricamento…</p>}>
+        {section === 'home' && <HomePage {...study} onOpenFamily={train} />}
+        {section === 'games' && <GamesPage {...study} onPastePgn={() => { setGameRequest({ id: crypto.randomUUID(), paste: true }); go('partita') }} />}
+        {section === 'progress' && <ProgressPage {...study} />}
+        {section === 'engine' && <EngineGuide onGo={go} />}
+      </Suspense>
+      </div>
     </GameProvider>
   )
 }

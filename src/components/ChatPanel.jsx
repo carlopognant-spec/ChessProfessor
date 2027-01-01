@@ -77,8 +77,8 @@ export default function ChatPanel({ opening, engineData, analysisEntry }) {
           onChange={(e) => setProvider(e.target.value)}
           disabled={sending}
           style={{
-            background: 'var(--ink)',
-            color: 'var(--bone)',
+            background: 'var(--bg)',
+            color: 'var(--text)',
             border: '1px solid rgba(201, 162, 75, 0.25)',
             borderRadius: '4px',
             padding: '0.35rem 0.5rem',

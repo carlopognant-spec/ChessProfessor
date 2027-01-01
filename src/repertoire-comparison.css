@@ -3,20 +3,20 @@
 .repertoire-comparison label { display: grid; gap: .4rem; }
 .repertoire-comparison select { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; }
 .repertoire-comparison-color { margin: 1rem 0; }
-.repertoire-comparison fieldset { min-width: 0; margin: 1rem 0; border: 1px solid #675238; border-radius: 6px; }
+.repertoire-comparison fieldset { min-width: 0; margin: 1rem 0; border: 1px solid var(--line-strong); border-radius: 6px; }
 .repertoire-comparison .repertoire-comparison-check { display: flex; align-items: start; gap: .65rem; padding: .6rem 0; }
 .repertoire-comparison-check input[type=checkbox] { flex: 0 0 20px; width: 20px; min-height: 20px; margin-top: .2rem; }
-.repertoire-comparison small { display: block; color: var(--bone-dim); font-size: .75rem; }
-.repertoire-comparison-result, .repertoire-comparison-studies { margin-top: 1.2rem; border-top: 1px solid #675238; padding-top: 1rem; }
+.repertoire-comparison small { display: block; color: var(--text-dim); font-size: .75rem; }
+.repertoire-comparison-result, .repertoire-comparison-studies { margin-top: 1.2rem; border-top: 1px solid var(--line-strong); padding-top: 1rem; }
 .repertoire-comparison-rows { list-style: none; margin: .8rem 0; padding: 0; max-height: 520px; overflow-y: auto; }
 .repertoire-comparison-focus { list-style: none; padding: 0; margin: .8rem 0; }
-.repertoire-comparison-other-moves > summary { cursor: pointer; padding: .6rem 0; color: var(--brass); }
-.repertoire-comparison-row { padding: .75rem; border: 1px solid #57452d; border-radius: 6px; margin-bottom: .6rem; }
-.repertoire-comparison-user-deviation, .repertoire-comparison-opponent-uncovered, .repertoire-comparison-coverage-ended { border-left: 3px solid var(--brass); }
+.repertoire-comparison-other-moves > summary { cursor: pointer; padding: .6rem 0; color: var(--accent); }
+.repertoire-comparison-row { padding: .75rem; border: 1px solid var(--line); border-radius: 6px; margin-bottom: .6rem; }
+.repertoire-comparison-user-deviation, .repertoire-comparison-opponent-uncovered, .repertoire-comparison-coverage-ended { border-left: 3px solid var(--accent); }
 .repertoire-comparison-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
 .repertoire-comparison button { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.repertoire-comparison :is(button, select, input):focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
-.repertoire-comparison-proposal { border-top: 1px solid #57452d; margin-top: .8rem; padding-top: .5rem; }
+.repertoire-comparison :is(button, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.repertoire-comparison-proposal { border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .5rem; }
 .repertoire-comparison-studies ul { list-style: none; padding: 0; }
-.repertoire-comparison-studies li { padding: .8rem 0; border-bottom: 1px solid #57452d; }
+.repertoire-comparison-studies li { padding: .8rem 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 600px) { .repertoire-comparison-row { padding: .6rem; } .repertoire-comparison-actions > button { flex: 1 1 150px; } }

@@ -9,8 +9,8 @@
 .opening-annotations label { display: grid; gap: .35rem; flex: 1 1 130px; }
 .opening-annotations input { min-height: 44px; }
 .opening-annotations button { min-height: 44px; }
-.opening-history-note { padding: .7rem; border-left: 2px solid var(--brass); }
-.opening-evaluation-note { font-size: .75rem; color: var(--bone-dim); margin: .4rem 0; }
+.opening-history-note { padding: .7rem; border-left: 2px solid var(--accent); }
+.opening-evaluation-note { font-size: .75rem; color: var(--text-dim); margin: .4rem 0; }
 .opening-evaluation-controls { height: 100px; display: grid; grid-template-rows: 32px 60px; gap: 4px; }
 .opening-evaluation-controls .opening-evaluation-note { margin: 0; align-self: center; }
 .opening-evaluation-controls .opening-evaluation-start { display: grid; grid-template-columns: auto minmax(0,1fr); height: 60px; }
@@ -20,9 +20,9 @@
 .opening-board-panel nav.opening-board-controls button:nth-child(6) { grid-column: 1 / -1; width: 100%; }
 .opening-position-feedback { min-height: 84px; font-size: .8rem; }
 .opening-position-feedback p { margin: .5rem 0; }
-.opening-evaluation-start { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-size: .75rem; color: var(--bone-dim); }
+.opening-evaluation-start { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-size: .75rem; color: var(--text-dim); }
 .opening-progress { display: grid; gap: .35rem; margin: .75rem 0; }
-.opening-progress progress { display: block; width: 100%; height: 12px; accent-color: var(--brass); }
-.opening-progress span { font-size: .8rem; color: var(--bone-dim); }
+.opening-progress progress { display: block; width: 100%; height: 12px; accent-color: var(--accent); }
+.opening-progress span { font-size: .8rem; color: var(--text-dim); }
 .opening-progress progress::-webkit-progress-value { transition: width .2s ease; }
 @media (prefers-reduced-motion: reduce) { .opening-progress progress::-webkit-progress-value { transition: none; } }

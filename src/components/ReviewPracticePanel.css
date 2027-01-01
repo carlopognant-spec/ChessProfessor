@@ -11,11 +11,11 @@
 .review-practice .practice-actions input { flex: 1; min-width: 100px; width: 8rem; }
 .review-practice button, .review-practice input, .review-practice select { min-height: 44px; }
 .review-practice input, .review-practice select { padding: .5rem; font: inherit; border-radius: 6px; }
-.review-practice .practice-hint, .review-practice .practice-explanation { padding: .8rem; border: 1px solid #c9a24b; border-radius: 8px; }
+.review-practice .practice-hint, .review-practice .practice-explanation { padding: .8rem; border: 1px solid var(--accent); border-radius: 8px; }
 .review-practice .practice-progress, .review-practice small { font-size: .85rem; line-height: 1.5; }
-.review-practice [role="alert"] { color: #ffb9ad; }
-.review-practice h2:focus { outline: 2px solid #c9a24b; outline-offset: 4px; }
-.review-practice .practice-board:focus-visible { outline: 2px solid #c9a24b; outline-offset: 4px; }
+.review-practice [role="alert"] { color: var(--danger); }
+.review-practice h2:focus { outline: 2px solid var(--accent); outline-offset: 4px; }
+.review-practice .practice-board:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 760px) {
   .review-practice .practice-layout { grid-template-columns: minmax(0, 1fr); }
   /* Reserve room for orientation, move entry and the primary exercise actions. */

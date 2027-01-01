@@ -1,3 +1,4 @@
+import { boardSquares } from '../lib/boardTheme.js'
 import { useEffect, useMemo, useState } from 'react'
 import { Chess } from 'chess.js'
 import OpeningBoard from './OpeningBoard.jsx'
@@ -246,7 +247,7 @@ export default function PersonalRepertoires({ state, onChange, onTrain, onBack, 
               engine={engine} active={boardActive} audioControl={<MoveSound event={audioEvent} active={boardActive}/>} history={historyFromSan(draft.document.baseFen, entry ? entry.line.moves.slice(0, entry.ply) : [])} options={{ id: 'personal-repertoire-board', position: fen,
               boardOrientation: rep.side === 'b' ? 'black' : 'white', allowDragging: !readOnly && previewCurrent,
               onPieceDrop: drop, onSquareClick: click, squareStyles, allowDrawingArrows: false,
-              animationDurationInMs: 120, lightSquareStyle: { backgroundColor: '#EDE6D6' }, darkSquareStyle: { backgroundColor: '#7C6A53' } }}/>
+              animationDurationInMs: 120, ...boardSquares }}/>
             <div className="opening-board-controls"><button aria-label="Posizione iniziale repertorio" onClick={() => selectNode('')}>Inizio</button>
               <button aria-label="Mossa precedente repertorio" disabled={!ply} onClick={() => selectNode(pathIds[ply - 2] ?? '')}>Indietro</button>
               <span>{ply} / {pathIds.length}</span><button aria-label="Mossa successiva repertorio" disabled={ply >= pathIds.length} onClick={() => selectNode(pathIds[ply])}>Avanti</button>
