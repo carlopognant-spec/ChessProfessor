@@ -17,7 +17,7 @@ const item = state => Object.values(state.items)[0]
 
 describe('local versioned opening SRS', () => {
   it('starts empty without upgrading or inferring legacy completions', () => {
-    expect(OPENING_SRS_KEY).toBe('chessprofessor.opening-srs.v1')
+    expect(OPENING_SRS_KEY).toBe('chessprofessor.opening-srs.v2')
     expect(OPENING_SRS_GRADES).toEqual({ again: 'Da ripetere', hard: 'Difficile', easy: 'Facile' })
     expect(validateOpeningSrs(null)).toEqual(emptyOpeningSrs())
     expect(() => validateOpeningSrs({ version: 1, sessions: { old: { completed: 20 } } })).toThrow()
@@ -86,7 +86,7 @@ describe('local versioned opening SRS', () => {
   it('fails closed on corrupt dates, schedule values and review chains', () => {
     const state = review()
     const id = item(state).latestAttemptId
-    const corruptions = [raw => { raw.version = 2 }, raw => { raw.schedulerVersion = 2 },
+    const corruptions = [raw => { raw.version = 99 }, raw => { raw.schedulerVersion = 2 },
       raw => { item(raw).intervalDays = 90 }, raw => { item(raw).dueDate = '2026-02-30' },
       raw => { item(raw).repetitions = 99 }, raw => { raw.reviews[id].day = '2026-02-30' },
       raw => { raw.reviews[id].at = 'invalid' }, raw => { raw.reviews[id].autoGrade = 'hard' },
@@ -106,12 +106,12 @@ describe('local versioned opening SRS', () => {
     expect(dueOpeningItems(state, [course], tomorrow)).toEqual([item(state)])
     expect(dueOpeningItems(state, [], tomorrow)).toEqual([])
     const changed = { ...course, title: 'Revised' }
-    expect(dueOpeningItems(state, [changed], tomorrow)).toEqual([])
+    expect(dueOpeningItems(state, [changed], tomorrow)).toEqual([item(state)])
     state = review(state, attempt({ side: 'b' }))
     const due = dueOpeningItems(state, [course], tomorrow)
     expect(due.map(row => row.id)).toEqual([...due.map(row => row.id)].sort())
     state = review(state, attempt(), { course: changed })
-    expect(state.items[openingSrsItemId(course.id, 'w', 0)]).toMatchObject({ repetitions: 1, intervalDays: 1, revision: courseRevision(changed) })
+    expect(state.items[openingSrsItemId(course.id, 'w', 0, courseRevision(course))]).toMatchObject({ repetitions: 2, intervalDays: 3, revision: courseRevision(changed) })
     expect(validateOpeningSrs(clone(state))).toEqual(state)
   })
   it('uses calendar days through local midnight, year rollover and DST', () => {

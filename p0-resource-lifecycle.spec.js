@@ -100,7 +100,7 @@ test('bounded repeated navigation resource lifecycle and real-engine cancellatio
       'Coarse DOM/listener retention guards permit max(1000 nodes, 20 percent) and max(100 listeners, 20 percent) drift from the first measured cycle. Heap is recorded without a noise-sensitive assertion.',
     ],
   }
-  writeFileSync('docs/data/p0-resource-lifecycle.json', JSON.stringify(evidence, null, 2))
+  writeFileSync(process.env.P0_RESOURCE_EVIDENCE || 'docs/data/p0-resource-lifecycle.json', JSON.stringify(evidence, null, 2))
   console.log(JSON.stringify({ ranges, workers: instrumentation.workers.length, go: instrumentation.commands.filter(c => c.command.startsWith('go ')).length, goAfterCancel: goAfterCancel.length, pageErrors: errors }))
   expect(errors).toEqual([])
   expect(goAfterCancel).toEqual([])

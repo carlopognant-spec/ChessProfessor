@@ -11,11 +11,11 @@ import { displaySpecialMoves } from '../lib/analysisSpecialClassification.js'
 import { createRefinementWorkerClient } from '../lib/refinementWorkerClient.js'
 import { historyFromSan } from '../lib/analysisHistory.js'
 import { createPracticeEngineSession } from '../lib/practiceEngineSession.js'
-import { evaluationBarState } from '../lib/evaluationBar.js'
+import EvaluationBar from './EvaluationBar.jsx'
 import { cachedPositionAnalysis, rememberPositionAnalysis, enginePvRows } from '../lib/selectedPositionAnalysis.js'
 
 export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisArchiveData, savedAnalysis = null,
-  practiceActive = false, onPracticeEngine, evaluationHost = null }) {
+  practiceActive = false, onPracticeEngine, evaluationHost = null, libraryActive = false, onLibraryEngine }) {
   const { fen, analysisHistorySan: navigationHistorySan, moveHistorySan, baseFen, isExploring, boardOrientation, activeLineId, analysisPositionKey, rapidNavigation } = useGame()
   const confirmedBranch = isExploring && activeLineId !== 'draft'
   const [branchRequest, setBranchRequest] = useState(null)
@@ -41,16 +41,43 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
   const [engineGeneration, setEngineGeneration] = useState(0)
   const [analysisEnabled, setAnalysisEnabled] = useState(false)
   const [engineReady, setEngineReady] = useState(false)
+  const [engineLoading, setEngineLoading] = useState(false)
+  const startLibraryEngine = useCallback(() => {
+    setAnalysisPaused(true); setAnalysisEnabled(true)
+    if (engineFailed) setEngineGeneration(value => value + 1)
+  }, [engineFailed])
   const practiceActiveRef = useRef(practiceActive)
   const engineReadyRef = useRef(engineReady)
   practiceActiveRef.current = practiceActive
+  const libraryActiveRef = useRef(libraryActive)
+  libraryActiveRef.current = libraryActive
   engineReadyRef.current = engineReady
   const practiceEngine = useMemo(() => createPracticeEngineSession({
     getEngine: () => engineRef.current,
     isActive: () => practiceActiveRef.current,
     isReady: () => engineReadyRef.current,
   }), [])
-  const [engineLoading, setEngineLoading] = useState(false)
+  const libraryRequests = useMemo(() => createPracticeEngineSession({
+    getEngine: () => engineRef.current,
+    isActive: () => libraryActiveRef.current && !practiceActiveRef.current,
+    isReady: () => engineReadyRef.current,
+  }), [])
+  const libraryEngine = useMemo(() => ({
+    cached: (fen, history) => cachedPositionAnalysis(analysisSessionRef.current, fen, history, analysisEntriesRef.current),
+    async analyze(fen, history, signal) {
+      const cached = cachedPositionAnalysis(analysisSessionRef.current, fen, history, analysisEntriesRef.current)
+      if (cached) return cached
+      const data = await libraryRequests.analyze(fen, ENGINE_CONFIG.nodes, ENGINE_CONFIG.multiPv, { history, signal })
+      if (!rememberPositionAnalysis(analysisSessionRef.current, data)) throw Error('Valutazione non compatibile con la posizione.')
+      return data
+    },
+  }), [libraryRequests])
+  useEffect(() => {
+    onLibraryEngine?.({ ...libraryEngine, ready: libraryActive && !practiceActive && engineReady && !engineFailed,
+      loading: engineLoading, error: engineFailed ? engineError : '', start: startLibraryEngine })
+    return () => libraryRequests.cancel()
+  }, [libraryActive, practiceActive, engineReady, engineFailed, engineLoading, engineError, startLibraryEngine, libraryEngine, libraryRequests, onLibraryEngine])
+  useEffect(() => () => onLibraryEngine?.(null), [onLibraryEngine])
   const [loadingPhase, setLoadingPhase] = useState('')
   const [assetsCached, setAssetsCached] = useState(false)
   const [cacheNote, setCacheNote] = useState('')
@@ -189,6 +216,13 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
     return () => practiceEngine.cancel()
   }, [practiceActive, practiceEngine])
 
+  useEffect(() => {
+    if (!libraryActive || !engineRef.current) return
+    gameControllerRef.current?.abort(); positionControllerRef.current?.abort(); refinementControllerRef.current?.abort()
+    setRefinementJob(null); setRefinementWorking(false); gameAnalyzingRef.current = false
+    engineRef.current.cancel(); setAnalyzing(false); setAnalysisPaused(true)
+  }, [libraryActive])
+
   const restartPracticeEngine = useCallback(() => setEngineGeneration(value => value + 1), [])
   useEffect(() => {
     onPracticeEngine?.({ ...practiceEngine, ready: practiceActive && engineReady && !engineFailed,
@@ -263,7 +297,7 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
   }, [analysisEnabled, engineGeneration])
 
   useEffect(() => {
-    if (practiceActive || !refinementJob?.plan || (refinementJob.plan.positions.length+refinementJob.plan.extraSearches>0&&(!engineReady||engineFailed))) return
+    if (libraryActive || practiceActive || !refinementJob?.plan || (refinementJob.plan.positions.length+refinementJob.plan.extraSearches>0&&(!engineReady||engineFailed))) return
     if (refinementJob.signature !== signatureRef.current) { setRefinementJob(null); return }
     const controller = refinementControllerRef.current
     if (!controller || controller.signal.aborted) return
@@ -304,7 +338,7 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
         setRefinementWorking(false)
       }
     }
-  }, [practiceActive, refinementJob, engineReady, engineFailed, publishAnalysis, applyEngineData, refinementWorker])
+  }, [libraryActive, practiceActive, refinementJob, engineReady, engineFailed, publishAnalysis, applyEngineData, refinementWorker])
 
   useEffect(() => {
     if (!isExploring) return
@@ -346,7 +380,7 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
   }, [savedMatches, savedEntries, fen, engineReady, publishAnalysis, onEngineData, applyEngineData, currentView])
 
   useEffect(() => {
-    if (isExploring || practiceActive || savedMatches || analysisPaused || !engineReady || !engineRef.current || engineRef.current.failure) return
+    if (libraryActive || isExploring || practiceActive || savedMatches || analysisPaused || !engineReady || !engineRef.current || engineRef.current.failure) return
     if (preserveOnRestartRef.current && analysisEntriesRef.current.length === navigationHistorySan.length) {
       preserveOnRestartRef.current = false
       return
@@ -418,10 +452,10 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
         engine.cancel()
       }
     }
-  }, [isExploring, practiceActive, navigationHistorySan, baseFen, savedMatches, analysisPaused, applyEngineData, publishAnalysis, engineReady])
+  }, [libraryActive, isExploring, practiceActive, navigationHistorySan, baseFen, savedMatches, analysisPaused, applyEngineData, publishAnalysis, engineReady])
 
   useEffect(() => {
-    if (practiceActive || !engineReady || !engineRef.current || engineRef.current.failure) return
+    if (libraryActive || practiceActive || !engineReady || !engineRef.current || engineRef.current.failure) return
     const branch = confirmedBranch && branchRequest?.positionKey === analysisPositionKey && !branchRequest.paused
     if (isExploring ? !branch : savedMatches) return
 
@@ -477,7 +511,7 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
         if (!gameAnalyzingRef.current) setAnalyzing(false)
       }
     }
-  }, [isExploring, confirmedBranch, branchRequest, analysisPositionKey, practiceActive, fen, baseFen, moveHistorySan, navigationHistorySan, savedMatches, analysisPaused, applyEngineData, onEngineData, engineReady, currentView])
+  }, [libraryActive, isExploring, confirmedBranch, branchRequest, analysisPositionKey, practiceActive, fen, baseFen, moveHistorySan, navigationHistorySan, savedMatches, analysisPaused, applyEngineData, onEngineData, engineReady, currentView])
 
   const requestBranchAnalysis = () => {
     try {
@@ -544,13 +578,7 @@ export default function EnginePanel({ onEngineData, onAnalysisData, onAnalysisAr
     ? confirmedBranch && evalData.positionKey === analysisPositionKey : !evalData.positionKey) ? evalData : null
   const pvRows = useMemo(() => enginePvRows(rapidNavigation ? null : displayedData), [displayedData, rapidNavigation])
   const gameAnalyzing = analyzing && gameAnalyzingRef.current
-  const bar = evaluationBarState(displayedData, fen, boardOrientation)
-
-  const evaluationBar = <div className="engine-bar" role="img" data-orientation={boardOrientation} data-fen={displayedData?.fen} data-position-key={displayedData?.positionKey}
-    aria-label={`Valutazione della posizione: ${displayedData ? bar.score : 'non disponibile'}; positivo per il Bianco, negativo per il Nero`}>
-    <div className="engine-bar-fill" style={{ height: `${bar.bottomPercent}%` }} />
-    <span className="engine-bar-score">{bar.score}</span>
-  </div>
+  const evaluationBar = <EvaluationBar data={displayedData} fen={fen} orientation={boardOrientation} positionKey={displayedData?.positionKey} />
   return (
     <div className="engine-controls" aria-busy={engineLoading || analyzing || refinementWorking}>
       {evaluationHost ? createPortal(evaluationBar, evaluationHost) : evaluationBar}

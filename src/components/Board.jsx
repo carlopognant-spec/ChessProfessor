@@ -3,6 +3,7 @@ import { Chessboard } from 'react-chessboard'
 import { Chess } from 'chess.js'
 import { useGame } from '../context/GameContext.jsx'
 import MoveClassificationBadge from './MoveClassificationBadge.jsx'
+import BoardAnnotations, { useBoardAnnotations } from './BoardAnnotations.jsx'
 import { getReviewedMove, getReviewSquareStyles } from '../lib/moveReviewPresentation.js'
 import { buildEngineArrowSegments, buildEngineArrows, resolveEngineForFen, resolveMoveReview } from '../lib/analysisPresentation.js'
 
@@ -28,19 +29,18 @@ function Arrow({ arrow }) {
     fill="#81B64C" fillOpacity="0.88" />
 }
 
-export default function Board({ id = 'study-board', editorPiece = null, displayFen, onEditorSquare, analysisEntries = [], engineData = null, evaluationSlot = null }) {
+export default function Board({ id = 'study-board', editorPiece = null, displayFen, onEditorSquare, analysisEntries = [], engineData = null, evaluationSlot = null, active = true, onPlayedMove }) {
   const { fen, moveHistorySan, navigationHistorySan, applyMove, boardOrientation, rapidNavigation, isExploring, analysisPositionKey } = useGame()
   const [moveFrom, setMoveFrom] = useState(null)
   const [optionSquares, setOptionSquares] = useState({})
-  const [userArrows, setUserArrows] = useState([])
   const [promotion, setPromotion] = useState(null)
   const promotionDialog = useRef(null)
   const boardStage = useRef(null)
 
   const boardFen = displayFen ?? fen
+  const annotations = useBoardAnnotations(`${boardFen}:${analysisPositionKey}:${editorPiece}`, active)
   useEffect(() => {
     boardStage.current?.removeAttribute('data-dragging')
-    setUserArrows(arrows => arrows.length ? [] : arrows)
     setMoveFrom(null)
     setOptionSquares(squares => Object.keys(squares).length ? {} : squares)
     setPromotion(null)
@@ -60,7 +60,8 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
   const reviewingGame = navigationHistorySan.length > 0
   const reviewedMove = useMemo(() => getReviewedMove(review?.entry), [review?.entry])
   const reviewSquareStyles = useMemo(() => getReviewSquareStyles(review?.entry, reviewedMove), [review?.entry, reviewedMove])
-  const squareStyles = useMemo(() => ({ ...reviewSquareStyles, ...optionSquares }), [reviewSquareStyles, optionSquares])
+  const squareStyles = { ...reviewSquareStyles, ...optionSquares }
+  for (const [square, style] of Object.entries(annotations.squareStyles)) squareStyles[square] = { ...squareStyles[square], ...style }
 
   const analysisEngine = useMemo(
     () => isExploring
@@ -122,6 +123,12 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
     return true
   }, [game, clearSelection, fen, moveHistorySan])
 
+  const playMove = useCallback(move => {
+    const result = applyMove(move)
+    if (result) onPlayedMove?.(new Chess(fen).move(move).san)
+    return result
+  }, [applyMove, onPlayedMove, fen])
+
   const onSquareClick = useCallback(({ square }) => {
     if (promotion) return
     if (editorPiece !== null) {
@@ -135,7 +142,7 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
     }
 
     if (requestPromotion(moveFrom, square)) return
-    const result = applyMove({ from: moveFrom, to: square })
+    const result = playMove({ from: moveFrom, to: square })
 
     if (!result) {
       const hasMoves = getMoveOptions(square)
@@ -144,7 +151,7 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
     }
 
     clearSelection()
-  }, [editorPiece, onEditorSquare, moveFrom, getMoveOptions, applyMove, clearSelection, promotion, requestPromotion])
+  }, [editorPiece, onEditorSquare, moveFrom, getMoveOptions, playMove, clearSelection, promotion, requestPromotion])
 
   const onPieceDrop = useCallback(({ sourceSquare, targetSquare }) => {
     boardStage.current?.removeAttribute('data-dragging')
@@ -154,14 +161,10 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
       return true
     }
     if (requestPromotion(sourceSquare, targetSquare)) return false
-    const result = applyMove({ from: sourceSquare, to: targetSquare })
+    const result = playMove({ from: sourceSquare, to: targetSquare })
     if (result) clearSelection()
     return !!result
-  }, [editorPiece, onEditorSquare, applyMove, clearSelection, promotion, requestPromotion])
-
-  const onArrowsChange = useCallback(({ arrows: nextArrows }) => {
-    setUserArrows(nextArrows)
-  }, [])
+  }, [editorPiece, onEditorSquare, playMove, clearSelection, promotion, requestPromotion])
 
   const chessboardOptions = {
     position: boardFen,
@@ -169,11 +172,10 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
     onPieceDrag: () => boardStage.current?.setAttribute('data-dragging', 'true'),
     onPieceDragCancel: () => boardStage.current?.removeAttribute('data-dragging'),
     allowDragging: !promotion,
-    onSquareClick,
+    onSquareClick: args => { annotations.clear(); onSquareClick(args) },
     squareStyles,
-    arrows: userArrows,
-    onArrowsChange,
-    allowDrawingArrows: true,
+    arrows: annotations.arrows,
+    ...annotations.options,
     clearArrowsOnPositionChange: true,
     boardOrientation,
     animationDurationInMs: rapidNavigation ? 0 : 120,
@@ -187,7 +189,8 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
     <>
     <div className="board-with-evaluation">
     {evaluationSlot}
-    <div className="board-stage" ref={boardStage} tabIndex={-1} aria-label="Scacchiera di analisi" data-fen={boardFen} data-position-key={analysisPositionKey} data-orientation={boardOrientation}>
+    <div className="board-stage" ref={boardStage} tabIndex={-1} aria-label="Scacchiera di analisi" data-fen={boardFen} data-position-key={analysisPositionKey} data-orientation={boardOrientation}
+      data-manual-squares={annotations.squares.join(',')} data-manual-arrows={annotations.arrows.map(arrow=>`${arrow.startSquare}-${arrow.endSquare}`).join(',')}>
       <Chessboard options={chessboardOptions} />
       {engineArrowSegments.length > 0 && (
         <svg className="engine-arrow-overlay" data-fen={boardFen} viewBox="0 0 100 100" aria-label="Migliore mossa nella posizione mostrata">
@@ -197,6 +200,7 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
       {review && boardFen === review.entry.fenAfter && <MoveClassificationBadge entry={review.entry} move={reviewedMove} orientation={boardOrientation} />}
     </div>
     </div>
+    <BoardAnnotations annotations={annotations} />
     <dialog className="promotion-dialog" ref={promotionDialog} aria-labelledby={`${id}-promotion-title`}
       onCancel={() => setPromotion(null)} onClose={() => {
         setPromotion(null)
@@ -206,7 +210,7 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
       <div className="controls-row">
         {promotion?.choices.map(piece => <button type="button" key={piece} onClick={() => {
           if (promotion.fen === fen && promotion.history === moveHistorySan) {
-            applyMove({ from: promotion.from, to: promotion.to, promotion: piece })
+            playMove({ from: promotion.from, to: promotion.to, promotion: piece })
           }
           setPromotion(null)
         }}>{{ q: 'Donna', r: 'Torre', b: 'Alfiere', n: 'Cavallo' }[piece]}</button>)}

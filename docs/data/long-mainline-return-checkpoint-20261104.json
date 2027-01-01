@@ -1,0 +1,15 @@
+{
+  "fixtureKind": "Derived 87-ply prefix, not original incident",
+  "rounds": [
+    {
+      "branchFen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45",
+      "restoredFen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44",
+      "plies": 87
+    },
+    {
+      "branchFen": "8/4q1pk/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45",
+      "restoredFen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44",
+      "plies": 87
+    }
+  ]
+}

@@ -94,6 +94,7 @@ test('solution remains assisted after manual easy; legal deviation is not a ches
   await page.getByRole('button', { name: 'Chiedi un indizio', exact: true }).click()
   await page.getByRole('button', { name: 'Mostra la soluzione', exact: true }).click()
   await play(page, 'a3')
+  await page.getByRole('button', { name: 'Riprova la posizione', exact: true }).click()
   await finish(page)
   await expect(card(page)).toContainText('Valutazione automatica: Da ripetere')
   await card(page).getByRole('button', { name: 'Facile', exact: true }).click()
@@ -108,6 +109,7 @@ test('solution remains assisted after manual easy; legal deviation is not a ches
 test('single hint and legal deviation independently propose hard without an error', async ({ page }) => {
   await begin(page)
   await play(page, 'a3')
+  await page.getByRole('button', { name: 'Riprova la posizione', exact: true }).click()
   await finish(page)
   await expect(card(page)).toContainText('Valutazione automatica: Difficile')
   expect(Object.values((await srs(page)).items)[0].assisted).toBe(false)

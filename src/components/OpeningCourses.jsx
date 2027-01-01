@@ -24,12 +24,15 @@ export default function OpeningCourses({family,onFamily,onStart,onCatalog,progre
       <label className="opening-course-search">Cerca fra le varianti di questa apertura<input type="search" value={variantQuery} onChange={event=>setVariantQuery(event.target.value)} placeholder="Nome della variante"/></label>
       <div className="opening-course-grid">{visible.map(journey=>{
         const i=courses.indexOf(journey)
-        const completed=['w','b'].reduce((n,side)=>n+(progress.sessions[`journey:v1:${journey.id}:${side}`]?.completed??0),0)
+        const completed=progress.trainingAttempts?.filter(attempt=>attempt.courseId===journey.id
+          && attempt.startPly<=1&&attempt.routeKey===JSON.stringify([journey.id,journey.moves])).length??0
+        const historical=['w','b'].reduce((n,side)=>n+(progress.sessions[`journey:v1:${journey.id}:${side}`]?.completed??0),0)
         return <article className="opening-course-card" data-course={journey.id} key={journey.id}>
           <p className="opening-eyebrow">{i===0?'INIZIA DA QUI':`VARIANTE ${i}`}{completed?' · GIÀ AFFRONTATA':''}</p>
           <h2>{i===0?'Basi e partita guidata':journey.title}</h2>
           <p>{i===0?journey.title:journey.contrast}</p>
           <p className="opening-small">{Math.ceil(journey.moves.length/2)} mosse · Bianco o Nero</p>
+          {historical>completed&&<p className="opening-small">Completamenti storici: {historical-completed}. Non attestano lo studio della sequenza corrente.</p>}
           <button className={i===0?'opening-primary':''} onClick={()=>onStart(journey)}>{i===0?'Inizia dalle basi':`Studia ${journey.title}`}</button>
         </article>
       })}</div>

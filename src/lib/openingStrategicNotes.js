@@ -3,7 +3,7 @@ import reviewedLines from '../data/openingReviewedLines.js'
 // Individually written notes for the ninth and thirteenth move pairs.
 // The reviewed full lines are frozen separately. A changed line must be reviewed
 // again before its notes can be reused; do not rebuild that snapshot in a build.
-const entry=(id,ninth,thirteenth)=>[id,{line:reviewedLines[id],notes:{16:ninth,24:thirteenth}}]
+const entry=(id,ninth,thirteenth,seventeenth)=>[id,{line:reviewedLines[id],notes:{16:ninth,24:thirteenth,...(seventeenth?{32:seventeenth}:{})}}]
 
 export default Object.fromEntries([
   entry('french:classical',
@@ -122,7 +122,8 @@ export default Object.fromEntries([
     'Dd2 collega i pezzi; ...Ad7 riposiziona l’alfiere. Le torri sulla colonna e e il pedone bianco in e4 rendono possibile una rottura centrale, ma prima occorre verificare quali catture sostengono i pezzi rimasti.'),
   entry('scotch:steinitz',
     'Cxc7+ dà scacco e attacca la torre a8. ...Rd8 risponde allo scacco senza risolvere quel bersaglio: prima di prendere la torre il Bianco deve valutare se il cavallo potrà rientrare e quanto tempo guadagnano i pezzi neri.',
-    'b4 attacca l’alfiere a5; ...Cd4 crea pressione su e2 e c2. Il Nero sceglie attività centrale invece di rispondere subito all’attacco sull’alfiere: i guadagni materiali vanno confrontati con gli scacchi e con il re bianco ancora in e1.'),
+    'b4 attacca l’alfiere a5; ...Cd4 crea pressione su e2 e c2. Il Nero sceglie attività centrale invece di rispondere subito all’attacco sull’alfiere: i guadagni materiali vanno confrontati con gli scacchi e con il re bianco ancora in e1.',
+    'Rxe2 ricattura la torre cedendo la donna per torre e cavallo; ...Dh5+ e f3 costringono il Bianco sulla difensiva. Il Nero conserva la donna attiva e due alfieri contro i pezzi bianchi sconnessi.'),
   entry('vienna:fianchetto',
     'dxc6 e ...Cxc6 risolvono la tensione e riattivano il cavallo nero al centro. Il fianchetto bianco controlla una lunga diagonale, ma il suo valore dipende dai pedoni che la aprono o la chiudono dopo i cambi.',
     'Txf6 sacrifica una torre per il cavallo; ...gxf6 accetta e modifica la copertura del re nero. Il Bianco cerca attività sulle case centrali e contro il re: la struttura danneggiata da sola non dimostra che il sacrificio sia sufficiente.'),
@@ -140,7 +141,8 @@ export default Object.fromEntries([
     'h3 mette pressione al pedone g4; ...Df6 attacca l’alfiere f4 e il pedone c3. Il Nero collega la donna a due bersagli: prima di continuare le spinte di pedone, il Bianco deve valutare quale minaccia richiede una risposta.'),
   entry('kings-gambit:falkbeer',
     'Cfd2 attacca il cavallo e4; ...f5 lo sostiene. Il Nero risponde al gambetto costruendo un centro attivo: il Bianco deve verificare i cambi sul punto e4 mentre il proprio re, in d1, può essere coinvolto dagli scacchi.',
-    'b3 attacca la donna a4 e interrompe lo scacco sulla diagonale a4-d1; ...Da5 conserva attività verso c3. Una risposta allo scacco può guadagnare tempo, ma occorre verificare quali nuove linee lascia aperte attorno al re.'),
+    'b3 attacca la donna a4 e interrompe lo scacco sulla diagonale a4-d1; ...Da5 conserva attività verso c3. Una risposta allo scacco può guadagnare tempo, ma occorre verificare quali nuove linee lascia aperte attorno al re.',
+    'Rc2 sottrae il re allo scacco sulla colonna d aperta e libera la torre a1. Con un pedone netto di vantaggio e il re nero bloccato al centro, il Bianco mantiene un controllo decisivo della posizione.'),
   entry('kings-gambit:declined-bc5',
     'Db3 sostiene l’alfiere c4; ...Df6 attiva la donna nera. Il Nero ha rifiutato il pedone iniziale: il Bianco deve costruire l’iniziativa con lo sviluppo, senza contare su tempi regalati dalla cattura.',
     'Ce6 attacca la donna f8; ...Axe6 elimina il cavallo. Il Bianco deve calcolare la ricattura dell’alfiere c4 e confrontare attività e struttura: una minaccia alla donna può essere risolta anche cambiando il pezzo che la crea.'),
@@ -383,7 +385,8 @@ export default Object.fromEntries([
     'Tfe1 mette pressione a e6; ...e5 avanza il pedone e chiude parte delle diagonali. Il Nero modifica il centro invece di limitarsi a difenderlo: il Bianco deve preparare una rottura o un cambio che renda utili le torri.'),
   entry('owen:english-e4',
     'g3 interrompe lo scacco della donna h4 e la attacca; ...Dh5 conserva pressione su f3. Il Nero usa la donna per guadagnare tempi contro i pedoni avanzati: il Bianco deve completare lo sviluppo mentre difende i bersagli creati.',
-    'hxg3 riprende il cavallo; ...Df6 attacca d4 e f3. Il Nero ha ceduto un cavallo per l’alfiere e modificato la copertura del re bianco: il seguito richiede di coordinare i pezzi attorno ai due pedoni attaccati.'),
+    'hxg3 riprende il cavallo; ...Df6 attacca d4 e f3. Il Nero ha ceduto un cavallo per l’alfiere e modificato la copertura del re bianco: il seguito richiede di coordinare i pezzi attorno ai due pedoni attaccati.',
+    'Rf1 ripara il re dietro l’alfiere g2; ...Cd8 sfida il cavallo invasore e neutralizza la forchetta in c7. Il materiale resta perfettamente pari e la difesa nera consolida la posizione.'),
   entry('owen:guatemala',
     'Cc3 sviluppa con controllo di d5 ed e4; ...b5 attacca c4. Il cambio iniziale dell’alfiere in a6 ha lasciato al Nero un cavallo poi rientrato in c7: il Bianco deve confrontare spazio centrale e controgioco sul lato di donna.',
     'Ag5 attacca il cavallo f6; ...Ce6 attacca l’alfiere g5 e il pedone d4. Il Nero crea una doppia pressione senza ritirare il pezzo attaccato: il Bianco deve calcolare i cambi e non trattare ogni minaccia come una ritirata obbligata.'),
@@ -398,7 +401,8 @@ export default Object.fromEntries([
     'Axc8 elimina l’alfiere; ...Cf6 sviluppa attaccando la donna h5. Il Nero cerca tempi per completare il gioco dei pezzi: il Bianco deve conservare l’iniziativa controllando le mosse forzanti, senza affidarsi al solo vantaggio materiale.'),
   entry('open-games:elephant',
     'Af4 sviluppa verso il centro; ...Cb6 attacca l’alfiere c4. Il Nero ha già perso l’arrocco, ma usa i cavalli per guadagnare tempi: il Bianco deve coordinare l’attacco senza lasciare gli alfieri esposti alle minacce.',
-    'Cd2 centralizza il cavallo; ...g5 attacca l’alfiere f4. Il Nero crea spazio davanti al proprio re in e7: il Bianco deve confrontare le case indebolite con la necessità immediata di conservare o cambiare il pezzo attaccato.'),
+    'Cd2 centralizza il cavallo; ...g5 attacca l’alfiere f4. Il Nero crea spazio davanti al proprio re in e7: il Bianco deve confrontare le case indebolite con la necessità immediata di conservare o cambiare il pezzo attaccato.',
+    'Txd1 riprende la donna sulla colonna aperta; ...Tgg8 e Tg1 consolidano la difesa e mettono pressione sulla colonna g. Esaurito l’attacco del gambetto, il Bianco fa valere un finale con un pedone in più.'),
   entry('queens-pawn:blackmar-diemer',
     'Il Bianco arrocca lungo e attiva la torre sulla colonna d aperta; ...Cc6 sviluppa contro d4 ed e5. Il gambetto ha dato tempi di sviluppo, ma il Nero conserva materiale in più: il Bianco deve creare bersagli concreti prima che la difesa si coordini.',
     'Td2 si sottrae alla pressione dell’alfiere g4; il Nero arrocca lungo. I re sono sullo stesso lato e le donne restano attive: la pressione sulla colonna d deve essere sostenuta dai pezzi, senza dare per scontato un attacco al re.'),
@@ -440,7 +444,8 @@ export default Object.fromEntries([
     'Ad3 sottrae l’alfiere al cavallo d4; ...Ag4 mette pressione alla donna d1 lungo la diagonale. Il Bianco deve coordinare i pezzi dietro il centro e4-c4: il controllo di d5 non elimina le minacce create altrove.'),
   entry('sicilian:richter-rauzer',
     'f4 sostiene e5 e prepara spazio sul lato di re; ...Cxd4 cambia il cavallo centrale e attacca c2. Con i re arroccati su lati opposti, la scelta della ricattura deve considerare anche la difesa delle colonne verso il proprio re.',
-    'fxe5 attacca il cavallo f6; ...Ac6 attiva l’alfiere verso g2. Il Nero crea una minaccia sul re bianco invece di rispondere soltanto al cavallo attaccato: il Bianco deve confrontare gli scacchi e i bersagli prima di continuare.'),
+    'fxe5 attacca il cavallo f6; ...Ac6 attiva l’alfiere verso g2. Il Nero crea una minaccia sul re bianco invece di rispondere soltanto al cavallo attaccato: il Bianco deve confrontare gli scacchi e i bersagli prima di continuare.',
+    'Dxg5 para lo scacco e attacca il cavallo h5; ...g6 lo difende e chiude la diagonale. Risolta la schermaglia tattica, il materiale è pari e il gioco prosegue in un mediogioco ad arrocchi eterogenei.'),
   entry('sicilian:sozin',
     'Il Bianco arrocca; ...Ca5 attacca l’alfiere b3. Il Nero cerca di cambiare il pezzo che guarda f7: il Bianco deve decidere quanto tempo spendere per conservarlo e quanto usare per l’iniziativa centrale.',
     'Cc6 attacca la donna d8 e l’alfiere e7; ...Dc7 sposta la donna e attacca il cavallo. La doppia minaccia non garantisce un guadagno immediato: vanno controllate le difese dell’alfiere e le mosse forzanti dopo ogni cambio.'),

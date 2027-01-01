@@ -6,7 +6,31 @@ const text = (value, max = 200) => typeof value === 'string' && value.length <= 
 const date = value => text(value, 40) && Number.isFinite(Date.parse(value))
 export const courseRevision = course => JSON.stringify(course.personal
   ? { id: course.id, family: course.family, moves: course.moves, personal: true, lineRevision: course.lineRevision }
-  : course)
+  : { id: course.id, family: course.family, moves: course.moves,
+    ...(course.practice ? { practice: true, exerciseSide: course.exerciseSide, startIndex: course.startIndex } : {}) })
+
+// Legacy revisions contain editorial fields too; identity follows the personal-line model.
+export function matchesCourseRevision(revision, course) {
+  try { return courseRevision(JSON.parse(revision)) === courseRevision(course) } catch { return false }
+}
+
+export function previousOpeningCourse(revision, current) {
+  try {
+    const old = JSON.parse(revision)
+    if (!current || matchesCourseRevision(revision,current) || current.personal || current.targeted || old.personal || old.id !== current.id
+      || old.family !== current.family || !Array.isArray(old.moves) || !old.moves.length || old.moves.length > 300
+      || Boolean(old.practice) !== Boolean(current.practice)
+      || old.practice && (old.exerciseSide !== current.exerciseSide || old.startIndex !== current.startIndex)) return null
+    const board = new Chess()
+    for (const san of old.moves) if (typeof san !== 'string' || board.move(san).san !== san) return null
+    return { ...old, title: `${current.title} · revisione precedente`, variant: true,
+      whitePlan: 'Riproduci la sequenza conservata nella revisione precedente.',
+      blackPlan: 'Riproduci la sequenza conservata nella revisione precedente.',
+      contrast: 'Questa revisione conserva soltanto le mosse già studiate.',
+      explanation: 'Sequenza storica: non attribuisce progressi alla revisione corrente.',
+      prevention: 'Per studiare la continuazione aggiornata, avvia il percorso corrente dalla biblioteca.' }
+  } catch { return null }
+}
 
 export function createOpeningAttempt(course, side, startPly = 0) {
   const now = new Date().toISOString()
@@ -64,7 +88,7 @@ export function validateOpeningSession(raw, { courses, catalog, traps }) {
     const guided = view.mode === 'lesson'
     const course = guided ? courses.find(row => row.id === view.journeyId)
       : view.trapId ? traps.find(row => row.id === view.trapId) : catalog.find(row => row.id === view.selectedId)
-    if (!course || raw.revision !== courseRevision(course)) throw Error('Il corso non esiste più o il suo contenuto è cambiato.')
+    if (!course || !matchesCourseRevision(raw.revision, course)) throw Error('Il corso non esiste più o la sua sequenza è cambiata. La revisione precedente è conservata.')
     if (!integer(view.step) || view.step > course.moves.length || !integer(view.hintLevel) || view.hintLevel > 2
       || !['lesson', 'catalog', 'courses'].includes(view.screen) || !text(view.feedback, 12000)
       || !text(view.journeyId, 120) || ![view.selectedId,view.trapId,view.courseFamily].every(value=>value===null||text(value,120))
@@ -88,14 +112,17 @@ export function validateOpeningSession(raw, { courses, catalog, traps }) {
       || !integer(curriculum.resumeIndex) || curriculum.resumeIndex > course.moves.length
       || typeof curriculum.automatic !== 'boolean'
       || curriculum.completed.some(id => !courses.some(row => row.id === id && row.family === course.family
-        && raw.completedRevisions?.[id] === courseRevision(row)))) throw Error('Curriculum salvato non compatibile.')
+        && matchesCourseRevision(raw.completedRevisions?.[id], row)))) throw Error('Curriculum salvato non compatibile.')
     if (raw.revisit && (raw.revisit.index !== view.step || !['fork', 'continuation', 'contained-route'].includes(raw.revisit.reason)
       || !text(raw.revisit.previousTitle, 300))) throw Error('Bivio salvato non valido.')
-    if (!raw.revisit && view.step < course.moves.length && game.turn() !== view.side) throw Error('Turno salvato non coerente.')
+    if (raw.pendingReply != null && (raw.revisit || raw.pendingReply.courseId !== course.id
+      || raw.pendingReply.ply !== view.step || view.step < 1 || view.step >= course.moves.length
+      || game.turn() === view.side || raw.attempt.status !== 'in-progress')) throw Error('Risposta avversaria salvata non coerente.')
+    if (!raw.revisit && !raw.pendingReply && view.step < course.moves.length && game.turn() !== view.side) throw Error('Turno salvato non coerente.')
     let alternative = null
     if (raw.suggestedRoute) {
       alternative = courses.find(row => row.id === raw.suggestedRoute.courseId)
-      if (!alternative || raw.suggestedRoute.revision !== courseRevision(alternative)
+      if (!alternative || !matchesCourseRevision(raw.suggestedRoute.revision, alternative)
         || alternative.family !== course.family || alternative.moves[view.step] !== raw.suggestedRoute.move
         || !course.moves.slice(0, view.step).every((san, index) => alternative.moves[index] === san)) throw Error('Alternativa salvata non disponibile.')
     }

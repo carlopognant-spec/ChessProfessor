@@ -1708,7 +1708,9 @@ export default {
         "Qf4",
         "Nh5",
         "Qg4",
-        "Bxg5+"
+        "Bxg5+",
+        "Qxg5",
+        "g6"
       ],
       "contrast": "Ag5 attacca il cavallo f6 prima che il Nero completi lo sviluppo. La tensione centrale e la scelta del lato d’arrocco guidano il seguito.",
       "whitePlan": "Collega la pressione su f6 allo sviluppo della donna e alla sicurezza del re prima di aprire il centro.",
@@ -4273,7 +4275,10 @@ export default {
         "Bxf6+",
         "gxf6",
         "Qxe2",
-        "Rxe2+"
+        "Rxe2+",
+        "Kxe2",
+        "Qh5+",
+        "f3"
       ],
       "contrast": "La donna nera attacca e4 prima dello sviluppo dei pezzi minori. Il Bianco può cercare tempi utili sul pezzo avanzato.",
       "whitePlan": "Confronta la difesa di e4 con lo sviluppo e la sicurezza del re.",
@@ -4615,7 +4620,8 @@ export default {
         "Nd6+",
         "Kd7",
         "Nc4",
-        "Qd5+"
+        "Qd5+",
+        "Kc2"
       ],
       "contrast": "Il Nero reagisce al centro invece di prendere il pedone f. La tensione fra i pedoni determina quali linee si aprono.",
       "whitePlan": "Confronta le catture centrali con la sicurezza del re e lo sviluppo.",
@@ -9973,7 +9979,9 @@ export default {
         "Nf4",
         "Qxg5",
         "Nxe6",
-        "Qxg3+"
+        "Qxg3+",
+        "Kf1",
+        "Nd8"
       ],
       "contrast": "Il Bianco occupa un centro ampio mentre il Nero attacca e4 dalla diagonale lunga.",
       "whitePlan": "Sostieni il centro con pezzi sviluppati e verifica le risorse tattiche sull’alfiere b7.",
@@ -10258,7 +10266,10 @@ export default {
         "Rf2",
         "Qg1+",
         "Ke2",
-        "Qxd1+"
+        "Qxd1+",
+        "Rxd1",
+        "Rhg8",
+        "Rg1"
       ],
       "contrast": "Il Nero contrattacca il centro prima di sviluppare i pezzi. Le catture possono aprire colonne verso i re.",
       "whitePlan": "Confronta il materiale con le risorse tattiche prima di semplificare.",

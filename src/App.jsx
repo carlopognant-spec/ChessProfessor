@@ -25,7 +25,7 @@ const OpeningLibrary = lazy(() => import('./components/OpeningLibrary.jsx'))
 // The editor implementation remains available for a future advanced entry point.
 const EDITOR_AVAILABLE = false
 
-function AppContent({ active = true, workspace, onTrainStudy }) {
+function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine }) {
   const { fen, moveHistorySan, navigationHistorySan, analysisHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId } = useGame()
   const [comparisonOpen, setComparisonOpen] = useState(false)
   const [archiveSource, setArchiveSource] = useState(null)
@@ -62,6 +62,8 @@ function AppContent({ active = true, workspace, onTrainStudy }) {
   const [legacyPracticeEntries, setLegacyPracticeEntries] = useState([])
   const [practice, setPractice] = useState(null)
   const [practiceEngine, setPracticeEngine] = useState(null)
+  const [boardSound, setBoardSound] = useState(null)
+  const playedBoardMove = useCallback(san => setBoardSound({ id: crypto.randomUUID(), san }), [])
   const [practiceSide, setPracticeSide] = useState('w')
   const [practiceMessage, setPracticeMessage] = useState('')
   const [practiceLaunching, setPracticeLaunching] = useState(false)
@@ -237,7 +239,7 @@ function AppContent({ active = true, workspace, onTrainStudy }) {
           <div className="workspace-grid">
             {heading}
             <section className="panel board-column" aria-label="Posizione e navigazione" ref={boardSection} tabIndex={-1}>
-              <Board editorPiece={editing ? editorPiece : null} displayFen={editing ? positionDraft : fen}
+              <Board editorPiece={editing ? editorPiece : null} displayFen={editing ? positionDraft : fen} active={active} onPlayedMove={playedBoardMove}
                 onEditorSquare={handleEditorSquare} analysisEntries={analysisEntries} engineData={engineData}
                 evaluationSlot={<div className="board-evaluation" ref={setEvaluationHost} />} />
               {isExploring && <div className="exploration-notice" role="status">
@@ -253,13 +255,14 @@ function AppContent({ active = true, workspace, onTrainStudy }) {
                 archiveId={comparisonArchiveId} workspace={workspace} onNavigate={navigateComparison} onTrain={onTrainStudy} />}
               <details className="board-settings"><summary>Vista e suoni</summary>
                 <BoardOrientationControls />
-                <MoveSound moves={moveHistorySan} timeline={navigationHistorySan} rapid={rapidNavigation} editing={editing} />
+                <MoveSound event={boardSound} active={active} rapid={rapidNavigation} editing={editing} />
               </details>
               <details className="engine-workspace">
                 <summary>Analisi e approfondimenti</summary>
                 <EnginePanel key={gameGeneration} savedAnalysis={savedAnalysis} onEngineData={setEngineData}
                   onAnalysisData={setAnalysisEntries} onAnalysisArchiveData={setArchiveEntries}
-                  practiceActive={Boolean(practice)} onPracticeEngine={setPracticeEngine} evaluationHost={evaluationHost} />
+                  practiceActive={Boolean(practice)} onPracticeEngine={setPracticeEngine} evaluationHost={evaluationHost}
+                  libraryActive={!active} onLibraryEngine={onLibraryEngine} />
               </details>
               <section className="practice-workspace" aria-label="Ripasso della partita">
                 <div className="controls-row practice-launcher">
@@ -317,6 +320,7 @@ function AppContent({ active = true, workspace, onTrainStudy }) {
 
 export default function App() {
   const workspace = useRepertoireWorkspace()
+  const [libraryEngine, setLibraryEngine] = useState(null)
   const [trainingRequest, setTrainingRequest] = useState(null)
   const [section, setSection] = useState(() => window.location.hash === '#aperture' ? 'openings' : 'analysis')
   const [libraryVisited, setLibraryVisited] = useState(section === 'openings')
@@ -343,10 +347,10 @@ export default function App() {
         Allenamenti non salvati: le modifiche sono solo in memoria.{' '}
         <button type="button" onClick={() => workspace.saveStudy(workspace.study)}>Riprova salvataggio degli allenamenti</button>
       </p>}
-      <div hidden={section !== 'analysis'}><AppContent active={section === 'analysis'} workspace={workspace}
+      <div hidden={section !== 'analysis'}><AppContent active={section === 'analysis'} workspace={workspace} onLibraryEngine={setLibraryEngine}
         onTrainStudy={course => { setTrainingRequest({ id: crypto.randomUUID(), courseId: course.id }); setLibraryVisited(true); setSection('openings'); window.location.hash = '#aperture' }} /></div>
       {libraryVisited && <div hidden={section !== 'openings'}><Suspense fallback={<p className="notice">Caricamento biblioteca…</p>}>
-        <OpeningLibrary workspace={workspace} trainingRequest={trainingRequest} onTrainingHandled={success => {
+        <OpeningLibrary workspace={workspace} engine={libraryEngine} active={section === 'openings'} trainingRequest={trainingRequest} onTrainingHandled={success => {
           setTrainingRequest(null)
           if (!success) { setSection('analysis'); window.location.hash = '#partita' }
         }} /></Suspense></div>}

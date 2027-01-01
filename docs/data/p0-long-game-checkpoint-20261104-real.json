@@ -1,0 +1,570 @@
+{
+  "phase": "checkpoint-20261104",
+  "environment": "Dev4173; headless Edge; CDP sampling + React hook overhead; sentinel holds UCI go without real CPU search; optional real mode uses unchanged application budget. Mouse hold is observed native behavior, no invented repeat.",
+  "limitation": "No authentic 87-ply resignation found in local small PGNs; 55-ply genuine resignation and derived 87-ply prefix of local 132-ply historical game used separately.",
+  "summaries": [
+    {
+      "scenario": "derived87",
+      "mode": "real",
+      "keyboardObserved": [
+        {
+          "t": 3080.199999999255,
+          "key": "ArrowLeft",
+          "repeat": false,
+          "trusted": true
+        },
+        {
+          "t": 3179.39999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3293.10000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3355.89999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3404.800000000745,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3453.60000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3516,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3564.5,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3611,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3659.89999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3706.39999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3754.60000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3802.300000000745,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3850.60000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 3947.800000000745,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4046.300000000745,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4106.10000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4154.39999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4201.89999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4249.800000000745,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4308,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4376.10000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4423.89999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4472.199999999255,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4521.10000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4568.60000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4617,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4665.10000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4711.699999999255,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4760.5,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4807.699999999255,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4855.10000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 4955.89999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 5049.699999999255,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 5129.199999999255,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 5188.199999999255,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 5236.60000000149,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 5283.89999999851,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 5332.300000000745,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        },
+        {
+          "t": 5381,
+          "key": "ArrowLeft",
+          "repeat": true,
+          "trusted": true
+        }
+      ],
+      "goBeforeContinuation": 9,
+      "postContinuation": {
+        "t": 9520.39999999851,
+        "go": 9
+      },
+      "fixture": "Partite/Confermate/Storiche/game-2-saintamant-staunton-1843/partita.pgn",
+      "plies": 87,
+      "result": "*",
+      "gameOver": false,
+      "keyboardEvents": 40,
+      "keyboardExpectedFen": "5rk1/1br1nppn/pq1b3p/1p1p4/1P1P3N/P1NBB2P/2Q2PP1/2R1R1K1 b - - 16 24",
+      "afterKeyboard": "5rk1/1br1nppn/pq1b3p/1p1p4/1P1P3N/P1NBB2P/2Q2PP1/2R1R1K1 b - - 16 24",
+      "continuation": {
+        "color": "b",
+        "from": "g8",
+        "to": "h8",
+        "piece": "k",
+        "flags": "n",
+        "san": "Kh8",
+        "lan": "g8h8",
+        "before": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44",
+        "after": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45"
+      },
+      "continuedFen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45",
+      "continuationFen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45",
+      "positions": [
+        {
+          "label": "keyboard",
+          "pieces": 28,
+          "outside": [],
+          "fen": "5rk1/1br1nppn/pq1b3p/1p1p4/1P1P3N/P1NBB2P/2Q2PP1/2R1R1K1 b - - 16 24"
+        },
+        {
+          "label": "mouse",
+          "pieces": 26,
+          "outside": [],
+          "fen": "4nrk1/1br2pp1/1q1b3p/pp1p1B2/1P1P4/PQN1B2P/5PP1/2R1R2K b - - 1 28"
+        },
+        {
+          "label": "mouse-hold",
+          "pieces": 26,
+          "outside": [],
+          "fen": "4nrk1/1br2pp1/1q1b3p/pp1p1B2/1P1P4/P1N1B2P/2Q2PP1/2R1R2K w - - 0 28"
+        },
+        {
+          "label": "rotated-scrolled",
+          "pieces": 26,
+          "outside": [],
+          "fen": "4nrk1/1br2pp1/1q1b3p/pp1p1B2/1P1P4/P1N1B2P/2Q2PP1/2R1R2K w - - 0 28"
+        },
+        {
+          "label": "legal-continuation",
+          "pieces": 18,
+          "outside": [],
+          "fen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45"
+        }
+      ],
+      "durationMs": 6697.5,
+      "commits": 214,
+      "longTasks": [
+        {
+          "t": 3080,
+          "duration": 54
+        },
+        {
+          "t": 3179.300000000745,
+          "duration": 55
+        },
+        {
+          "t": 4955.300000000745,
+          "duration": 52
+        },
+        {
+          "t": 6109.39999999851,
+          "duration": 52
+        },
+        {
+          "t": 6261.60000000149,
+          "duration": 50
+        },
+        {
+          "t": 7835.60000000149,
+          "duration": 207
+        },
+        {
+          "t": 8496,
+          "duration": 56
+        },
+        {
+          "t": 8667.199999999255,
+          "duration": 240
+        },
+        {
+          "t": 9273,
+          "duration": 71
+        },
+        {
+          "t": 9379.5,
+          "duration": 75
+        }
+      ],
+      "maxRafGapMs": 244.39999999999964,
+      "workerGo": 9,
+      "top": [
+        {
+          "name": "analyzeGame",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/gameAnalysis.js",
+          "line": 94,
+          "selfMs": 0,
+          "inclusiveMs": 521.683
+        },
+        {
+          "name": "classifyGrandeCandidateV3",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/grandeCandidateV3.js",
+          "line": 69,
+          "selfMs": 1.59,
+          "inclusiveMs": 315.052
+        },
+        {
+          "name": "classifyGrandeCandidateV2",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/grandeCandidateV2.js",
+          "line": 112,
+          "selfMs": 0,
+          "inclusiveMs": 249.464
+        },
+        {
+          "name": "classifyGrandeCandidate",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/grandeCandidate.js",
+          "line": 69,
+          "selfMs": 0,
+          "inclusiveMs": 249.464
+        },
+        {
+          "name": "selected",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/grandeCandidate.js",
+          "line": 40,
+          "selfMs": 0,
+          "inclusiveMs": 157.375
+        },
+        {
+          "name": "Square2",
+          "url": "http://127.0.0.1:4173/ChessProfessor/node_modules/.vite/deps/react-chessboard.js?v=b4406938",
+          "line": 4712,
+          "selfMs": 17.265,
+          "inclusiveMs": 125.785
+        },
+        {
+          "name": "Square2",
+          "url": "http://127.0.0.1:4173/ChessProfessor/node_modules/.vite/deps/react-chessboard.js?v=b4406938",
+          "line": 4712,
+          "selfMs": 11.624,
+          "inclusiveMs": 114.398
+        },
+        {
+          "name": "Droppable",
+          "url": "http://127.0.0.1:4173/ChessProfessor/node_modules/.vite/deps/react-chessboard.js?v=b4406938",
+          "line": 4667,
+          "selfMs": 5.129,
+          "inclusiveMs": 111.014
+        },
+        {
+          "name": "classifyReviewedMove",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/reviewEvaluation.js",
+          "line": 39,
+          "selfMs": 1.58,
+          "inclusiveMs": 103.175
+        },
+        {
+          "name": "classifySpecialMove",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/analysisSpecialClassification.js",
+          "line": 62,
+          "selfMs": 0,
+          "inclusiveMs": 92.005
+        },
+        {
+          "name": "call",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/analysisSpecialClassification.js",
+          "line": 61,
+          "selfMs": 0,
+          "inclusiveMs": 92.005
+        },
+        {
+          "name": "classifySpecialMove",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/specialClassification.js",
+          "line": 358,
+          "selfMs": 1.604,
+          "inclusiveMs": 90.708
+        },
+        {
+          "name": "Droppable",
+          "url": "http://127.0.0.1:4173/ChessProfessor/node_modules/.vite/deps/react-chessboard.js?v=b4406938",
+          "line": 4667,
+          "selfMs": 1.653,
+          "inclusiveMs": 86.127
+        },
+        {
+          "name": "classifySpecialMove",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/analysisSpecialClassification.js",
+          "line": 62,
+          "selfMs": 0,
+          "inclusiveMs": 85.54
+        },
+        {
+          "name": "call",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/analysisSpecialClassification.js",
+          "line": 61,
+          "selfMs": 0,
+          "inclusiveMs": 85.54
+        },
+        {
+          "name": "completed",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/grandeCandidate.js",
+          "line": 20,
+          "selfMs": 0,
+          "inclusiveMs": 84.23
+        },
+        {
+          "name": "classifySpecialMove",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/specialClassification.js",
+          "line": 358,
+          "selfMs": 0,
+          "inclusiveMs": 83.964
+        },
+        {
+          "name": "play",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/grandeCandidate.js",
+          "line": 17,
+          "selfMs": 0,
+          "inclusiveMs": 79.472
+        },
+        {
+          "name": "classifyReviewedMove",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/reviewEvaluation.js",
+          "line": 39,
+          "selfMs": 0,
+          "inclusiveMs": 73.145
+        },
+        {
+          "name": "Droppable",
+          "url": "http://127.0.0.1:4173/ChessProfessor/node_modules/.vite/deps/react-chessboard.js?v=b4406938",
+          "line": 4667,
+          "selfMs": 0,
+          "inclusiveMs": 72.773
+        },
+        {
+          "name": "Droppable",
+          "url": "http://127.0.0.1:4173/ChessProfessor/node_modules/.vite/deps/react-chessboard.js?v=b4406938",
+          "line": 4667,
+          "selfMs": 1.599,
+          "inclusiveMs": 66.301
+        },
+        {
+          "name": "MoveList",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/components/MoveList.jsx",
+          "line": 21,
+          "selfMs": 0,
+          "inclusiveMs": 60.871
+        },
+        {
+          "name": "snapshot",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/reviewEvaluation.js",
+          "line": 25,
+          "selfMs": 3.028,
+          "inclusiveMs": 60.299
+        },
+        {
+          "name": "MoveList",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/components/MoveList.jsx",
+          "line": 21,
+          "selfMs": 0,
+          "inclusiveMs": 58.426
+        },
+        {
+          "name": "",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/components/MoveList.jsx",
+          "line": 84,
+          "selfMs": 0,
+          "inclusiveMs": 57.675
+        },
+        {
+          "name": "",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/reviewEvaluation.js",
+          "line": 31,
+          "selfMs": 1.522,
+          "inclusiveMs": 57.271
+        },
+        {
+          "name": "legalLine",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/reviewEvaluation.js",
+          "line": 17,
+          "selfMs": 0,
+          "inclusiveMs": 55.749
+        },
+        {
+          "name": "play",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/lib/reviewEvaluation.js",
+          "line": 13,
+          "selfMs": 0,
+          "inclusiveMs": 55.749
+        },
+        {
+          "name": "children",
+          "url": "http://127.0.0.1:4173/ChessProfessor/node_modules/.vite/deps/react-chessboard.js?v=b4406938",
+          "line": 4887,
+          "selfMs": 4.992,
+          "inclusiveMs": 54.431
+        },
+        {
+          "name": "",
+          "url": "http://127.0.0.1:4173/ChessProfessor/src/components/MoveList.jsx",
+          "line": 84,
+          "selfMs": 0,
+          "inclusiveMs": 53.622
+        }
+      ],
+      "errors": [],
+      "rawProfile": "C:\\Users\\carlo\\AppData\\Local\\Temp\\p0-long-game-checkpoint-20261104-derived87-real.json"
+    }
+  ]
+}

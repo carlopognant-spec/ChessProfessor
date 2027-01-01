@@ -1,6 +1,8 @@
-﻿import { courseRevision, validOpeningAttempt } from './openingTrainingSession.js'
+﻿import { courseRevision, matchesCourseRevision, previousOpeningCourse, validOpeningAttempt } from './openingTrainingSession.js'
 
-export const OPENING_SRS_KEY = 'chessprofessor.opening-srs.v1'
+export const OPENING_SRS_LEGACY_KEY = 'chessprofessor.opening-srs.v1'
+export const OPENING_SRS_KEY = 'chessprofessor.opening-srs.v2'
+export const OPENING_SRS_VERSIONED_KEY = OPENING_SRS_KEY
 export const OPENING_SRS_GRADES = { again: 'Da ripetere', hard: 'Difficile', easy: 'Facile' }
 const intervals = [1, 3, 7, 14, 30, 60, 90]
 const gradeValid = grade => Object.hasOwn(OPENING_SRS_GRADES, grade)
@@ -11,8 +13,9 @@ const utc = value => typeof value === 'string' && Number.isFinite(Date.parse(val
 const dayValid = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && Number.isFinite(Date.parse(`${value}T12:00:00Z`)) && new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value
 
-export const emptyOpeningSrs = () => ({ version: 1, schedulerVersion: 1, items: {}, reviews: {} })
-export const openingSrsItemId = (courseId, side, startPly) => JSON.stringify([courseId, side, startPly])
+export const emptyOpeningSrs = () => ({ version: 2, schedulerVersion: 1, items: {}, reviews: {} })
+export const openingSrsItemId = (courseId, side, startPly, revision) => JSON.stringify(
+  revision === undefined ? [courseId, side, startPly] : [courseId, side, startPly, revision])
 export function localDay(date = new Date()) {
   if (!(date instanceof Date) || !Number.isFinite(date.getTime())) fail()
   return `${date.getFullYear().toString().padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -48,7 +51,7 @@ function scheduled(review) {
 }
 export function validateOpeningSrs(raw) {
   if (raw === null || raw === undefined) return emptyOpeningSrs()
-  if (!object(raw) || raw.version !== 1 || raw.schedulerVersion !== 1 || !object(raw.items) || !object(raw.reviews)
+  if (!object(raw) || ![1, 2].includes(raw.version) || raw.schedulerVersion !== 1 || !object(raw.items) || !object(raw.reviews)
     || Object.keys(raw).some(key => !['version', 'schedulerVersion', 'items', 'reviews'].includes(key))) fail()
   const computed = new Map()
   for (const [id, review] of Object.entries(raw.reviews)) {
@@ -58,9 +61,10 @@ export function validateOpeningSrs(raw) {
       || !(review.before === null || object(review.before))) fail()
     let course
     try { course = JSON.parse(review.revision) } catch { fail() }
-    if (!completedForCourse(review.attempt, course) || courseRevision(course) !== review.revision
+    if (!completedForCourse(review.attempt, course) || !matchesCourseRevision(review.revision, course)
       || review.autoGrade !== automaticOpeningGrade(review.attempt)
-      || review.itemId !== openingSrsItemId(review.attempt.courseId, review.attempt.side, review.attempt.startPly)
+      || ![openingSrsItemId(review.attempt.courseId, review.attempt.side, review.attempt.startPly),
+        openingSrsItemId(review.attempt.courseId, review.attempt.side, review.attempt.startPly, courseRevision(course))].includes(review.itemId)
       || !Object.hasOwn(raw.items, review.itemId)
       || Object.keys(review).some(key => !['attempt', 'revision', 'itemId', 'autoGrade', 'manualGrade', 'at', 'day', 'before'].includes(key))) fail()
     computed.set(id, scheduled(review))
@@ -69,14 +73,19 @@ export function validateOpeningSrs(raw) {
   for (const [itemId, item] of Object.entries(raw.items)) {
     if (!object(item) || item.id !== itemId || !same(item, computed.get(item.latestAttemptId))) fail()
     let id = item.latestAttemptId
+    const path = new Set()
     while (id !== null) {
-      if (visited.has(id)) fail()
+      if (path.has(id)) fail()
+      path.add(id)
       visited.add(id)
       const review = raw.reviews[id]
-      if (!review || review.itemId !== itemId) fail()
+      if (!review) fail()
       const before = review.before
       if (before === null) break
       if (!same(before, computed.get(before.latestAttemptId))) fail()
+      if (before.id !== review.itemId && (raw.version !== 2 || before.routeKey !== review.attempt.routeKey
+        || before.side !== review.attempt.side || before.startPly !== review.attempt.startPly
+        || !matchesCourseRevision(before.revision, JSON.parse(review.revision)))) fail()
       id = before.latestAttemptId
     }
   }
@@ -86,26 +95,57 @@ export function validateOpeningSrs(raw) {
 export function recordOpeningReview(state, attempt, { course, now = new Date(), manualGrade = null } = {}) {
   state = validateOpeningSrs(state)
   if (!completedForCourse(attempt, course) || !(manualGrade === null || gradeValid(manualGrade))) fail()
-  const itemId = openingSrsItemId(attempt.courseId, attempt.side, attempt.startPly)
+  const existingItem = Object.values(state.items).find(item => item.courseId === course.id && item.side === attempt.side
+    && item.startPly === attempt.startPly && matchesCourseRevision(item.revision, course))
+  const previousItem = existingItem ?? openingRevisionReviews(state, [course]).find(row => !row.historical
+    && row.item.side === attempt.side && row.item.startPly === attempt.startPly)?.item
+  const itemId = existingItem?.id ?? openingSrsItemId(attempt.courseId, attempt.side, attempt.startPly, courseRevision(course))
   const existing = Object.hasOwn(state.reviews, attempt.id) ? state.reviews[attempt.id] : null
   if (existing) {
-    if (!same(existing.attempt, attempt) || existing.revision !== courseRevision(course)) fail()
+    if (!same(existing.attempt, attempt) || !matchesCourseRevision(existing.revision, course)) fail()
     if (manualGrade === null || manualGrade === existing.manualGrade) return state
-    if (state.items[itemId].latestAttemptId !== attempt.id) throw Error('Si può correggere soltanto l’ultimo ripasso.')
+    if (state.items[existing.itemId]?.latestAttemptId !== attempt.id) throw Error('Si può correggere soltanto l’ultimo ripasso.')
     const review = { ...existing, manualGrade }
-    return { ...state, items: { ...state.items, [itemId]: scheduled(review) }, reviews: { ...state.reviews, [attempt.id]: review } }
+    return { ...state, version: 2, items: { ...state.items, [review.itemId]: scheduled(review) }, reviews: { ...state.reviews, [attempt.id]: review } }
   }
   const day = localDay(now)
-  const review = { attempt: JSON.parse(JSON.stringify(attempt)), revision: courseRevision(course), itemId,
+  const review = { attempt: JSON.parse(JSON.stringify(attempt)), revision: previousItem?.revision ?? courseRevision(course), itemId,
     autoGrade: automaticOpeningGrade(attempt), manualGrade, at: now.toISOString(), day,
-    before: state.items[itemId] ?? null }
-  return { ...state, items: { ...state.items, [itemId]: scheduled(review) }, reviews: { ...state.reviews, [attempt.id]: review } }
+    before: previousItem ?? null }
+  return { ...state, version: 2, items: { ...state.items, [review.itemId]: scheduled(review) }, reviews: { ...state.reviews, [attempt.id]: review } }
 }
 export function dueOpeningItems(state, courses, now = new Date()) {
-  validateOpeningSrs(state)
   const today = localDay(now)
-  return Object.values(state.items).filter(item => item.dueDate <= today
-    && courses.some(course => course.id === item.courseId && courseRevision(course) === item.revision
-      && JSON.stringify([course.id, course.moves]) === item.routeKey))
+  return openingRevisionReviews(state, courses).filter(row => !row.historical && row.item.dueDate <= today).map(row => row.item)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id))
+}
+
+export function openingRevisionReviews(state, courses) {
+  validateOpeningSrs(state)
+  const latest = new Map()
+  // Include snapshots superseded by the legacy scheduler, without changing its event chains.
+  for (const item of Object.values(state.items)) {
+    const chain = []
+    for (let review = state.reviews[item.latestAttemptId]; review; review = review.before && state.reviews[review.before.latestAttemptId]) chain.push(review)
+    for (const review of chain.reverse()) {
+      const snapshot = scheduled(review), parsed = JSON.parse(review.revision)
+      const key = openingSrsItemId(snapshot.courseId, snapshot.side, snapshot.startPly, courseRevision(parsed))
+      const previous = latest.get(key)
+      if (!previous || previous.lastReviewedAt <= snapshot.lastReviewedAt) latest.set(key, snapshot)
+    }
+  }
+  return [...latest.values()].map(item => {
+    const current = courses.find(course => course.id === item.courseId)
+    const compatible = current && matchesCourseRevision(item.revision, current)
+    const course = compatible ? current : previousOpeningCourse(item.revision, current)
+    const prefix = Boolean(course && !compatible && course.moves.length < current.moves.length
+      && course.moves.every((san, i) => san === current.moves[i]))
+    return { item, course, current, historical: !compatible, prefix,
+      reviews: Object.values(state.reviews).filter(review=>review.attempt.courseId===item.courseId
+        && review.attempt.side===item.side && review.attempt.startPly===item.startPly
+        && matchesCourseRevision(review.revision, JSON.parse(item.revision))),
+      label: compatible ? null : prefix
+        ? `Tratto conservato: ${course.moves.length - item.startPly} semimosse dalla semimossa ${item.startPly + 1}. Le ${current.moves.length - course.moves.length} nuove semimosse restano da studiare.`
+        : 'Revisione precedente: nessun progresso trasferito alla sequenza corrente.' }
+  })
 }

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Chess } from 'chess.js'
-import { Chessboard } from 'react-chessboard'
+import OpeningBoard from './OpeningBoard.jsx'
+import { historyFromSan } from '../lib/analysisHistory.js'
+import { useBoardNavigation } from '../lib/useBoardNavigation.js'
+import MoveSound from './MoveSound.jsx'
 import { ALL_OPENING_JOURNEYS } from '../lib/openingJourneys.js'
 import { courseRevision } from '../lib/openingTrainingSession.js'
 import { addPgnLine } from '../lib/pgnDocument.js'
@@ -21,10 +24,11 @@ function downloadPgn(pgn, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export default function PersonalRepertoires({ state, onChange, onTrain, onBack, storageError, readOnly }) {
+export default function PersonalRepertoires({ state, onChange, onTrain, onBack, storageError, readOnly, engine, active: boardActive = true }) {
   const [selectedId, setSelectedId] = useState(null)
   const [name, setName] = useState(''), [side, setSide] = useState('w')
   const [draft, setDraft] = useState(null), [nodeId, setNodeId] = useState('')
+  const [audioEvent, setAudioEvent] = useState(null)
   const [san, setSan] = useState(''), [from, setFrom] = useState(null), [promotion, setPromotion] = useState('q')
   const [importText, setImportText] = useState(''), [libraryQuery, setLibraryQuery] = useState('')
   const [libraryIds, setLibraryIds] = useState([]), [notice, setNotice] = useState(''), [error, setError] = useState('')
@@ -128,6 +132,7 @@ export default function PersonalRepertoires({ state, onChange, onTrain, onBack, 
         setDraft(current => ({ ...current, document, source: document.sourcePgn }))
         selectNode(next?.id ?? '')
       }
+      setAudioEvent({ id: crypto.randomUUID(), san: played.san })
       setError(''); return true
     } catch { setError('Mossa illegale o variante non inseribile: la posizione e i rami salvati sono conservati.'); return false }
   }
@@ -159,6 +164,7 @@ export default function PersonalRepertoires({ state, onChange, onTrain, onBack, 
   }
   const pathIds = entry?.line.ids ?? index?.mainline.ids ?? []
   const ply = entry?.ply ?? 0
+  useBoardNavigation({active:boardActive&&Boolean(draft),current:ply,last:pathIds.length,onNavigate:target=>selectNode(pathIds[target-1]??'')})
   const squareStyles = {}
   if (from && fen) {
     squareStyles[from] = { background: 'rgba(201,162,75,.7)' }
@@ -236,10 +242,11 @@ export default function PersonalRepertoires({ state, onChange, onTrain, onBack, 
           <p role="status">{dirty ? 'Modifiche non salvate.' : storageError ? 'Documento in memoria: verifica il salvataggio locale.' : 'Documento salvato.'} {previewCurrent ? 'PGN verificato.' : 'Il testo è cambiato: verifica il PGN per aggiornare la scacchiera.'}</p>
           <p className="opening-small">Seleziona una mossa o torna all’inizio, poi gioca un’alternativa: gli altri rami vengono conservati. Per correggere o rimuovere mosse, modifica il PGN e verifica l’anteprima.</p>
           <div className="personal-editor-grid"><div>
-            <div className="opening-board personal-board" data-fen={fen}><Chessboard options={{ id: 'personal-repertoire-board', position: fen,
+            <OpeningBoard className="opening-board personal-board" data-fen={fen} positionKey={`${rep.id}:${draft.id}:${nodeId}:${fen}`}
+              engine={engine} active={boardActive} audioControl={<MoveSound event={audioEvent} active={boardActive}/>} history={historyFromSan(draft.document.baseFen, entry ? entry.line.moves.slice(0, entry.ply) : [])} options={{ id: 'personal-repertoire-board', position: fen,
               boardOrientation: rep.side === 'b' ? 'black' : 'white', allowDragging: !readOnly && previewCurrent,
               onPieceDrop: drop, onSquareClick: click, squareStyles, allowDrawingArrows: false,
-              animationDurationInMs: 120, lightSquareStyle: { backgroundColor: '#EDE6D6' }, darkSquareStyle: { backgroundColor: '#7C6A53' } }}/></div>
+              animationDurationInMs: 120, lightSquareStyle: { backgroundColor: '#EDE6D6' }, darkSquareStyle: { backgroundColor: '#7C6A53' } }}/>
             <div className="opening-board-controls"><button aria-label="Posizione iniziale repertorio" onClick={() => selectNode('')}>Inizio</button>
               <button aria-label="Mossa precedente repertorio" disabled={!ply} onClick={() => selectNode(pathIds[ply - 2] ?? '')}>Indietro</button>
               <span>{ply} / {pathIds.length}</span><button aria-label="Mossa successiva repertorio" disabled={ply >= pathIds.length} onClick={() => selectNode(pathIds[ply])}>Avanti</button>

@@ -1,0 +1,304 @@
+{
+  "measuredAt": "2026-11-04T14:19:21.787Z",
+  "environment": "Dev4173; headless Edge; native real Worker wrapper; CDP forced GC before every snapshot",
+  "fixture": "Partite/Confermate/Storiche/game-2-saintamant-staunton-1843/partita.pgn",
+  "fixtureKind": "Derived first 87 plies, Result *; authentic incident PGN unavailable",
+  "protocol": {
+    "offCycles": 8,
+    "warmupCycles": 1,
+    "activeEngineCycles": 1,
+    "cancelledCycles": 4,
+    "keydownEventsPerCycle": 24,
+    "idleMsBeforeGC": 300
+  },
+  "snapshots": [
+    {
+      "label": "off-warmup",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 10609888,
+      "totalHeapBytes": 12046336,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "off-1",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 10832364,
+      "totalHeapBytes": 12308480,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "off-2",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 10890172,
+      "totalHeapBytes": 11784192,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "off-3",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 10968300,
+      "totalHeapBytes": 12308480,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "off-4",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 11031424,
+      "totalHeapBytes": 12308480,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "off-5",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 11035632,
+      "totalHeapBytes": 11784192,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "off-6",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 11946944,
+      "totalHeapBytes": 13094912,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "off-7",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 11740200,
+      "totalHeapBytes": 13094912,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "off-8",
+      "documents": 1,
+      "nodes": 1376,
+      "jsEventListeners": 550,
+      "usedHeapBytes": 11770856,
+      "totalHeapBytes": 12832768,
+      "workers": {
+        "created": 0,
+        "terminated": 0,
+        "active": 0
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "real-engine-navigation",
+      "documents": 1,
+      "nodes": 1378,
+      "jsEventListeners": 565,
+      "usedHeapBytes": 13654520,
+      "totalHeapBytes": 15159296,
+      "workers": {
+        "created": 1,
+        "terminated": 0,
+        "active": 1
+      },
+      "fen": "6k1/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 b - - 2 44"
+    },
+    {
+      "label": "cancelled",
+      "documents": 1,
+      "nodes": 1395,
+      "jsEventListeners": 566,
+      "usedHeapBytes": 14112696,
+      "totalHeapBytes": 15159296,
+      "workers": {
+        "created": 1,
+        "terminated": 0,
+        "active": 1
+      },
+      "fen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45"
+    },
+    {
+      "label": "cancelled-1",
+      "documents": 1,
+      "nodes": 1395,
+      "jsEventListeners": 566,
+      "usedHeapBytes": 14238136,
+      "totalHeapBytes": 15159296,
+      "workers": {
+        "created": 1,
+        "terminated": 0,
+        "active": 1
+      },
+      "fen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45"
+    },
+    {
+      "label": "cancelled-2",
+      "documents": 1,
+      "nodes": 1395,
+      "jsEventListeners": 566,
+      "usedHeapBytes": 13713488,
+      "totalHeapBytes": 14897152,
+      "workers": {
+        "created": 1,
+        "terminated": 0,
+        "active": 1
+      },
+      "fen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45"
+    },
+    {
+      "label": "cancelled-3",
+      "documents": 1,
+      "nodes": 1395,
+      "jsEventListeners": 566,
+      "usedHeapBytes": 13710260,
+      "totalHeapBytes": 14897152,
+      "workers": {
+        "created": 1,
+        "terminated": 0,
+        "active": 1
+      },
+      "fen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45"
+    },
+    {
+      "label": "cancelled-4",
+      "documents": 1,
+      "nodes": 1395,
+      "jsEventListeners": 566,
+      "usedHeapBytes": 13756956,
+      "totalHeapBytes": 15159296,
+      "workers": {
+        "created": 1,
+        "terminated": 0,
+        "active": 1
+      },
+      "fen": "7k/4q1p1/3b2rp/1p3p2/1PpP1P2/4B2P/1Q2R1P1/6K1 w - - 3 45"
+    }
+  ],
+  "ranges": {
+    "nodes": {
+      "off": {
+        "min": 1376,
+        "max": 1376,
+        "first": 1376,
+        "last": 1376
+      },
+      "cancelled": {
+        "min": 1395,
+        "max": 1395,
+        "first": 1395,
+        "last": 1395
+      }
+    },
+    "jsEventListeners": {
+      "off": {
+        "min": 550,
+        "max": 550,
+        "first": 550,
+        "last": 550
+      },
+      "cancelled": {
+        "min": 566,
+        "max": 566,
+        "first": 566,
+        "last": 566
+      }
+    },
+    "usedHeapBytes": {
+      "off": {
+        "min": 10832364,
+        "max": 11946944,
+        "first": 10832364,
+        "last": 11770856
+      },
+      "cancelled": {
+        "min": 13710260,
+        "max": 14238136,
+        "first": 14238136,
+        "last": 13756956
+      }
+    }
+  },
+  "workers": [
+    {
+      "id": 0,
+      "url": "/ChessProfessor/stockfish-19.0.0-single.js",
+      "createdAt": 9255.099999997765,
+      "terminatedAt": null
+    }
+  ],
+  "engineCommands": [
+    {
+      "id": 0,
+      "command": "go nodes 200000",
+      "at": 10587.79999999702
+    },
+    {
+      "id": 0,
+      "command": "go nodes 200000",
+      "at": 11339.099999997765
+    },
+    {
+      "id": 0,
+      "command": "stop",
+      "at": 11661.599999997765
+    }
+  ],
+  "cancelledAt": 11661.599999997765,
+  "goAfterCancel": [],
+  "pageErrors": [],
+  "limits": [
+    "Bounded retention smoke check, not a leak proof, engine benchmark, or reproduction of Wait/Close or displaced king.",
+    "Worker active counts mean construction minus explicit terminate calls; worker self-close, process memory, GPU/WASM/native memory and document teardown are not measured.",
+    "CDP DOM/listener counters are aggregate and forced-GC JS heap is only the main target; no claim of per-component listener attribution or all-worker heap coverage.",
+    "Coarse DOM/listener retention guards permit max(1000 nodes, 20 percent) and max(100 listeners, 20 percent) drift from the first measured cycle. Heap is recorded without a noise-sensitive assertion."
+  ]
+}
