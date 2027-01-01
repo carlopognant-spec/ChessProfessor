@@ -1,3 +1,4 @@
+import { boardSquares } from '../lib/boardTheme.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
@@ -196,7 +197,7 @@ export default function ReviewPracticePanel({ candidates, engine, onClose }) {
   }
   if (prepared && hintLevel >= 2 && !replyShown) squareStyles[prepared.referenceUci.slice(0, 2)] = { background: 'rgba(201,162,75,.8)' }
   const arrows = prepared && revealed && !replyShown
-    ? [{ startSquare: prepared.referenceUci.slice(0, 2), endSquare: prepared.referenceUci.slice(2, 4), color: '#c9a24b' }] : []
+    ? [{ startSquare: prepared.referenceUci.slice(0, 2), endSquare: prepared.referenceUci.slice(2, 4), color: '#6FB7FF' }] : []
   const continuation = showExplanation ? (status === 'correct' ? verdict?.played?.pv : prepared.original.reference.pv) : []
   const explanationEntry = useMemo(() => showExplanation ? practiceExplanationEntry(prepared, fen, verdict) : null,
     [prepared, fen, verdict, showExplanation])
@@ -245,7 +246,7 @@ export default function ReviewPracticePanel({ candidates, engine, onClose }) {
         <Chessboard options={{ id: 'review-practice-board', position: fen,
           boardOrientation: practiceOrientation, allowDragging: canMove,
           onPieceDrop: drop, onSquareClick: click, squareStyles, arrows, allowDrawingArrows: false,
-          lightSquareStyle: { backgroundColor: '#EDE6D6' }, darkSquareStyle: { backgroundColor: '#7C6A53' },
+          ...boardSquares,
           animationDurationInMs: 120 }} />
       </section>
       <div className="practice-controls">

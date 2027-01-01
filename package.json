@@ -5,13 +5,12 @@
   "type": "module",
   "scripts": {
     "openings:build": "node scripts/build-opening-catalog.mjs",
-    "review:auto": "node scripts/review-automation.mjs",
-    "qa:compare": "node scripts/qa-compare.js",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:study": "playwright test --config scripts/qa-study.config.js"
   },
   "dependencies": {
     "chess.js": "^1.0.0",

@@ -19,7 +19,7 @@ La correzione del 20 ottobre riassegna 807 voci e conserva ID, preferiti e ripas
 Il catalogo sorgente mantiene i byte e le associazioni storiche necessarie alle
 prove dei corsi; la biblioteca ricalcola i gruppi durante la preparazione dei dati.
 Le 497 assegnazioni da revisionare sono elencate nel
-[rapporto della tassonomia](OPENING-TAXONOMY.md).
+[rapporto della tassonomia](archivio/OPENING-TAXONOMY.md).
 
 ## Percorsi guidati e bivi
 
@@ -74,7 +74,7 @@ non viene attribuita alle risposte del modello una frequenza misurata.
 Il lotto P02.2-SIC-01 aggiunge Najdorf con 6.Ag5 e Chekhover con ...Ad7:
 22 e 20 semimosse integralmente documentate, 13 note specifiche e due esercizi
 costruiti verificati separatamente. I vecchi corsi e le prove storiche sono conservati.
-Il [rapporto del lotto](OPENING-SICILIAN-P022-RESULTS.md) conserva i risultati di quella tranche.
+Il [rapporto del lotto](archivio/OPENING-SICILIAN-P022-RESULTS.md) conserva i risultati di quella tranche.
 
 Il lotto P02.2-SIC-02 aggiunge la Chekhover Zaitsev con 5...Dd7: dieci semimosse
 documentate e due didattiche scritte, 6.Axc6 Dxc6, verificate separatamente.
@@ -82,7 +82,7 @@ Il confine della fonte è visibile nel corso. Il nuovo esercizio parte dopo ...D
 e tratta il ritiro 6.Ad3 che lascia la donna in presa. Il bivio ...Ad7/...Dd7 è
 disponibile per entrambi i colori; una continuazione legale non coperta resta distinta
 da un errore scacchistico. Tutti i 282 corsi/esercizi precedenti sono preservati.
-Il [rapporto Zaitsev](OPENING-ZAITSEV-P022-RESULTS.md) conserva i risultati di quel lotto.
+Il [rapporto Zaitsev](archivio/OPENING-ZAITSEV-P022-RESULTS.md) conserva i risultati di quel lotto.
 
 Il lotto P02.2-SIC-03 aggiunge tre percorsi Chekhover dopo ...Ad7: 7.c4 fino a
 8...g6, 10.Dd3 e la prosecuzione 11.Dd2. Le 56 semimosse documentate sono distinte

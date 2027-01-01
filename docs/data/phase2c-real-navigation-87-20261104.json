@@ -2,9 +2,9 @@
   "fixture": "Derived 87-ply prefix, not original incident",
   "trustedKeydowns": 160,
   "metrics": {
-    "maxFrameGapMs": 55.70000000000027,
-    "maxLongTaskMs": 58,
-    "frames": 182
+    "maxFrameGapMs": 377.7999999999993,
+    "maxLongTaskMs": 125,
+    "frames": 284
   },
   "noAutomaticSearchesDuringNavigation": true,
   "workers": [
@@ -13,43 +13,43 @@
   "commands": [
     {
       "command": "uci",
-      "at": 1301.2000000029802
+      "at": 3992.7999999970198
     },
     {
       "command": "setoption name Threads value 1",
-      "at": 2516.300000000745
+      "at": 6173.29999999702
     },
     {
       "command": "setoption name Hash value 16",
-      "at": 2516.300000000745
+      "at": 6173.39999999851
     },
     {
       "command": "isready",
-      "at": 2516.300000000745
+      "at": 6173.39999999851
     },
     {
       "command": "ucinewgame",
-      "at": 2538
+      "at": 6208.89999999851
     },
     {
       "command": "setoption name Clear Hash",
-      "at": 2538
+      "at": 6208.89999999851
     },
     {
       "command": "setoption name MultiPV value 5",
-      "at": 2538
+      "at": 6208.89999999851
     },
     {
       "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves d2d4 d7d5 c2c4 e7e6 e2e3 c7c5 b1c3 g8f6 g1f3 f8e7 f1d3 b7b6 e1g1 e8g8 b2b3 c8b7 c4d5 e6d5 d1c2 b8c6 a2a3 a7a6 f1d1 c5d4 e3d4 h7h6 b3b4 e7d6 d1e1 b6b5 h2h3 a8c8 c2b3 d8c7 c1d2 c7b6 d2e3 c6e7 a1c1 f6h5 b3d1 h5f6 f3h4 c8c7 d1d2 f6h7 d2c2 h7f6 g1h1 f6e8 h4f5 e7f5 d3f5 a6a5 c2b3 a5b4 a3b4 c7c4 c3a2 e8f6 f5d3 b6c6 b3b2 c6d7 h1g1 f6h5 b2d2 f7f5 f2f4 h5g3 d3c4 d5c4 d2b2 f8f6 a2c3 g3e4 e1e2 f6g6 c1d1 e4c3 d4d5 g8h8",
-      "at": 2538
+      "at": 6209
     },
     {
       "command": "go nodes 200000",
-      "at": 2538
+      "at": 6209.10000000149
     },
     {
       "command": "stop",
-      "at": 2647.900000002235
+      "at": 6623.70000000298
     }
   ],
   "mismatches": []

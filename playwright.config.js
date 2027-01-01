@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
+  testDir: './tests/browser',
   testMatch: 'playwright-check.spec.js',
   timeout: 120000,
   expect: { timeout: 60000 },

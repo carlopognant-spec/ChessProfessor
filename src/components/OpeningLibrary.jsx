@@ -1,3 +1,4 @@
+import { boardSquares } from '../lib/boardTheme.js'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Chess} from 'chess.js'
 import OpeningBoard from './OpeningBoard.jsx'
@@ -7,7 +8,8 @@ import MoveSound from './MoveSound.jsx'
 import {useBoardNavigation} from '../lib/useBoardNavigation.js'
 import {openingPilotNote,pilotJourneyCoach as journeyCoach} from '../lib/openingPilotNotes.js'
 import {OPENING_LESSONS,OPENING_TRAPS,VARIANT_NOTES} from '../lib/openingLessons.js'
-import {OPENING_JOURNEYS,ALL_OPENING_JOURNEYS,familyJourneys} from '../lib/openingJourneys.js'
+import {publishedCourses} from '../lib/studyCatalog.js'
+import {OPENING_JOURNEYS,familyJourneys} from '../lib/openingJourneys.js'
 import OpeningCourses from './OpeningCourses.jsx'
 import OpeningBranchPanel from './OpeningBranchPanel.jsx'
 import OpeningTurnReview from './OpeningTurnReview.jsx'
@@ -18,7 +20,6 @@ import {OpeningDueReviews,OpeningReviewResult} from './OpeningSrs.jsx'
 import {emptyOpeningSrs,recordOpeningReview,localDay,openingRevisionReviews} from '../lib/openingSrs.js'
 import {loadVersionedOpeningSrs,saveVersionedOpeningSrs} from '../lib/openingVersioningStorage.js'
 import {openingTurnReview} from '../lib/openingMoveReview.js'
-import practicalCases from '../lib/openingPracticalLibrary.js'
 import {curriculumFork,nextCurriculumRoute,curriculumReturnIndex,curriculumCheckpoint,prefixKey,openingFrequencies} from '../lib/openingCurriculum.js'
 import {prepareOpeningCatalog,normalizeOpeningQuery,linePositions,initialPracticeIndex,practiceMove,
   OPENING_PROGRESS_KEY,validOpeningProgress} from '../lib/openingLibrary.js'
@@ -31,7 +32,6 @@ const loadCatalog=()=>catalogPromise??=import('../data/openingCatalog.json').the
   .catch(error=>{catalogPromise=null;throw error})
 const traps=OPENING_TRAPS.map(trap=>{const b=new Chess();b.loadPgn(trap.pgn);return{...trap,moves:b.history()}})
 const numbered=moves=>moves.map((san,i)=>(i%2===0?`${Math.floor(i/2)+1}. `:'')+san).join(' ')
-const publishedCourses=[...ALL_OPENING_JOURNEYS,...practicalCases.entries]
 
 export default function OpeningLibrary({workspace,trainingRequest,onTrainingHandled,engine,active=true}){
   const repertoires=workspace.repertoires
@@ -170,11 +170,18 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
   useEffect(()=>{
     if(!trainingRequest||!sessionReady||!catalog||handledTraining.current===trainingRequest.id)return
     handledTraining.current=trainingRequest.id
-    const course=workspace.targetedCourses.find(item=>item.id===trainingRequest.courseId)
-    const success=course?startDueReview({side:course.exerciseSide,startPly:course.startIndex},course):false
+    if(trainingRequest.family){
+      setSide(trainingRequest.side);setCourseFamily(trainingRequest.family);setScreen('courses');onTrainingHandled(true);return
+    }
+    const targeted=workspace.targetedCourses.find(item=>item.id===trainingRequest.courseId)
+    const course=targeted??srsCourses.find(item=>item.id===trainingRequest.courseId)
+    const color=trainingRequest.side??course?.exerciseSide??'w'
+    const start=targeted?{side:course.exerciseSide,startPly:course.startIndex}
+      :course&&{side:color,startPly:trainingRequest.startPly??course.startIndex??initialPracticeIndex(course.moves,color)}
+    const success=course?startDueReview(start,course):false
     if(!course)setSessionNotice('Allenamento non disponibile: la linea è cambiata o la conferma è stata rimossa. I dati sono conservati.')
     onTrainingHandled(success)
-  },[trainingRequest,sessionReady,catalog,workspace.targetedCourses])
+  },[trainingRequest,sessionReady,catalog,srsCourses,workspace.targetedCourses])
   const arrowTargets=guided&&!reviewing&&!preview&&!pendingReply&&!revisit&&!complete&&showArrows?coach.opponent?.arrowTargets??[]:[]
   const opponentArrows=arrowTargets.map(target=>({startSquare:target.from,endSquare:target.to,color:{attack:'#d94d45',control:'#ddab38',defense:'#3c9b85'}[target.kind]}))
   const filtered=useMemo(()=>{
@@ -530,7 +537,7 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
             history={displayHistory} engine={engine} active={active} evaluate={!tacticBusy&&!pendingReply} moveFeedback={reviewing?null:moveFeedback}
             audioControl={<MoveSound event={audioEvent} active={active}/>}
             progress={interactive&&<div className="opening-progress"><progress aria-label="Avanzamento esercizio" max={Math.max(1,moves.length-(attempt?.startPly??0))} value={Math.max(0,step-(attempt?.startPly??0))}/><span>Avanzamento del tentativo: {Math.max(0,step-(attempt?.startPly??0))} / {moves.length-(attempt?.startPly??0)} semimosse del percorso selezionato</span></div>}
-            options={{id:'opening-study-board',position:displayFen,boardOrientation:side==='b'?'black':'white',allowDragging:interactive&&!reviewing&&!pendingReply&&!preview&&!complete&&!revisit,showAnimations:!revisit,arrows:[...opponentArrows,...(preview&&tactic?.fen===displayFen?[tactic.arrow]:[])],onPieceDrop:drop,onSquareClick:click,squareStyles,animationDurationInMs:120,lightSquareStyle:{backgroundColor:'#EDE6D6'},darkSquareStyle:{backgroundColor:'#7C6A53'}}}
+            options={{id:'opening-study-board',position:displayFen,boardOrientation:side==='b'?'black':'white',allowDragging:interactive&&!reviewing&&!pendingReply&&!preview&&!complete&&!revisit,showAnimations:!revisit,arrows:[...opponentArrows,...(preview&&tactic?.fen===displayFen?[tactic.arrow]:[])],onPieceDrop:drop,onSquareClick:click,squareStyles,animationDurationInMs:120,...boardSquares}}
             navigation={<><nav className="opening-board-controls" aria-label="Navigazione apertura">
               <button aria-label="Posizione iniziale apertura" disabled={!displayStep} onClick={()=>navigateOpening(0)}>⏮</button>
               <button aria-label="Mossa precedente apertura" disabled={!displayStep} onClick={()=>navigateOpening(displayStep-1)}>←</button>

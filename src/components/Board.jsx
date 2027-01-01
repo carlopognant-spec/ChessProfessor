@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chessboard } from 'react-chessboard'
 import { Chess } from 'chess.js'
+import { boardSquares } from '../lib/boardTheme.js'
 import { useGame } from '../context/GameContext.jsx'
 import MoveClassificationBadge from './MoveClassificationBadge.jsx'
 import BoardAnnotations, { useBoardAnnotations } from './BoardAnnotations.jsx'
 import { getReviewedMove, getReviewSquareStyles } from '../lib/moveReviewPresentation.js'
 import { buildEngineArrowSegments, buildEngineArrows, resolveEngineForFen, resolveMoveReview } from '../lib/analysisPresentation.js'
 
-const LIGHT_SQUARE = '#EDE6D6'
-const DARK_SQUARE = '#7C6A53'
 
 function Arrow({ arrow }) {
   if (arrow.bend) {
@@ -180,8 +179,7 @@ export default function Board({ id = 'study-board', editorPiece = null, displayF
     boardOrientation,
     animationDurationInMs: rapidNavigation ? 0 : 120,
     id,
-    lightSquareStyle: { backgroundColor: LIGHT_SQUARE },
-    darkSquareStyle: { backgroundColor: DARK_SQUARE },
+    ...boardSquares,
     boardStyle: { borderRadius: '4px', boxShadow: '0 8px 24px rgba(0,0,0,0.35)' },
   }
 
