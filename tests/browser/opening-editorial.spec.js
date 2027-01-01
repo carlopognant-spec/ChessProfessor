@@ -15,7 +15,7 @@ async function start(page,id,ply,side){
     window.Worker=class{constructor(){throw Error('No engine in editorial QA')}}
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(raw))
   },{key:OPENING_SESSION_KEY,raw})
-  await page.goto(url + '#partita')
+  await page.goto(url)
   await expect(board(page)).toHaveAttribute('data-fen',fens[ply])
   return {course,fens}
 }

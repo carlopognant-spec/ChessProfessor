@@ -18,7 +18,7 @@ function fixture(side = 'w', pgn = '1. e4 e5 2. Nf3 (2. Bc4 Nc6) Nc6 *') {
 }
 async function start(page, state = fixture()) {
   await page.addInitScript(({ key, state }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(state)) }, { key: PERSONAL_REPERTOIRES_KEY, state })
-  await page.goto(url + '#partita')
+  await page.goto(url)
   await page.getByRole('button', { name: 'I miei repertori', exact: true }).click()
   await page.getByRole('navigation', { name: 'Scegli repertorio' }).getByRole('button').click()
   const course = repertoireCourses(state)[0]
@@ -205,7 +205,7 @@ test('natural audio decodes four samples and only actual UI moves produce events
   linePositions(moves)
   const state=fixture('w','1. e4 d5 2. exd5 Qxd5 3. Nc3 Qe5+ 4. Be2 Nf6 5. Nf3 Nc6 6. O-O *')
   await page.addInitScript(({key,state})=>localStorage.setItem(key,JSON.stringify(state)),{key:PERSONAL_REPERTOIRES_KEY,state})
-  await page.goto(url + '#partita');await page.getByRole('button',{name:'I miei repertori',exact:true}).click()
+  await page.goto(url);await page.getByRole('button',{name:'I miei repertori',exact:true}).click()
   await page.getByRole('navigation',{name:'Scegli repertorio'}).getByRole('button').click()
   await page.getByRole('button',{name:'Apri documento 1',exact:true}).click()
   await page.getByRole('button',{name:'Suoni: disattivati',exact:true}).click()

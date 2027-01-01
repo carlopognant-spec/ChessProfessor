@@ -12,7 +12,7 @@ async function open(page, state) {
   await page.addInitScript(({ state, key }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(state))
   }, { state, key: PERSONAL_REPERTOIRES_KEY })
-  await page.goto(url + '#partita')
+  await page.goto(url)
   await page.getByRole('button', { name: 'I miei repertori', exact: true }).click()
   await page.getByRole('navigation', { name: 'Scegli repertorio' }).getByRole('button').click()
 }
@@ -149,7 +149,7 @@ test('black orientation and personal editor annotations stay separate from PGN a
 })
 
 test('published lesson arrows and catalogue rotation keep manual annotations separate', async ({ page }) => {
-  await page.goto(url + '#partita')
+  await page.goto(url)
   await page.locator('[data-family="italian"]').click()
   await page.locator('[data-course="italian"] button').click()
   await play(page, 'e4')

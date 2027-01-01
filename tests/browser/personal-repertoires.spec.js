@@ -21,7 +21,7 @@ async function seed(page, state) {
   }, { key: PERSONAL_REPERTOIRES_KEY, state })
 }
 async function openReps(page) {
-  await page.goto(url + '#partita')
+  await page.goto(url)
   await page.getByRole('button', { name: 'I miei repertori', exact: true }).click()
 }
 async function selectRep(page, name = 'Prova personale · Bianco') {

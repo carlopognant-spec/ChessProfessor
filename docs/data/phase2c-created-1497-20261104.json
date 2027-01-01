@@ -7,39 +7,39 @@
   "commands": [
     {
       "command": "uci",
-      "at": 3899.7999999970198
+      "at": 1486.8999999985099
     },
     {
       "command": "setoption name Threads value 1",
-      "at": 7476.10000000149
+      "at": 2656.099999997765
     },
     {
       "command": "setoption name Hash value 16",
-      "at": 7476.10000000149
+      "at": 2656.099999997765
     },
     {
       "command": "isready",
-      "at": 7476.10000000149
+      "at": 2656.099999997765
     },
     {
       "command": "ucinewgame",
-      "at": 7484.60000000149
+      "at": 2661.599999997765
     },
     {
       "command": "setoption name Clear Hash",
-      "at": 7484.60000000149
+      "at": 2661.599999997765
     },
     {
       "command": "setoption name MultiPV value 5",
-      "at": 7484.60000000149
+      "at": 2661.599999997765
     },
     {
       "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves e2e4 e7e5 f1c4 g8f6",
-      "at": 7484.60000000149
+      "at": 2661.599999997765
     },
     {
       "command": "go nodes 200000",
-      "at": 7484.79999999702
+      "at": 2661.699999999255
     }
   ],
   "mismatches": []

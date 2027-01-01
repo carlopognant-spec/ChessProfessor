@@ -51,6 +51,7 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
     await page.getByRole('button', { name: 'Vedi la partita' }).first().click()
     await expect(page.getByRole('heading', { name: 'Analisi partita' })).toBeVisible()
     await expect(page.locator('.notation-table').first()).toContainText('a6')
+    await expect(page.getByLabel('Il mio colore')).toHaveValue('b')
     await fits(page); await shot(page, `${device}-analisi`)
 
     await nav(page, 'Le mie partite')

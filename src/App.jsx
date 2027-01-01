@@ -18,6 +18,7 @@ import { reclassifyAnalysisMoves } from './lib/reviewMoves.js'
 import { setPieceAtFen } from './lib/positionEditor.js'
 import { getKeyboardNavigationTarget, resolveAnalysisEntryForPosition } from './lib/analysisPresentation.js'
 import { parsePgnDocument } from './lib/pgnDocument.js'
+import { gameSide } from './lib/theoryExit.js'
 import { useRepertoireWorkspace } from './lib/useRepertoireWorkspace.js'
 import RepertoireComparison from './components/RepertoireComparison.jsx'
 
@@ -31,7 +32,7 @@ const EngineGuide = lazy(() => import('./study/EngineGuide.jsx'))
 const EDITOR_AVAILABLE = false
 
 function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, gameRequest, onGameRequestHandled }) {
-  const { fen, moveHistorySan, navigationHistorySan, analysisHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId } = useGame()
+  const { fen, moveHistorySan, navigationHistorySan, analysisHistorySan, importPgn, resetGame, loadMoveSequence, exportPgn, isExploring, returnToGame, rapidNavigation, activeLineId, boardView } = useGame()
   const [comparisonOpen, setComparisonOpen] = useState(false)
   const [archiveSource, setArchiveSource] = useState(null)
   const comparisonPgn = comparisonOpen ? exportPgn() : null
@@ -189,6 +190,7 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
     if (!importPgn(record.pgn)) throw new Error('PGN salvato non valido.')
     setArchiveSource({ id: record.id, mainline: JSON.stringify([document.baseFen, document.moves]) })
     closePractice()
+    setPracticeSide(gameSide(document.headers, boardView.playerName) ?? practiceSide)
     setSavedAnalysis(entries.length ? { entries, moves: document.moves, baseFen: document.baseFen } : null)
     setAnalysisEntries(entries)
     setArchiveEntries(entries)

@@ -20,7 +20,7 @@ async function play(page, san) {
   await page.getByRole('button', { name: 'Gioca', exact: true }).click()
 }
 async function begin(page, selected = course) {
-  await page.goto(url + '#partita')
+  await page.goto(url)
   await page.locator(`[data-family="${selected.family}"]`).click()
   if (selected.practice) {
     await page.locator('.opening-practical-list > summary').click()
