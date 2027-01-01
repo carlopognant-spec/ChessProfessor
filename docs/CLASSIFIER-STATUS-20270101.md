@@ -20,10 +20,32 @@ Ultima riga: ricalcolo offline del 1 gennaio 2027 con `reclassifyAnalysisMoves` 
 ricerche normali salvate in `agent-output/holdout-validation-v1` (200.000 nodi, MultiPV 5).
 Concordanza totale 379/617, come in ottobre. False Mosse mancate 2 -> 3.
 
-Limite: le verifiche facoltative non sono mai state eseguite su queste cinque partite,
-quindi il loro effetto su partite nuove non è noto. Il campione contiene una sola Geniale.
+## Verifiche facoltative sulle partite di controllo
+
+Eseguite il 1 gennaio 2027 con `scripts/measure-holdout-optional-checks.mjs`, premendo
+idealmente ogni pulsante fino a esaurire le mosse proposte. Regole e soglie ferme;
+i riferimenti non scelgono le ricerche. 380 ricerche nuove, 347 milioni di nodi,
+177 richieste servite da ricerche già salvate.
+
+| Passaggio | Concordanza | Grandi | False Grandi | Geniali | False Geniali |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Analisi iniziale | 379/617 | 8/15 | 6 | 0/1 | 1 |
+| Ottobre, due approfondimenti (regole v11) | 377/617 | 8/15 | 7 | 0/1 | 1 |
+| Approfondisci le mosse dubbie | 395/617 | 4/15 | 4 | 0/1 | 1 |
+| Tutte le verifiche | 393/617 | 4/15 | 6 | 0/1 | 1 |
+| Tutte le verifiche, senza il passaggio v3 | 396/617 | 10/15 | 9 | 0/1 | 1 |
+
+- Verifica le Grandi e Verifica i sacrifici non hanno trovato mosse da controllare.
+- Verifica le scelte decisive ha aggiunto due false Grandi e nessuna corretta.
+- La v3 ha tolto nove Grandi: sei erano corrette, tre false.
+
+Conclusione: su queste partite le prove mancanti non spiegano il divario. Le regole
+speciali non generalizzano. Campione piccolo: 15 Grandi e una sola Geniale.
+
+Le ricerche grezze sono sul PC in
+`Documents/ChessProfessor-checkpoints/holdout-optional-20270101`.
 
 ## Prossimo passo
 
-Eseguire le verifiche facoltative sulle cinque partite senza cambiare le regole.
-Poi raccogliere nuove partite confermate prima di progettare altre regole.
+Non correggere le regole guardando queste cinque partite: smetterebbero di essere un
+controllo. Servono nuove partite confermate, una parte per lo sviluppo e una parte riservata.
