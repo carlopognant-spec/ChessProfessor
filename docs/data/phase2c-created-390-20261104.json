@@ -1,0 +1,46 @@
+{
+  "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3",
+  "cacheReused": true,
+  "workers": [
+    "/ChessProfessor/stockfish-19.0.0-single.js"
+  ],
+  "commands": [
+    {
+      "command": "uci",
+      "at": 1989.3999999985099
+    },
+    {
+      "command": "setoption name Threads value 1",
+      "at": 3189.60000000149
+    },
+    {
+      "command": "setoption name Hash value 16",
+      "at": 3189.60000000149
+    },
+    {
+      "command": "isready",
+      "at": 3189.60000000149
+    },
+    {
+      "command": "ucinewgame",
+      "at": 3196.10000000149
+    },
+    {
+      "command": "setoption name Clear Hash",
+      "at": 3196.10000000149
+    },
+    {
+      "command": "setoption name MultiPV value 5",
+      "at": 3196.10000000149
+    },
+    {
+      "command": "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 moves e2e4 e7e5 f1c4 g8f6",
+      "at": 3196.10000000149
+    },
+    {
+      "command": "go nodes 200000",
+      "at": 3196.10000000149
+    }
+  ],
+  "mismatches": []
+}

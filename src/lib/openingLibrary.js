@@ -1,5 +1,6 @@
 import {Chess} from 'chess.js'
 import {OPENING_LESSONS,italianOpeningName,openingFamily} from './openingLessons.js'
+import {validOpeningAttempt,validOpeningMetrics} from './openingTrainingSession.js'
 
 export const normalizeOpeningQuery = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 const uciOf = m => m.from+m.to+(m.promotion??'')
@@ -39,10 +40,13 @@ export function validOpeningProgress(raw){
   for(const [id,row]of Object.entries(raw?.sessions??{}).slice(0,15000)){
     if(['__proto__','constructor','prototype'].includes(id)||id.length>120||!row||!Number.isSafeInteger(row.completed)||row.completed<0)continue
     sessions[id]={completed:Math.min(row.completed,1000000),clean:Math.max(0,Math.min(Number.isSafeInteger(row.clean)?row.clean:0,row.completed)),lastPlayed:typeof row.lastPlayed==='string'?row.lastPlayed.slice(0,40):''}
+    if(validOpeningMetrics(row.training,row.completed))sessions[id].training={...row.training}
   }
-  return{version:1,favorites,sessions}
+  const result={version:1,favorites,sessions}
+  if(Array.isArray(raw?.trainingAttempts))result.trainingAttempts=raw.trainingAttempts.filter(row=>validOpeningAttempt(row)&&row.status==='completed')
+  return result
 }
 export function recordOpeningCompletion(progress,id,clean){
   const current=progress.sessions[id]??{completed:0,clean:0}
-  return{...progress,sessions:{...progress.sessions,[id]:{completed:current.completed+1,clean:current.clean+Number(clean),lastPlayed:new Date().toISOString()}}}
+  return{...progress,sessions:{...progress.sessions,[id]:{...current,completed:current.completed+1,clean:current.clean+Number(clean),lastPlayed:new Date().toISOString()}}}
 }

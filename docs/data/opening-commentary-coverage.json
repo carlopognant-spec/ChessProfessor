@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "courseDigest": "d24e716d71bff15107cf18ade67d6ff51005fb5b1dff4d2d7c7ef6e37379b755",
-  "courses": 286,
+  "courseDigest": "70fa7ac071ea3aaa625c72509d9aa052e573dfaa54fa15a5da809e80ee53459a",
+  "courses": 309,
   "families": 37,
-  "explainedHalfMoves": 9042,
-  "pairs": 4548,
-  "writtenPairs": 2012,
-  "fullyWrittenCourses": 59,
+  "explainedHalfMoves": 9427,
+  "pairs": 4742,
+  "writtenPairs": 2142,
+  "fullyWrittenCourses": 66,
   "additionalPairNotes": 230,
   "fullyWrittenFamilies": [
     "london",
@@ -502,11 +502,11 @@
     {
       "id": "sicilian",
       "title": "Difesa Siciliana",
-      "courses": 25,
-      "halfMoves": 718,
-      "pairs": 360,
-      "writtenPairs": 130,
-      "fullyWrittenCourses": 2,
+      "courses": 48,
+      "halfMoves": 1094,
+      "pairs": 548,
+      "writtenPairs": 256,
+      "fullyWrittenCourses": 9,
       "rows": [
         {
           "id": "sicilian",
@@ -731,9 +731,9 @@
         },
         {
           "id": "sicilian:richter-rauzer",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 7,
+          "halfMoves": 34,
+          "pairs": 17,
+          "writtenPairs": 8,
           "positionOnly": [
             8,
             12,
@@ -958,6 +958,268 @@
             14,
             16,
             18
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:chekhover-a6-be3",
+          "halfMoves": 10,
+          "pairs": 5,
+          "writtenPairs": 5,
+          "positionOnly": [],
+          "fullyWritten": true
+        },
+        {
+          "id": "sicilian:chekhover-a6-c4",
+          "halfMoves": 12,
+          "pairs": 6,
+          "writtenPairs": 6,
+          "positionOnly": [],
+          "fullyWritten": true
+        },
+        {
+          "id": "sicilian:chekhover-nf6",
+          "halfMoves": 10,
+          "pairs": 5,
+          "writtenPairs": 5,
+          "positionOnly": [],
+          "fullyWritten": true
+        },
+        {
+          "id": "sicilian:chekhover-early-bd7",
+          "halfMoves": 10,
+          "pairs": 5,
+          "writtenPairs": 5,
+          "positionOnly": [],
+          "fullyWritten": true
+        },
+        {
+          "id": "sicilian:early-g6-bc4",
+          "halfMoves": 14,
+          "pairs": 7,
+          "writtenPairs": 7,
+          "positionOnly": [],
+          "fullyWritten": true
+        },
+        {
+          "id": "sicilian:early-a6",
+          "halfMoves": 10,
+          "pairs": 5,
+          "writtenPairs": 5,
+          "positionOnly": [],
+          "fullyWritten": true
+        },
+        {
+          "id": "sicilian:early-e5",
+          "halfMoves": 10,
+          "pairs": 5,
+          "writtenPairs": 5,
+          "positionOnly": [],
+          "fullyWritten": true
+        },
+        {
+          "id": "sicilian:taimanov-be2-nge7",
+          "halfMoves": 20,
+          "pairs": 10,
+          "writtenPairs": 7,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-be2-b5-exchange",
+          "halfMoves": 16,
+          "pairs": 8,
+          "writtenPairs": 5,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-be2-a3-b5",
+          "halfMoves": 18,
+          "pairs": 9,
+          "writtenPairs": 6,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-be2-castle-b5",
+          "halfMoves": 18,
+          "pairs": 9,
+          "writtenPairs": 6,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-be2-castle-be7",
+          "halfMoves": 18,
+          "pairs": 9,
+          "writtenPairs": 6,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-be2-a3-be7",
+          "halfMoves": 18,
+          "pairs": 9,
+          "writtenPairs": 6,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-be2-bb4-exchange",
+          "halfMoves": 18,
+          "pairs": 9,
+          "writtenPairs": 6,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-be2-na4-castle",
+          "halfMoves": 20,
+          "pairs": 10,
+          "writtenPairs": 7,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-be2-na4-be7-nb6",
+          "halfMoves": 22,
+          "pairs": 11,
+          "writtenPairs": 8,
+          "positionOnly": [
+            2,
+            4,
+            6
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-bd3-b5-exchange",
+          "halfMoves": 16,
+          "pairs": 8,
+          "writtenPairs": 3,
+          "positionOnly": [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-bd3-b5-castle",
+          "halfMoves": 16,
+          "pairs": 8,
+          "writtenPairs": 3,
+          "positionOnly": [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-bd3-nf6-b5",
+          "halfMoves": 18,
+          "pairs": 9,
+          "writtenPairs": 4,
+          "positionOnly": [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-bd3-nf6-bd6",
+          "halfMoves": 18,
+          "pairs": 9,
+          "writtenPairs": 4,
+          "positionOnly": [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-bd3-nf6-h5",
+          "halfMoves": 22,
+          "pairs": 11,
+          "writtenPairs": 6,
+          "positionOnly": [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-bd3-nf6-exchange",
+          "halfMoves": 20,
+          "pairs": 10,
+          "writtenPairs": 5,
+          "positionOnly": [
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "fullyWritten": false
+        },
+        {
+          "id": "sicilian:taimanov-bd3-ne5-bc5",
+          "halfMoves": 20,
+          "pairs": 10,
+          "writtenPairs": 5,
+          "positionOnly": [
+            2,
+            4,
+            6,
+            8,
+            10
           ],
           "fullyWritten": false
         }
@@ -2040,9 +2302,9 @@
       "id": "scotch",
       "title": "Partita Scozzese",
       "courses": 5,
-      "halfMoves": 159,
-      "pairs": 80,
-      "writtenPairs": 37,
+      "halfMoves": 162,
+      "pairs": 82,
+      "writtenPairs": 38,
       "fullyWrittenCourses": 1,
       "rows": [
         {
@@ -2115,9 +2377,9 @@
         },
         {
           "id": "scotch:steinitz",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 6,
+          "halfMoves": 35,
+          "pairs": 18,
+          "writtenPairs": 7,
           "positionOnly": [
             8,
             10,
@@ -2128,7 +2390,8 @@
             22,
             26,
             28,
-            30
+            30,
+            34
           ],
           "fullyWritten": false
         }
@@ -2241,9 +2504,9 @@
       "id": "kings-gambit",
       "title": "Gambetto di Re",
       "courses": 6,
-      "halfMoves": 191,
-      "pairs": 96,
-      "writtenPairs": 35,
+      "halfMoves": 192,
+      "pairs": 97,
+      "writtenPairs": 36,
       "fullyWrittenCourses": 1,
       "rows": [
         {
@@ -2320,9 +2583,9 @@
         },
         {
           "id": "kings-gambit:falkbeer",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 4,
+          "halfMoves": 33,
+          "pairs": 17,
+          "writtenPairs": 5,
           "positionOnly": [
             4,
             6,
@@ -4966,9 +5229,9 @@
       "id": "owen",
       "title": "Difesa Owen",
       "courses": 6,
-      "halfMoves": 191,
-      "pairs": 96,
-      "writtenPairs": 33,
+      "halfMoves": 193,
+      "pairs": 97,
+      "writtenPairs": 34,
       "fullyWrittenCourses": 1,
       "rows": [
         {
@@ -5046,9 +5309,9 @@
         },
         {
           "id": "owen:english-e4",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 3,
+          "halfMoves": 34,
+          "pairs": 17,
+          "writtenPairs": 4,
           "positionOnly": [
             0,
             2,
@@ -5093,9 +5356,9 @@
       "id": "open-games",
       "title": "Altre aperture di Re",
       "courses": 6,
-      "halfMoves": 191,
-      "pairs": 96,
-      "writtenPairs": 34,
+      "halfMoves": 194,
+      "pairs": 98,
+      "writtenPairs": 35,
       "fullyWrittenCourses": 1,
       "rows": [
         {
@@ -5194,9 +5457,9 @@
         },
         {
           "id": "open-games:elephant",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 4,
+          "halfMoves": 35,
+          "pairs": 18,
+          "writtenPairs": 5,
           "positionOnly": [
             4,
             6,
@@ -5209,7 +5472,8 @@
             22,
             26,
             28,
-            30
+            30,
+            34
           ],
           "fullyWritten": false
         }

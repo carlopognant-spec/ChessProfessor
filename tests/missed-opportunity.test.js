@@ -102,7 +102,8 @@ describe('missed winning opportunity', () => {
     // Same positions/evaluations, but previous move is protected by book.
     const book = createOpeningBook([afterF3])
     const differentContext = await analyzeGame({ ...options, openingBook: book })
-    expect(differentContext[0].classification).toBe('book')
+    // A clear error keeps its label even inside the repertoire (opening-book-error).
+    expect(differentContext[0]).toMatchObject({ isBookMove: true, classification: 'blunder' })
     expect(differentContext[1].classification).toBe('blunder')
     expect(differentContext[1].missedOpportunity).toBeNull()
   })

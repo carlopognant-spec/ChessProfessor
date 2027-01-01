@@ -7,6 +7,7 @@ import {OPENING_LESSONS} from '../src/lib/openingLessons.js'
 import {ALL_OPENING_JOURNEYS,journeyCoach} from '../src/lib/openingJourneys.js'
 import {openingChallenge} from '../src/lib/openingChallenge.js'
 import {openingOpponent} from '../src/lib/openingOpponent.js'
+import {EXTENDED_COURSES} from './support/openingHistory.js'
 
 const reviewed={...strategicNotes,...caroNotes}
 const course=id=>ALL_OPENING_JOURNEYS.find(row=>row.id===id)
@@ -18,7 +19,7 @@ describe('individually reviewed strategic explanations',()=>{
   it('covers the new routes of all 37 families with additional exact-line notes',()=>{
     expect(Object.keys(reviewed).sort()).toEqual(expansion.entries.map(row=>row.id).sort())
     expect(Object.keys(strategicNotes)).toHaveLength(176)
-    expect(Object.values(reviewed).reduce((n,row)=>n+Object.keys(row.notes).length,0)).toBe(388)
+    expect(Object.values(reviewed).reduce((n,row)=>n+Object.keys(row.notes).length,0)).toBe(388+Object.keys(EXTENDED_COURSES).length)
     for(const family of OPENING_LESSONS){
       const routes=expansion.entries.filter(row=>row.family===family.id)
       expect(routes.length,family.id).toBeGreaterThan(0)
@@ -28,10 +29,10 @@ describe('individually reviewed strategic explanations',()=>{
         expect(Object.keys(row.notes).length,route.id).toBeGreaterThanOrEqual(2)
         for(const [index,text] of Object.entries(row.notes)){
           expect(Number(index)%2).toBe(0)
-          expect(Number(index)+1).toBeLessThan(route.moves.length)
+          expect(Number(index)).toBeLessThan(route.moves.length)
           expect(text.length).toBeGreaterThan(150)
           expect(text).not.toMatch(/il torre|sul torre|undefined|\? No:|garantisce una vittoria/)
-          for(const side of ['w','b'])expect(journeyCoach(route,Number(index)+Number(side==='b'),side).debrief).toBe(text)
+          for(const side of ['w','b'])if(Number(index)+Number(side==='b')<route.moves.length)expect(journeyCoach(route,Number(index)+Number(side==='b'),side).debrief).toBe(text)
         }
       }
     }

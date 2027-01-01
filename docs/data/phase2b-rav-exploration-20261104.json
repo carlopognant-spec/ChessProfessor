@@ -1,0 +1,20 @@
+{
+  "baseHead": "808c0aa2a924af52322b1feb48788b0f8fa125e6",
+  "original": "[Event \"Nested RAV audit\"]\n[White \"Main\"]\n[Black \"Line\"]\n[Result \"*\"]\n\n1. e4 {main e4} (1. d4 d5 (1... Nf6 2. c4) 2. c4) e5 2. Nf3 (2. Bc4 Bc5 (2... Nf6)) Nc6 3. Bb5 a6 *",
+  "exported": "[Event \"Nested RAV audit\"]\n[White \"Main\"]\n[Black \"Line\"]\n[Result \"*\"]\n\n1. e4 {main e4} (1. d4 d5 (1... Nf6 2. c4) 2. c4) e5 2. Nf3 (2. Bc4 Bc5 (2... Nf6)) Nc6 3. Bb5 a6 *",
+  "firstBranch": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/8/PPPPBPPP/RNBQK1NR w KQkq - 2 3",
+  "secondBranch": "rnbqk1nr/pppp1ppp/8/2b1p3/4P3/8/PPPPBPPP/RNBQK1NR w KQkq - 2 3",
+  "restoredFen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+  "observed": {
+    "activeLineNavigation": true,
+    "temporaryNestedDeviation": true,
+    "siblingBranchRetained": false,
+    "originalMainlinePreserved": true,
+    "exploredBranchSaved": false,
+    "importedRavRetained": true,
+    "mainlineCommentRetained": true,
+    "reopenedMainlinePlies": 6
+  },
+  "errors": [],
+  "note": "Phase 2B: an unsaved draft replaces only its own temporary continuation. Existing RAV and mainline remain intact until explicitly adding the draft."
+}

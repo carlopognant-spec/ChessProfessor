@@ -81,6 +81,16 @@
 .opening-course-header h1 { font-size: clamp(1.7rem,3vw,2.4rem); margin: .3rem 0 .6rem; }
 .opening-course-header p { color: var(--bone-dim); }
 .opening-course-header button { flex-shrink: 0; }
+.opening-srs { margin: 1rem 0; padding: 1rem; border: 1px solid #51432f; border-radius: 8px; overflow-wrap: anywhere; }
+.opening-srs h2, .opening-srs h3 { margin-top: 0; }
+.opening-srs ul { padding: 0; list-style: none; max-height: 22rem; overflow-y: auto; }
+.opening-srs li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 0; border-top: 1px solid #51432f; }
+.opening-srs li > span { min-width: 0; }
+.opening-srs li button { flex-shrink: 0; }
+.opening-srs-grades { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opening-srs summary { cursor: pointer; }
+.opening-srs-history > li { flex-wrap: wrap; }
+.opening-srs-history > li > div { flex-basis: 100%; min-width: 0; }
 .opening-course-search { display: grid; gap: .5rem; max-width: 500px; margin-bottom: 1.5rem; font-size: .85rem; color: var(--bone-dim); }
 .opening-family-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem; }
 .opening-library .opening-family-card { display: grid; gap: .7rem; text-align: left; padding: 1.2rem; background: var(--panel); }
@@ -99,7 +109,7 @@
 .opening-lesson-toolbar summary, .opening-sequence summary, .opening-notation summary { cursor: pointer; color: var(--bone-dim); padding: .5rem 0; font-size: .85rem; }
 .opening-lesson-toolbar details[open] { flex-basis: 100%; padding: .8rem; border: 1px solid #51432f; border-radius: 6px; }
 .opening-lesson-toolbar details button { margin: .4rem .5rem .2rem 0; }
-.opening-focus .opening-board { grid-column: 1; grid-row: 3 / span 2; max-width: 620px; align-self: start; }
+.opening-focus .opening-board-panel { grid-column: 1; grid-row: 3 / span 2; max-width: 620px; align-self: start; }
 .opening-focus .opening-coach { grid-column: 2; grid-row: 3; border: 0; padding: 0; background: transparent; margin: 0; }
 .opening-focus .opening-coach h3 { margin-top: .3rem; font-size: .95rem; color: var(--bone-dim); }
 .opening-focus .opening-coach-question { line-height: 1.7; font-size: 1.12rem; border: 0; padding: 0; }
@@ -150,7 +160,7 @@
   .opening-focus .opening-line-heading { order: 0; }
   .opening-focus .opening-lesson-toolbar { order: 1; }
   .opening-focus .opening-coach { order: 2; }
-  .opening-focus .opening-board { order: 3; }
+  .opening-focus .opening-board-panel { order: 3; }
   .opening-focus .opening-training { order: 4; }
   .opening-focus .opening-notes { order: 5; }
   .opening-lesson-toolbar > span { flex-basis: 100%; order: 3; }

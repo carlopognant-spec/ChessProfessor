@@ -1,0 +1,24 @@
+{
+  "lot": "P02.2-SIC-04",
+  "completed": [
+    {
+      "id": "sicilian:chekhover-a6-be3",
+      "side": "w",
+      "plies": 10
+    },
+    {
+      "id": "sicilian:chekhover-a6-be3",
+      "side": "b",
+      "plies": 10
+    },
+    {
+      "id": "sicilian:chekhover-a6-c4",
+      "side": "w",
+      "plies": 12
+    }
+  ],
+  "exercise": "practice:sicilian:chekhover-a6-be3",
+  "legacyProgressPreserved": true,
+  "workerStarted": false,
+  "errors": []
+}

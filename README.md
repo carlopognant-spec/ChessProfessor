@@ -10,7 +10,12 @@ App web di studio delle aperture e delle partite con chatbot esplicativo,
 scacchiera interattiva, motore Stockfish lato client, database Lichess,
 analisi automatica e classificazione delle semimosse.
 
-Stato del lavoro e limiti attuali: [handoff del 9 ottobre](HANDOFF-2026-10-09.md).
+Riferimento operativo attuale: [consegna tecnica del 5 novembre](docs/PROJECT-HANDOFF-20261105.md),
+con directory permanente, fasi PGN/RAV 2A–2C, aperture 3A–3F e verifiche.
+La [fase 3E locale](docs/OPENING-GAME-REPERTOIRE-3E-20261105.md) collega partite e repertori con esercizi su conferma e riuso dell'SRS.
+Il [collaudo integrato 3F](docs/INTEGRATED-UX-3F-20261105.md) verifica i flussi desktop/mobile e la protezione dei salvataggi falliti; checkpoint e residui P0 sono descritti nell'handoff.
+L'[handoff del 9 ottobre](HANDOFF-2026-10-09.md) e le descrizioni storiche del
+classificatore più sotto restano documenti di provenienza.
 
 Classificatore speciale corrente: **counterfactual-v24**. Sul campione di
 sviluppo riconosce 32/34 Grandi e 4/4 Geniali, senza false attribuzioni di
@@ -27,18 +32,18 @@ salvate. [Uso e limiti](scripts/qa/REVIEW-AUTOMATION.md).
 
 ## Setup locale
 
-Da PowerShell, nella cartella del progetto:
+Da PowerShell, nella copia già preparata (dipendenze presenti):
 
 ```powershell
-npm ci
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-# Configura nel tuo .env il provider LLM, la sua chiave e il token Lichess.
-npm test
-npm run dev
+Set-Location 'C:\Users\carlo\Documents\ChessProfessor\worktrees\grande-candidate-20261030'
+npx.cmd vite --config scripts/qa-no-env-build.config.js --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Apri l'indirizzo mostrato da Vite, normalmente
-`http://localhost:5173/ChessProfessor/`. Dopo modifiche a `.env`, riavvia Vite.
+Apri `http://127.0.0.1:5173/ChessProfessor/`. Per ritrovare dati già salvati nel
+browser conserva lo stesso profilo, hostname e porta usati in precedenza:
+`localhost` e `127.0.0.1` hanno storage diversi. La configurazione indicata non
+legge dotenv. Test mirati, backup e limiti sono nella consegna tecnica; non
+reinstallare dipendenze o introdurre credenziali per il primo avvio.
 
 ## Come funziona
 

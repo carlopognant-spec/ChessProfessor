@@ -1,0 +1,59 @@
+{
+  "lot": "P02.2-SIC-07-R1",
+  "completed": [
+    {
+      "id": "sicilian:taimanov-be2-nge7",
+      "side": "w",
+      "plies": 20
+    },
+    {
+      "id": "sicilian:taimanov-be2-nge7",
+      "side": "b",
+      "plies": 20
+    },
+    {
+      "id": "sicilian:taimanov-be2-b5-exchange",
+      "side": "w",
+      "plies": 16
+    },
+    {
+      "id": "sicilian:taimanov-be2-a3-b5",
+      "side": "w",
+      "plies": 18
+    },
+    {
+      "id": "sicilian:taimanov-be2-castle-b5",
+      "side": "w",
+      "plies": 18
+    },
+    {
+      "id": "sicilian:taimanov-be2-castle-be7",
+      "side": "w",
+      "plies": 18
+    },
+    {
+      "id": "sicilian:taimanov-be2-a3-be7",
+      "side": "w",
+      "plies": 18
+    },
+    {
+      "id": "sicilian:taimanov-be2-bb4-exchange",
+      "side": "w",
+      "plies": 18
+    },
+    {
+      "id": "sicilian:taimanov-be2-na4-castle",
+      "side": "w",
+      "plies": 20
+    },
+    {
+      "id": "sicilian:taimanov-be2-na4-be7-nb6",
+      "side": "w",
+      "plies": 22
+    }
+  ],
+  "exercise": "practice:sicilian:taimanov-be2-nge7",
+  "legacyProgressPreserved": true,
+  "workerStarted": false,
+  "errors": []
+}

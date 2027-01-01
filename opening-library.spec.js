@@ -6,7 +6,14 @@ import practicalCases from './src/lib/openingPracticalLibrary.js'
 import strategicNotes from './src/lib/openingStrategicNotes.js'
 import fullNotes from './src/lib/openingFullNotes.js'
 const url='http://127.0.0.1:4176/ChessProfessor/'
-const chooseFamily=async(page,family)=>page.locator(`.opening-family-card[data-family="${family}"]`).click()
+const chooseFamily=async(page,family)=>{
+  await page.locator('.opening-library').waitFor()
+  await expect(page.locator('.opening-library')).not.toHaveAttribute('aria-busy','true')
+  if(await page.locator('.opening-lesson-toolbar').count())await page.locator('.opening-lesson-toolbar > button').click()
+  else if(await page.getByRole('button',{name:'Torna ai percorsi',exact:true}).count())await page.getByRole('button',{name:'Torna ai percorsi',exact:true}).click()
+  if(!await page.locator(`.opening-family-card[data-family="${family}"]`).count())await page.getByRole('button',{name:/Tutte le aperture/}).click()
+  await page.locator(`.opening-family-card[data-family="${family}"]`).click()
+}
 async function begin(page,family='italian',course=family){
   await page.goto(url+'#aperture');await chooseFamily(page,family)
   await page.locator(`.opening-course-card[data-course="${course}"] button`).click()
@@ -379,6 +386,7 @@ test('corrected families retain existing favorites, catalog practice and course 
   await page.getByRole('button',{name:'Allena questa variante',exact:true}).click()
   await expect(page.locator('.opening-practice-stats')).toContainText('Ripassi completati: 3')
   await page.reload()
+  await page.getByRole('button',{name:'Torna ai percorsi',exact:true}).click()
   await page.getByRole('button',{name:'Catalogo completo',exact:true}).click()
   await page.getByRole('button',{name:'Preferiti',exact:true}).click()
   await expect(page.locator('.opening-result')).toHaveCount(1)
@@ -408,7 +416,7 @@ test('both colors train, legal alternatives are not chess errors, progress and f
   const afterReply=new Chess();afterReply.move('e4');afterReply.move('e5')
   await expect(page.locator('.opening-board')).toHaveAttribute('data-fen',afterReply.fen())
   for(const san of ['Nf3','Bc4'])await play(san)
-  await expect(page.locator('.opening-feedback')).toContainText('senza errori e senza indizi')
+  await expect(page.locator('.opening-feedback')).toContainText('Completato autonomamente')
   await expect(page.locator('.opening-practice-stats')).toContainText('Ripassi completati: 1')
   await page.getByRole('button',{name:'Nero',exact:true}).click()
   const blackStart=new Chess();blackStart.move('e4')
@@ -416,6 +424,7 @@ test('both colors train, legal alternatives are not chess errors, progress and f
   for(const san of ['e5','Nc6'])await play(san)
   await expect(page.locator('.opening-feedback')).toContainText('Linea completata')
   await page.reload()
+  await page.getByRole('button',{name:'Torna ai percorsi',exact:true}).click()
   await page.getByRole('button',{name:'Catalogo completo',exact:true}).click()
   await page.getByRole('button',{name:'Preferiti',exact:true}).click()
   await expect(page.locator('.opening-result')).toHaveCount(1)

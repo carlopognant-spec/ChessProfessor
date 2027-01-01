@@ -8,6 +8,7 @@ import {ALL_OPENING_JOURNEYS,familyJourneys,journeyCoach} from '../src/lib/openi
 import {initialPracticeIndex,practiceMove} from '../src/lib/openingLibrary.js'
 import expansion from '../src/data/openingExpansion.js'
 import practical from '../src/lib/openingPracticalLibrary.js'
+import {beforeExtension, RECOVERED_COURSE_IDS} from './support/openingHistory.js'
 import caroNotes from '../src/lib/openingCaroNotes.js'
 
 const catalogText=fs.readFileSync('src/data/openingCatalog.json','utf8'),catalog=JSON.parse(catalogText)
@@ -57,7 +58,7 @@ describe('documented expansion across every opening family',()=>{
   })
   it('replays every recorded search, its principal variation and the final teaching position offline',()=>{
     expect(evidence.evidence).toHaveLength(expansion.entries.length)
-    for(const course of expansion.entries){
+    for(const course of expansion.entries.map(beforeExtension)){
       const record=evidence.evidence.find(item=>item.id===course.id),board=replay(course.moves.slice(0,course.expansion.seedPlies))
       expect(record.checks).toHaveLength(course.moves.length-course.expansion.seedPlies)
       for(const check of record.checks){
@@ -133,11 +134,13 @@ describe('constructed practical deviations',()=>{
     expect(new Set(practical.entries.map(item=>item.courseId))).toEqual(new Set(ALL_OPENING_JOURNEYS.map(course=>course.id)))
     expect(practical.uncovered).toHaveLength(0)
     expect(practical.entries.every(item=>item.kind==='constructed-deviation-v1')).toBe(true)
-    expect(practicalEvidence.evidence).toHaveLength(practical.entries.length)
+    // The recovered courses are checked move by move in opening-recovery.test.js.
+    const proved=new Set(practicalEvidence.evidence.map(proof=>proof.id))
+    expect(practical.entries.filter(item=>!proved.has(item.id)).map(item=>item.courseId).sort()).toEqual([...RECOVERED_COURSE_IDS].sort())
     expect(practical.uncovered).toEqual(practicalEvidence.uncovered)
   })
   it('validates solutions and material against every legal immediate reply, independently of engine scores',()=>{
-    for(const item of practical.entries){
+    for(const item of practical.entries.filter(item=>!RECOVERED_COURSE_IDS.includes(item.courseId))){
       const course=ALL_OPENING_JOURNEYS.find(course=>course.id===item.courseId),proof=practicalEvidence.evidence.find(proof=>proof.id===item.id)
       expect(item.moves.slice(0,item.startIndex-1)).toEqual(course.moves.slice(0,item.startIndex-1))
       const board=replay(item.moves.slice(0,item.startIndex-1)),initial=material(board,item.exerciseSide)
