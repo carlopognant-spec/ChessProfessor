@@ -74,3 +74,8 @@
 .study-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .button-link { display: inline-grid; place-items: center; min-height: 44px; padding: .5rem .9rem; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: .9rem; text-decoration: none; }
 @media (max-width: 480px) { .study-row { flex-wrap: wrap; } .study-row > span:first-child { flex-basis: 60%; } }
+.account-form { display: grid; gap: .9rem; max-width: 420px; }
+.account-form > button:not(.primary) { justify-self: start; }
+.study-page .account-form p { margin: 0; font-size: .9rem; }
+.account-notice { margin: 1rem 1.8rem 0; padding: 1rem 1.2rem; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; font-style: normal; }
+.account-notice p { margin: 0 0 .7rem; color: var(--text); }

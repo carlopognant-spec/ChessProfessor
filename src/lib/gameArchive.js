@@ -51,6 +51,11 @@ export function archiveAnalysisStatus(record) {
   } catch { return 'stale' }
 }
 
+async function archiveId(document, crypto) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pgnArchiveIdentity(document.document)))
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
 function storageError(error) {
   if (error?.name === 'QuotaExceededError') return new Error('Spazio del browser esaurito. Esporta o elimina alcune partite e riprova.')
   return new Error(`Archivio locale non disponibile: ${error?.message ?? 'IndexedDB non accessibile'}. Nessuna partita è stata salvata.`)
@@ -107,8 +112,7 @@ export function createGameArchive(options = {}) {
     async save({ pgn, title, analysisEntries = [] }) {
       const document = describePgn(pgn)
       if (!crypto?.subtle) throw new Error('Per salvare le partite apri l’app tramite HTTPS o localhost.')
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pgnArchiveIdentity(document.document)))
-      const id = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+      const id = await archiveId(document, crypto)
       const entries = validatedAnalysis(document.pgn, analysisEntries)
       if (entries.length !== analysisEntries.length) throw new Error('L’analisi non corrisponde alla partita: salvataggio annullato.')
       return transaction('readwrite', (store, done, fail) => {
@@ -165,6 +169,16 @@ export function createGameArchive(options = {}) {
           } catch (error) { fail(error) }
         }
       })
+    },
+    // Writes back a whole record that came from the account, after the same checks as a new game.
+    async restore(record, id) {
+      const document = describePgn(record?.pgn)
+      if (record.id !== id || record.schemaVersion !== ARCHIVE_SCHEMA_VERSION || await archiveId(document, crypto) !== id
+        || [record.updatedAt, record.importedAt].some(value => typeof value !== 'string' || !Number.isFinite(Date.parse(value)))
+        || [record.title, record.date, record.result, record.players?.white, record.players?.black].some(value => typeof value !== 'string')
+        || validatedAnalysis(document.pgn, record.analysisEntries ?? []).length !== (record.analysisEntries?.length ?? 0)) throw new Error('Partita dell’account non leggibile.')
+      const clean = { ...record, pgn: document.pgn, pgnDocument: document.document }
+      return transaction('readwrite', (store, done) => { store.put(clean); done(clean) })
     },
     rename: (id, title) => transaction('readwrite', (store, done, fail) => {
       const request = store.get(id)

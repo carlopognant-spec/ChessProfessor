@@ -4,11 +4,12 @@ import { CHESS_COM_LIMITS, importChessComGames } from '../lib/chessComImport.js'
 import { describePgn } from '../lib/gameArchive.js'
 import { gameSide, theoryReport } from '../lib/theoryExit.js'
 import { familyTitle, moveLabel, sideLabel, theoryIndex } from '../lib/studyCatalog.js'
+import { noteDeletedGame } from '../lib/cloudSync.js'
 import { GameRow, MiniBoard, useSavedGames } from './shared.jsx'
 
 const PAGE = 15
 
-export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, onGo }) {
+export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, onGo, signedIn }) {
   const { boardView, updateBoardView } = useGame()
   const { archive, records, error, reload } = useSavedGames()
   const [name, setName] = useState(boardView.playerName)
@@ -41,7 +42,7 @@ export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, 
   const report = useMemo(() => theoryReport(records ?? [], boardView.playerName, index, record => describePgn(record.pgn).document),
     [records, boardView.playerName, index])
   const { exits } = report
-  const remove = id => archive.remove(id).then(reload).catch(failure => setProblem(failure.message))
+  const remove = id => archive.remove(id).then(() => { noteDeletedGame(id); return reload() }).catch(failure => setProblem(failure.message))
   return <main className="study-page">
     <header className="study-header"><h1>Le mie partite</h1>
       <div className="study-actions"><button type="button" onClick={onPastePgn}>Incolla un PGN</button>
@@ -51,7 +52,7 @@ export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, 
       <label>Quante partite<select value={limit} onChange={event => setLimit(Number(event.target.value))}>
         {CHESS_COM_LIMITS.map(value => <option key={value} value={value}>Ultime {value}</option>)}</select></label>
       <button className="primary" disabled={busy}>{busy ? 'Importazione in corso…' : 'Importa partite'}</button>
-      <p className="study-form-note">Non serve la password: le partite sono pubbliche. Restano salvate in questo browser.</p>
+      <p className="study-form-note">Non serve la password: le partite sono pubbliche. {signedIn ? 'Vengono salvate anche nel tuo account.' : 'Restano salvate in questo browser.'}</p>
       <p role="status" className="study-form-note">{message}</p>
       {problem && <p role="alert" className="study-form-note">{problem}</p>}
     </form>

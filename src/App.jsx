@@ -22,6 +22,8 @@ import { parsePgnDocument } from './lib/pgnDocument.js'
 import { gameSide } from './lib/theoryExit.js'
 import { useRepertoireWorkspace } from './lib/useRepertoireWorkspace.js'
 import RepertoireComparison from './components/RepertoireComparison.jsx'
+import { useAccount } from './lib/useAccount.js'
+import AccountPage, { AccountNotice } from './study/AccountPage.jsx'
 import { DIAGNOSTICS } from './lib/diagnostics.js'
 
 const OpeningLibrary = lazy(() => import('./components/OpeningLibrary.jsx'))
@@ -29,6 +31,7 @@ const HomePage = lazy(() => import('./study/HomePage.jsx'))
 const GamesPage = lazy(() => import('./study/GamesPage.jsx'))
 const PlayPage = lazy(() => import('./study/PlayPage.jsx'))
 const ProgressPage = lazy(() => import('./study/ProgressPage.jsx'))
+
 const EngineGuide = lazy(() => import('./study/EngineGuide.jsx'))
 // The editor implementation remains available for a future advanced entry point.
 const EDITOR_AVAILABLE = false
@@ -371,7 +374,7 @@ function AppContent({ active = true, workspace, onTrainStudy, onLibraryEngine, g
 }
 
 // Each section has its own address, so the browser's back button works.
-const SECTIONS = { oggi: 'home', aperture: 'openings', partite: 'games', partita: 'analysis', allenamento: 'play', progressi: 'progress', motore: 'engine' }
+const SECTIONS = { oggi: 'home', aperture: 'openings', partite: 'games', partita: 'analysis', allenamento: 'play', progressi: 'progress', motore: 'engine', account: 'account' }
 const currentSection = () => SECTIONS[window.location.hash.slice(1)] ?? 'home'
 const NAVIGATION = [
   { hash: 'oggi', label: 'Oggi', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
@@ -384,6 +387,7 @@ const NAVIGATION = [
 
 export default function App() {
   const workspace = useRepertoireWorkspace()
+  const account = useAccount()
   const [libraryEngine, setLibraryEngine] = useState(null)
   const [trainingRequest, setTrainingRequest] = useState(null)
   const [gameRequest, setGameRequest] = useState(null)
@@ -408,9 +412,13 @@ export default function App() {
           data-parent={item.hash === 'partite' && section === 'analysis' ? '' : undefined}>
           {item.icon && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>}
           <span className="app-navigation-long">{item.label}</span><span className="app-navigation-short">{item.short ?? item.label}</span></a>)}
+        {account.enabled && <a className="app-navigation-account" href="#account" aria-label="Account" aria-current={section === 'account' ? 'page' : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 20c0-4 3.5-6 8-6s8 2 8 6" /></svg>
+          <span className="app-navigation-long">{account.user ? 'Account' : 'Accedi'}</span><span className="app-navigation-short">Account</span></a>}
         <a className="app-navigation-help" href="#motore" aria-current={section === 'engine' ? 'page' : undefined}>Come funziona l’analisi</a>
       </nav>
       <div className="app-content">
+      {account.enabled && <AccountNotice account={account} />}
       {!workspace.readOnly && workspace.repertoireError && <p className="notice" role="alert">
         Repertori non salvati: le modifiche sono solo in memoria.{' '}
         <button type="button" onClick={() => workspace.saveRepertoires(workspace.repertoires)}>Riprova salvataggio dei repertori</button>
@@ -432,9 +440,10 @@ export default function App() {
         <PlayPage {...study} engine={libraryEngine} active={section === 'play'} /></Suspense></div>}
       <Suspense fallback={<p className="notice">Caricamento…</p>}>
         {section === 'home' && <HomePage {...study} onOpenFamily={train} />}
-        {section === 'games' && <GamesPage {...study} onPastePgn={() => { setGameRequest({ id: crypto.randomUUID(), paste: true }); go('partita') }} />}
+        {section === 'games' && <GamesPage {...study} signedIn={Boolean(account.user)} onPastePgn={() => { setGameRequest({ id: crypto.randomUUID(), paste: true }); go('partita') }} />}
         {section === 'progress' && <ProgressPage {...study} />}
         {section === 'engine' && <EngineGuide onGo={go} />}
+        {section === 'account' && account.enabled && <AccountPage account={account} />}
       </Suspense>
       </div>
     </GameProvider>
