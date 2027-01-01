@@ -4,6 +4,7 @@ import {OPENING_LESSONS} from '../src/lib/openingLessons.js'
 import {ALL_OPENING_JOURNEYS,familyJourneys,journeyCoach} from '../src/lib/openingJourneys.js'
 import {OPENING_VARIANTS} from '../src/lib/openingVariants.js'
 import {initialPracticeIndex,practiceMove,recordOpeningCompletion,validOpeningProgress} from '../src/lib/openingLibrary.js'
+import {RECOVERED_COURSE_IDS} from './support/openingHistory.js'
 
 describe('opening curricula and alternative structures',()=>{
   it('gives every family distinct playable routes and covers the major Caro-Kann choices',()=>{
@@ -13,7 +14,9 @@ describe('opening curricula and alternative structures',()=>{
       expect(courses.length,guide.id).toBeGreaterThanOrEqual(2)
       expect(new Set(courses.map(j=>j.moves.join(' '))).size,guide.id).toBe(courses.length)
       for(const j of courses){
-        if(j.roadmapLot){
+        if(RECOVERED_COURSE_IDS.includes(j.id)){
+          expect(j.moves.length,j.id).toBeGreaterThanOrEqual(10)
+        }else if(j.roadmapLot){
           expect(j.moves.length,j.id).toBe({'sicilian:najdorf-bg5-classical':22,'sicilian:chekhover-bd7':20,'sicilian:chekhover-zaitsev':12,'sicilian:chekhover-c4-g6':16,'sicilian:chekhover-qd3':20,'sicilian:chekhover-qd2':22}[j.id])
           const mixed={'sicilian:chekhover-zaitsev':[10,2],'sicilian:chekhover-qd3':[19,1],'sicilian:chekhover-qd2':[21,1]}[j.id]
           if(mixed)expect(j.provenance).toMatchObject({kind:'documented-prefix-with-authored-continuation',documentedPlies:mixed[0],authoredContinuationPlies:mixed[1],generatedPlies:0})

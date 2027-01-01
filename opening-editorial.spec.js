@@ -135,7 +135,7 @@ for(const [id,ply]of [['caro:advance',25],['caro:panov',27]])for(const width of 
   })
 }
 
-for(const [id,ply]of [['caro',7],['kings-indian',21],['english',20],['caro:panov',19],['caro:panov',26],['caro:panov',29],... [4,16,17,19,23,24,25].map(ply=>['italian:two-knights',ply])]){
+for(const [id,ply]of [['caro',7],['kings-indian',21],['english',20],['caro:advance',9],['caro:exchange',13],['kings-indian:samisch',17],['kings-indian:fianchetto',25],['english:symmetrical',18],['caro:panov',19],['caro:panov',26],['caro:panov',29],... [4,16,17,19,23,24,25].map(ply=>['italian:two-knights',ply])]){
   test(`E1 contextual question and actual move ${id} ${ply}`,async({page})=>{
     const {course,fens}=await start(page,id,ply,ply%2?'b':'w'),note=openingPilotNote(course,ply)
     await expect(page.locator('.opening-coach-question')).toHaveText(note.prompt)

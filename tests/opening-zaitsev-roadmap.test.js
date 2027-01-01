@@ -6,6 +6,7 @@ import {ALL_OPENING_JOURNEYS,journeyCoach,openingWrittenContext} from '../src/li
 import {commonPrefix,curriculumFork,curriculumReturnIndex} from '../src/lib/openingCurriculum.js'
 import {initialPracticeIndex,practiceMove} from '../src/lib/openingLibrary.js'
 import practical from '../src/lib/openingPracticalLibrary.js'
+import {beforeExtension,frozenBytes} from './support/openingHistory.js'
 import zaitsev from '../src/data/openingZaitsevCourses.js'
 
 const json=file=>JSON.parse(fs.readFileSync(file,'utf8'))
@@ -22,13 +23,13 @@ const material=(b,side)=>b.board().flat().filter(Boolean)
 describe('Zaitsev source boundary, practice and frozen evidence',()=>{
   it('preserves all 282 previous courses, exercises and byte-bound artifacts',()=>{
     const ids=new Set(design.baseline.courses.map(row=>row.id))
-    const rows=ALL_OPENING_JOURNEYS.filter(row=>ids.has(row.id)).map(({id,family,title,moves})=>({id,family,title,moves}))
+    const rows=ALL_OPENING_JOURNEYS.filter(row=>ids.has(row.id)).map(beforeExtension).map(({id,family,title,moves})=>({id,family,title,moves}))
     expect(rows).toEqual(design.baseline.courses)
     expect(hash(JSON.stringify(rows))).toBe(plan.baseline.courseDigest)
     const exercises=practical.entries.filter(row=>ids.has(row.courseId))
     expect(exercises).toHaveLength(282)
     expect(hash(JSON.stringify(exercises))).toBe(plan.baseline.practicalDigest)
-    for(const [file,sha]of Object.entries(plan.preserveFiles))expect(hash(fs.readFileSync(file)),file).toBe(sha)
+    for(const [file,sha]of Object.entries(plan.preserveFiles))expect(hash(frozenBytes(file)),file).toBe(sha)
     expect(ALL_OPENING_JOURNEYS).toHaveLength(309)
     expect(practical.entries).toHaveLength(309)
   })

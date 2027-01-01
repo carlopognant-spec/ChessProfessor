@@ -7,6 +7,7 @@ import {commonPrefix,curriculumFork,curriculumReturnIndex} from '../src/lib/open
 import {initialPracticeIndex,practiceMove} from '../src/lib/openingLibrary.js'
 import roadmap from '../src/data/openingRoadmapCourses.js'
 import practical from '../src/lib/openingPracticalLibrary.js'
+import {beforeExtension,frozenBytes} from './support/openingHistory.js'
 
 const json=file=>JSON.parse(fs.readFileSync(file,'utf8'))
 const plan=json('docs/data/opening-sicilian-p022-plan.json'),scope=json('docs/data/opening-scope-audit.json')
@@ -16,10 +17,10 @@ const replay=moves=>{const b=new Chess();moves.forEach(san=>b.move(san));return 
 describe('documented Sicilian routes added by the roadmap',()=>{
   it('preserves all 280 original routes and the historical source evidence byte for byte',()=>{
     const ids=new Set(scope.courses.map(row=>row.id))
-    const original=ALL_OPENING_JOURNEYS.filter(row=>ids.has(row.id)).map(({id,family,title,moves})=>({id,family,title,moves}))
+    const original=ALL_OPENING_JOURNEYS.filter(row=>ids.has(row.id)).map(beforeExtension).map(({id,family,title,moves})=>({id,family,title,moves}))
     expect(original).toHaveLength(280);expect(hash(JSON.stringify(original))).toBe(baseline.courseDigest)
     expect(ALL_OPENING_JOURNEYS.filter(row=>!ids.has(row.id)).map(row=>row.id)).toEqual([...plan.courses.map(row=>row.id),'sicilian:chekhover-zaitsev','sicilian:chekhover-c4-g6','sicilian:chekhover-qd3','sicilian:chekhover-qd2','sicilian:chekhover-a6-be3','sicilian:chekhover-a6-c4','sicilian:chekhover-nf6','sicilian:chekhover-early-bd7','sicilian:early-g6-bc4','sicilian:early-a6','sicilian:early-e5','sicilian:taimanov-be2-nge7','sicilian:taimanov-be2-b5-exchange','sicilian:taimanov-be2-a3-b5','sicilian:taimanov-be2-castle-b5','sicilian:taimanov-be2-castle-be7','sicilian:taimanov-be2-a3-be7','sicilian:taimanov-be2-bb4-exchange','sicilian:taimanov-be2-na4-castle','sicilian:taimanov-be2-na4-be7-nb6','sicilian:taimanov-bd3-b5-exchange','sicilian:taimanov-bd3-b5-castle','sicilian:taimanov-bd3-nf6-b5','sicilian:taimanov-bd3-nf6-bd6','sicilian:taimanov-bd3-nf6-h5','sicilian:taimanov-bd3-nf6-exchange','sicilian:taimanov-bd3-ne5-bc5'])
-    for(const [file,sha]of Object.entries({...baseline.hashes,...plan.preserveFiles}))expect(hash(fs.readFileSync(file)),file).toBe(sha)
+    for(const [file,sha]of Object.entries({...baseline.hashes,...plan.preserveFiles}))expect(hash(frozenBytes(file)),file).toBe(sha)
   })
   it('binds the full new routes to fixed sources and lets both colors reach the real endpoint',()=>{
     for(const course of roadmap.entries){

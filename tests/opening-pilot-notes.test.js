@@ -7,8 +7,9 @@ import practical from '../src/lib/openingPracticalLibrary.js'
 
 describe('original commentary is bound to the reviewed route and real board', () => {
   it('keeps the original pilot and adds only reviewed notes on existing routes', () => {
-    expect(Object.keys(OPENING_EDITORIAL_PILOT)).toEqual(['italian:two-knights', 'caro:panov', 'caro:advance', 'caro', 'kings-indian', 'english'])
-    expect(Object.values(OPENING_EDITORIAL_PILOT).reduce((sum,row)=>sum+Object.keys(row.notes).length,0)).toBe(92)
+    expect(Object.keys(OPENING_EDITORIAL_PILOT)).toEqual(['italian:two-knights', 'caro:panov', 'caro:advance', 'caro', 'kings-indian', 'english',
+      'caro:exchange', 'kings-indian:samisch', 'kings-indian:fianchetto', 'english:symmetrical'])
+    expect(Object.values(OPENING_EDITORIAL_PILOT).reduce((sum,row)=>sum+Object.keys(row.notes).length,0)).toBe(168)
   })
   for (const [id, row] of Object.entries(OPENING_EDITORIAL_PILOT)) {
     const course = ALL_OPENING_JOURNEYS.find(course=>course.id===id)

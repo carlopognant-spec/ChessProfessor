@@ -6,6 +6,7 @@ import {ALL_OPENING_JOURNEYS,journeyCoach,openingWrittenContext} from '../src/li
 import {commonPrefix,curriculumFork,curriculumReturnIndex,curriculumCheckpoint} from '../src/lib/openingCurriculum.js'
 import {initialPracticeIndex,practiceMove} from '../src/lib/openingLibrary.js'
 import practical from '../src/lib/openingPracticalLibrary.js'
+import {beforeExtension,frozenBytes} from './support/openingHistory.js'
 import additions from '../src/data/openingChekhoverCourses.js'
 
 const json=file=>JSON.parse(fs.readFileSync(file,'utf8')),hash=v=>createHash('sha256').update(v).digest('hex')
@@ -19,11 +20,11 @@ const parent=siblings.find(c=>c.id==='sicilian:chekhover-bd7')
 describe('Chekhover documented branches and strict continuation',()=>{
   it('preserves the 283-course baseline and every frozen artifact',()=>{
     const ids=new Set(design.baseline.courses.map(c=>c.id))
-    const rows=ALL_OPENING_JOURNEYS.filter(c=>ids.has(c.id)).map(({id,family,title,moves})=>({id,family,title,moves}))
+    const rows=ALL_OPENING_JOURNEYS.filter(c=>ids.has(c.id)).map(beforeExtension).map(({id,family,title,moves})=>({id,family,title,moves}))
     expect(rows).toEqual(design.baseline.courses);expect(hash(JSON.stringify(rows))).toBe(plan.baseline.courseDigest)
     const old=practical.entries.filter(c=>ids.has(c.courseId))
     expect(old).toHaveLength(283);expect(hash(JSON.stringify(old))).toBe(plan.baseline.practicalDigest)
-    for(const [file,sha] of Object.entries(plan.preserveFiles))expect(hash(fs.readFileSync(file)),file).toBe(sha)
+    for(const [file,sha] of Object.entries(plan.preserveFiles))expect(hash(frozenBytes(file)),file).toBe(sha)
     expect(ALL_OPENING_JOURNEYS).toHaveLength(309);expect(practical.entries).toHaveLength(309)
     expect(siblings).toHaveLength(48)
   })

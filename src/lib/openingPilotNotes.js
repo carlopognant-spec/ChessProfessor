@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js'
 import { journeyCoach } from './openingJourneys.js'
-import { OPENING_REPERTOIRE_NOTES } from './openingRepertoireNotes.js'
+import { CARO_ADVANCE_NOTES, OPENING_REPERTOIRE_NOTES } from './openingRepertoireNotes.js'
 
 // Original editorial notes. Full sequence + course identity guard every use;
 // these display-only notes do not change courses, exercises or SRS revisions.
@@ -62,6 +62,7 @@ export const OPENING_EDITORIAL_PILOT = {
   'caro:advance': {
     line: 'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 O-O Nc6 c3 Nge7 Na3 cxd4 cxd4 Nc8 Nc2 Be7 Be3 O-O Qd2 Nb6 b3 Rc8 Rac1 a6 Nfe1 f6 f4 fxe5 fxe5',
     notes: {
+      ...CARO_ADVANCE_NOTES,
       25: note('Rc8', 'Il centro è chiuso dai pedoni d4 ed e5. Come prepari una torre sulla colonna c, rimasta senza pedoni, tenendo conto del tuo cavallo che la occupa?', '…Tc8 porta la torre a8 sulla colonna c aperta. Il cavallo c6 interrompe ancora la linea verso il cavallo bianco c2: la torre sostiene c6, ma per agire più in profondità occorrerà liberarle il passaggio.', { pieces: { c8: 'br', c6: 'bn', c2: 'wn', d4: 'wp', e5: 'wp' }, empty: ['a8', 'c7'], controls: [['c8', 'c6', 'b']], notControls: [['c8', 'c2', 'b']] }),
     },
   },

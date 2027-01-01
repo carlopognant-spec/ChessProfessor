@@ -7,3 +7,5 @@
 /src/lib/engineConfig.js -text whitespace=cr-at-eol
 # The current opening report binds this source's exact mixed line endings.
 /src/lib/openingJourneys.js -text whitespace=cr-at-eol
+# Protected evidence verified by SHA-256: keep its original line endings.
+/docs/data/rea-stability-checkpoint-20261104.evidence.json -text

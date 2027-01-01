@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "courseDigest": "97b553a224e3bc5b6a32e63494d00aa40ce3081179fbcb0e535660fe2163cc73",
+  "courseDigest": "70fa7ac071ea3aaa625c72509d9aa052e573dfaa54fa15a5da809e80ee53459a",
   "courses": 309,
   "families": 37,
-  "explainedHalfMoves": 9416,
-  "pairs": 4735,
-  "writtenPairs": 2137,
+  "explainedHalfMoves": 9427,
+  "pairs": 4742,
+  "writtenPairs": 2142,
   "fullyWrittenCourses": 66,
   "additionalPairNotes": 230,
   "fullyWrittenFamilies": [
@@ -503,9 +503,9 @@
       "id": "sicilian",
       "title": "Difesa Siciliana",
       "courses": 48,
-      "halfMoves": 1092,
-      "pairs": 547,
-      "writtenPairs": 255,
+      "halfMoves": 1094,
+      "pairs": 548,
+      "writtenPairs": 256,
       "fullyWrittenCourses": 9,
       "rows": [
         {
@@ -731,9 +731,9 @@
         },
         {
           "id": "sicilian:richter-rauzer",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 7,
+          "halfMoves": 34,
+          "pairs": 17,
+          "writtenPairs": 8,
           "positionOnly": [
             8,
             12,
@@ -2302,9 +2302,9 @@
       "id": "scotch",
       "title": "Partita Scozzese",
       "courses": 5,
-      "halfMoves": 159,
-      "pairs": 80,
-      "writtenPairs": 37,
+      "halfMoves": 162,
+      "pairs": 82,
+      "writtenPairs": 38,
       "fullyWrittenCourses": 1,
       "rows": [
         {
@@ -2377,9 +2377,9 @@
         },
         {
           "id": "scotch:steinitz",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 6,
+          "halfMoves": 35,
+          "pairs": 18,
+          "writtenPairs": 7,
           "positionOnly": [
             8,
             10,
@@ -2390,7 +2390,8 @@
             22,
             26,
             28,
-            30
+            30,
+            34
           ],
           "fullyWritten": false
         }
@@ -2503,9 +2504,9 @@
       "id": "kings-gambit",
       "title": "Gambetto di Re",
       "courses": 6,
-      "halfMoves": 191,
-      "pairs": 96,
-      "writtenPairs": 35,
+      "halfMoves": 192,
+      "pairs": 97,
+      "writtenPairs": 36,
       "fullyWrittenCourses": 1,
       "rows": [
         {
@@ -2582,9 +2583,9 @@
         },
         {
           "id": "kings-gambit:falkbeer",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 4,
+          "halfMoves": 33,
+          "pairs": 17,
+          "writtenPairs": 5,
           "positionOnly": [
             4,
             6,
@@ -5228,9 +5229,9 @@
       "id": "owen",
       "title": "Difesa Owen",
       "courses": 6,
-      "halfMoves": 191,
-      "pairs": 96,
-      "writtenPairs": 33,
+      "halfMoves": 193,
+      "pairs": 97,
+      "writtenPairs": 34,
       "fullyWrittenCourses": 1,
       "rows": [
         {
@@ -5308,9 +5309,9 @@
         },
         {
           "id": "owen:english-e4",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 3,
+          "halfMoves": 34,
+          "pairs": 17,
+          "writtenPairs": 4,
           "positionOnly": [
             0,
             2,
@@ -5355,9 +5356,9 @@
       "id": "open-games",
       "title": "Altre aperture di Re",
       "courses": 6,
-      "halfMoves": 191,
-      "pairs": 96,
-      "writtenPairs": 34,
+      "halfMoves": 194,
+      "pairs": 98,
+      "writtenPairs": 35,
       "fullyWrittenCourses": 1,
       "rows": [
         {
@@ -5456,9 +5457,9 @@
         },
         {
           "id": "open-games:elephant",
-          "halfMoves": 32,
-          "pairs": 16,
-          "writtenPairs": 4,
+          "halfMoves": 35,
+          "pairs": 18,
+          "writtenPairs": 5,
           "positionOnly": [
             4,
             6,
@@ -5471,7 +5472,8 @@
             22,
             26,
             28,
-            30
+            30,
+            34
           ],
           "fullyWritten": false
         }
