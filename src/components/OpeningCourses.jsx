@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import {OPENING_LESSONS} from '../lib/openingLessons.js'
 import {familyJourneys} from '../lib/openingJourneys.js'
+import {recallCourses} from '../lib/recall.js'
 import {normalizeOpeningQuery} from '../lib/openingLibrary.js'
 import practicalCases from '../lib/openingPracticalLibrary.js'
 import {openingProgress} from '../lib/studyProgress.js'
@@ -27,7 +28,7 @@ export default function OpeningCourses({family,side='w',onFamily,onStart,onCatal
   useEffect(()=>setVariantQuery(''),[family])
   const guide=OPENING_LESSONS.find(g=>g.id===family)
   const tokens=normalizeOpeningQuery(query.replace(/karo/gi,'caro')).split(' ').filter(Boolean)
-  const families=OPENING_LESSONS.filter(g=>tokens.every(t=>normalizeOpeningQuery([g.title,g.id,...familyJourneys(g.id).map(j=>j.title)].join(' ')).includes(t)))
+  const families=OPENING_LESSONS.filter(g=>tokens.every(t=>normalizeOpeningQuery([g.title,g.id,...recallCourses(g.id).map(j=>j.title)].join(' ')).includes(t)))
   const courses=guide?familyJourneys(guide.id):[]
   const wanted=normalizeOpeningQuery(variantQuery).split(' ').filter(Boolean)
   const visible=courses.filter(course=>wanted.every(token=>normalizeOpeningQuery(course.title).includes(token)))
@@ -61,7 +62,7 @@ export default function OpeningCourses({family,side='w',onFamily,onStart,onCatal
     </>:<>
       <label className="opening-course-search">Cerca un’apertura o una variante<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Caro-Kann, Italiana, Panov…"/></label>
       <div className="opening-family-grid">{GROUPS.map(([title],n)=>{const group=families.filter(g=>groupOf(g.id)===n)
-        return group.length>0&&<section key={title}><h2>{title}</h2><div>{group.map(g=>{const courses=familyJourneys(g.id);return <button className="opening-family-card" data-family={g.id} key={g.id} onClick={()=>onFamily(g.id)}>
+        return group.length>0&&<section key={title}><h2>{title}</h2><div>{group.map(g=>{const courses=recallCourses(g.id);return <button className="opening-family-card" data-family={g.id} key={g.id} onClick={()=>onFamily(g.id)}>
           <MiniBoard fen={positionAfter(courses[0].moves,6)} label={g.title}/><span><strong>{g.title}</strong><small>{courses.length} {courses.length===1?'variante':'varianti'}</small></span></button>})}</div></section>})}</div>
       {!families.length&&<p>Nessun percorso trovato. Prova il nome dell’apertura.</p>}
     </>}

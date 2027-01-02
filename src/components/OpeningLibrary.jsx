@@ -15,7 +15,8 @@ import MyOpenings from '../study/myOpenings.jsx'
 import RecallStudy from '../study/RecallStudy.jsx'
 import {RECALL_LINES} from '../data/recallLines.js'
 import practicalCases from '../lib/openingPracticalLibrary.js'
-import {defaultSide,isRecallCourse,isRecallFamily} from '../lib/recall.js'
+import {readStudyData} from '../lib/studyProgress.js'
+import {defaultSide,isRecallCourse,isRecallFamily,recallDue} from '../lib/recall.js'
 import {DIAGNOSTICS} from '../lib/diagnostics.js'
 import OpeningBranchPanel from './OpeningBranchPanel.jsx'
 import OpeningTurnReview from './OpeningTurnReview.jsx'
@@ -520,7 +521,8 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
   if(screen==='courses')return <>{sessionBanner}<OpeningCourses family={courseFamily} side={side} onFamily={openFamily} onStart={course=>startJourney(side,course)} onCatalog={openCatalog} progress={progress}
     actions={<button onClick={()=>setScreen('repertoires')}>I miei repertori</button>}
     myOpenings={active&&<MyOpenings workspace={workspace} onOpen={({family,side})=>{setRecallRequest(null);setSide(side);setCourseFamily(family);window.scrollTo(0,0)}}/>}
-    hasDue={dueReviews.length>0} reviewSection={<><OpeningDueReviews items={dueReviews} courses={srsCourses} total={scheduledCount} onStart={startDueReview} history={revisionReviews}/>
+    hasDue={dueReviews.length>0} reviewSection={<><OpeningDueReviews items={dueReviews} courses={srsCourses} total={scheduledCount} onStart={startDueReview} history={revisionReviews}
+      positions={recallDue(readStudyData().recall,today)} onReview={({family,side})=>{setRecallRequest({id:crypto.randomUUID(),start:true});setSide(side);setCourseFamily(family)}}/>
       <ConfirmedRepertoireStudies workspace={workspace} onTrain={course=>startDueReview({side:course.exerciseSide,startPly:course.startIndex},course)}/></>}/></>
   const notationForm=<form onSubmit={e=>{e.preventDefault();if(sanInput.trim())submit(sanInput.trim())}}><label>Mossa in notazione<input value={sanInput} onChange={e=>setSanInput(e.target.value)} placeholder="es. Nf3" disabled={!!pendingReply||!!preview||complete||!!revisit||!canTrain} autoComplete="off" /></label><button disabled={!!pendingReply||!!preview||complete||!!revisit||!canTrain||!sanInput.trim()}>Gioca</button></form>
   return <main className={`opening-library${guided?' opening-focus':''}`}>
