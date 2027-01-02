@@ -158,3 +158,21 @@ for (const [family, moves, side] of [['kings-indian', ['Nf6', 'g6', 'Bg7', 'd6',
   await expect(page.getByText(added.title).first()).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('every opening uses the same method, from its own side', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const { RECALL_FAMILIES, defaultSide, recallDeck } = await import('../../src/lib/recall.js')
+  await page.goto(url + '#aperture')
+  await expect(page.locator('[data-family]')).toHaveCount(RECALL_FAMILIES.length)
+  for (const family of RECALL_FAMILIES) {
+    await page.locator(`[data-family="${family}"]`).click()
+    const deck = recallDeck(family, defaultSide(family))
+    await expect(page.locator('[data-course]')).toHaveCount(deck.courses.length)
+    await page.getByRole('button', { name: 'Comincia', exact: true }).click()
+    await expect(side(page).getByRole('heading')).toHaveText(`Nuova mossa: ${deck.lines.get(family)[0] && deck.items.get(deck.lines.get(family)[0].id).san}`)
+    await page.getByRole('button', { name: 'Esci' }).click()
+    await page.getByRole('button', { name: 'Tutte le aperture' }).click()
+  }
+  expect(errors).toEqual([])
+})

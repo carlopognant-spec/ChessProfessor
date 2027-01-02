@@ -1,0 +1,73 @@
+export default {
+  'italian': {
+    1: 'Occupi il centro e liberi la donna e l’alfiere.',
+    2: 'Sviluppi attaccando subito il pedone in e5.',
+    3: 'L’alfiere punta f7, il punto più debole del Nero.',
+    4: 'Prepari la spinta d4 e togli b4 al cavallo nero.',
+    5: 'Difendi e4 e sviluppi con calma: la spinta d4 può aspettare.',
+    6: 'Re al sicuro prima di aprire il gioco.',
+    7: 'La torre sostiene e4 e libera f1 per il cavallo.',
+    8: 'Togli l’alfiere dai pedoni neri e lo conservi sulla diagonale verso f7.',
+  },
+  'italian:evans': {
+    4: 'Offri un pedone per guadagnare tempo sull’alfiere.',
+    5: 'Attacchi l’alfiere e prepari d4: ecco il tempo che volevi.',
+    6: 'Apri il centro mentre il re nero non ha ancora arroccato.',
+    7: 'Lo sviluppo vale più di un altro pedone: arrocchi e prepari la torre.',
+    8: 'Riprendi con un grande centro: è il compenso per il pedone.',
+  },
+  'italian:two-knights': {
+    4: 'Apri subito il centro, prima che il Nero completi lo sviluppo.',
+    5: 'Lasci il pedone in d4 e porti il re al sicuro: conta l’iniziativa.',
+    6: 'Attacchi il cavallo in f6.',
+    7: 'Anche il tuo alfiere è attaccato, ma prendi prima tu il cavallo.',
+    8: 'Dai scacco sulla colonna e, prima che il Nero arrocchi.',
+  },
+  'italian:hungarian': {
+    4: 'Il Nero è chiuso: prendi spazio al centro.',
+    5: 'Offri un pedone per aprire linee ai tuoi pezzi.',
+    6: 'Attacchi il cavallo in f6 e prendi spazio.',
+    7: 'Attacchi il cavallo al centro, che ha poche case.',
+    8: 'Riprendi e ottieni un centro forte.',
+  },
+  'italian:fried-liver': {
+    4: 'Alfiere e cavallo attaccano insieme f7: il Nero deve rispondere subito.',
+    5: 'Prendi il pedone: se il Nero riprende con il cavallo, puoi sacrificare in f7.',
+    6: 'Il tuo alfiere era attaccato: lo sposti dando scacco.',
+    7: 'Prendi un altro pedone e costringi il Nero a riprendere.',
+    8: 'L’alfiere torna in una casa sicura. Hai un pedone in più.',
+  },
+  'italian:scotch-gambit': {
+    6: 'La torre attacca il cavallo in e4 davanti al re.',
+    7: 'Sacrifichi per un momento l’alfiere: il cavallo in e4 è inchiodato.',
+    8: 'Attacchi la donna e di nuovo il cavallo: riprenderai il pezzo.',
+  },
+  'italian:giuoco-center': {
+    5: 'Occupi il centro guadagnando un tempo sull’alfiere.',
+    6: 'Riprendi: i tuoi due pedoni controllano tutto il centro.',
+    7: 'Pari lo scacco sviluppando, anche se il pedone in e4 resta in presa.',
+    8: 'Lasci il pedone e arrocchi: presto la torre andrà in e1.',
+  },
+  'italian:evans-declined': {
+    5: 'Attacchi il cavallo che difende e5.',
+    6: 'Il pedone in e5 non è più difeso: lo prendi.',
+    7: 'Difendi il cavallo in e5 e apri la strada all’alfiere in c1.',
+    8: 'Togli un difensore di f7 prima di perdere il cavallo.',
+  },
+  'italian:traxler': {
+    5: 'Prendi in f7 con l’alfiere: è più sicuro che prendere con il cavallo.',
+    6: 'L’alfiere si ritira al centro e continua a controllare f7.',
+    7: 'Hai un pedone in più: adesso metti il re al sicuro.',
+    8: 'Prepari d4, per chiudere la diagonale dell’alfiere in c5.',
+  },
+  'italian:ulvestad': {
+    6: 'Prendi il pedone e minacci di catturare in c6.',
+    7: 'Cambi e costringi la donna a riprendere.',
+    8: 'Arrocchi: con la donna nera in c6, il pedone in g2 andava difeso.',
+  },
+  'italian:fegatello': {
+    6: 'Sacrifichi il cavallo per portare il re nero al centro.',
+    7: 'Attacchi insieme il re e il cavallo in d5.',
+    8: 'Aggiungi un attaccante al cavallo in d5, che è inchiodato.',
+  },
+}

@@ -1,0 +1,47 @@
+export default {
+  'bogo': {
+    1: 'Controlli e4 e d5.',
+    2: 'Liberi l’alfiere in f8 e controlli d5.',
+    3: 'Dai scacco per sviluppare in fretta e cambiare un pezzo.',
+    4: 'Cambi: con meno spazio, ogni cambio ti aiuta.',
+    5: 'Re al sicuro.',
+    6: 'Prendi il tuo spazio al centro.',
+    7: 'Prepari l’alfiere in b7.',
+    8: 'L’alfiere controlla e4.',
+  },
+  'bogo:knight': {
+    4: 'Arrocchi: l’alfiere può ancora scegliere.',
+    5: 'Cambi il cavallo e guadagni tempo.',
+    6: 'Fermi la spinta e4.',
+    7: 'Prepari l’alfiere in b7.',
+    8: 'L’alfiere controlla e4.',
+  },
+  'bogo:qe7': {
+    4: 'Difendi l’alfiere e prepari e5.',
+    5: 'Sviluppi e attacchi d4.',
+    6: 'Cambi prima di spingere i pedoni al centro.',
+    7: 'Prepari la spinta e5, già sostenuta dalla donna.',
+    8: 'Freni la spinta b4 del Bianco.',
+  },
+  'bogo:be7': {
+    4: 'L’alfiere torna indietro: quello bianco in d2 è messo male.',
+    5: 'Prendi il tuo spazio al centro.',
+    6: 'Re al sicuro.',
+    7: 'Sostieni d5 contro l’alfiere in g2.',
+    8: 'Prepari l’alfiere in b7 o in a6.',
+  },
+  'bogo:a5': {
+    4: 'Difendi l’alfiere e guadagni spazio.',
+    5: 'Prepari l’alfiere in b7.',
+    6: 'L’alfiere si oppone a quello bianco in g2.',
+    7: 'Cambi: con meno spazio ti conviene.',
+    8: 'Re al sicuro.',
+  },
+  'bogo:nc6': {
+    4: 'Sviluppi e difendi l’alfiere.',
+    5: 'Riprendi con il cavallo.',
+    6: 'Re al sicuro.',
+    7: 'Il cavallo attaccato torna indietro.',
+    8: 'Prepari la spinta e5 con il cavallo in c6.',
+  },
+}

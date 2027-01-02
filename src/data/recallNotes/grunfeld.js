@@ -1,0 +1,41 @@
+export default {
+  'grunfeld': {
+    1: 'Controlli e4 e d5.',
+    2: 'Prepari l’alfiere in g7.',
+    3: 'Attacchi subito il centro: è la mossa che distingue la Grünfeld.',
+    4: 'Riprendi con il cavallo.',
+    5: 'Cambi il cavallo attaccato: il Bianco avrà un grande centro da difendere.',
+    6: 'L’alfiere preme su d4.',
+    7: 'Colpisci il centro di lato.',
+    8: 'Un altro pezzo contro d4.',
+  },
+  'grunfeld:russian': {
+    4: 'L’alfiere controlla il centro dalla diagonale lunga.',
+    5: 'Cambi: la donna bianca uscirà presto.',
+    6: 'Re al sicuro. Poi attaccherai la donna.',
+    7: 'Prepari b5, che attaccherà la donna.',
+    8: 'Guadagni spazio attaccando la donna.',
+  },
+  'grunfeld:fianchetto': {
+    3: 'Attacchi il centro anche contro il fianchetto.',
+    4: 'L’alfiere controlla d4.',
+    5: 'Re al sicuro.',
+    6: 'Sostieni d5 e chiudi la diagonale dell’alfiere in g2.',
+    7: 'Riprendi e tieni un pedone solido al centro.',
+    8: 'Rinforzi d5 e prepari Nfd7.',
+  },
+  'grunfeld:brinckmann': {
+    4: 'Sviluppi: la pressione su d5 non è pericolosa.',
+    5: 'Arrocchi e offri un pedone.',
+    6: 'Riprendi con il cavallo.',
+    7: 'La donna va al centro e guarda a2 e g2.',
+    8: 'Lasci il pedone e sviluppi in fretta attaccando l’alfiere in c7.',
+  },
+  'grunfeld:stockholm': {
+    4: 'Attacchi l’alfiere invece di farti inchiodare.',
+    5: 'Cambi e rovini i pedoni bianchi.',
+    6: 'L’alfiere preme su d4.',
+    7: 'Colpisci il centro di lato.',
+    8: 'Un altro pezzo contro d4.',
+  },
+}

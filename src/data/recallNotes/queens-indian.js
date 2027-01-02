@@ -1,0 +1,40 @@
+export default {
+  'queens-indian': {
+    1: 'Controlli e4 e d5.',
+    2: 'Liberi l’alfiere in f8 e controlli d5.',
+    3: 'Prepari l’alfiere in b7, che controllerà e4.',
+    4: 'L’alfiere occupa la diagonale lunga.',
+    5: 'Sviluppi e prepari l’arrocco.',
+    6: 'Re al sicuro.',
+    7: 'Occupi e4, la casa chiave di questa apertura.',
+    8: 'Cambi un pezzo: con meno spazio ti conviene.',
+  },
+  'queens-indian:petrosian': {
+    4: 'L’alfiere controlla e4. Il Bianco ha speso un tempo per fermare Bb4.',
+    5: 'Fermi la spinta e4.',
+    6: 'Riprendi e tieni un pedone al centro.',
+    7: 'Ti liberi dell’inchiodatura.',
+    8: 'Re al sicuro.',
+  },
+  'queens-indian:ba6': {
+    4: 'Attacchi c4 invece di andare in b7.',
+    5: 'Dai uno scacco per disturbare lo sviluppo bianco.',
+    6: 'L’alfiere si ritira: quello bianco in d2 è messo peggio di prima.',
+    7: 'Prepari d5, contro il pedone in c4.',
+    8: 'Attacchi ancora c4.',
+  },
+  'queens-indian:e3': {
+    4: 'L’alfiere controlla e4.',
+    5: 'Attacchi d4 prima che il Bianco spinga e4.',
+    6: 'Prepari l’arrocco.',
+    7: 'Re al sicuro.',
+    8: 'Cambi: il centro bianco diventerà un bersaglio.',
+  },
+  'queens-indian:kasparov': {
+    4: 'L’alfiere controlla e4.',
+    5: 'Chiedi all’alfiere di decidere.',
+    6: 'Inchiodi il cavallo in c3 e controlli ancora e4.',
+    7: 'Ti liberi dell’inchiodatura con energia.',
+    8: 'Il cavallo occupa e4 e attacca quello in c3.',
+  },
+}

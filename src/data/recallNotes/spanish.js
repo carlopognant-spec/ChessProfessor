@@ -1,0 +1,70 @@
+export default {
+  'spanish': {
+    1: 'Occupi il centro e liberi la donna e l’alfiere.',
+    2: 'Sviluppi attaccando subito il pedone in e5.',
+    3: 'Premi sul cavallo che difende e5.',
+    4: 'Conservi l’alfiere e mantieni la pressione su c6.',
+    5: 'Arrocchi: se il Nero prende in e4, riprenderai il pedone.',
+    6: 'Difendi e4: adesso la minaccia di prendere in c6 e in e5 è vera.',
+    7: 'L’alfiere attaccato si ritira e guarda f7.',
+    8: 'Prepari d4 e dai all’alfiere la casa c2.',
+  },
+  'spanish:berlin': {
+    4: 'Arrocchi e lasci prendere in e4: la colonna e si aprirà per te.',
+    5: 'Apri il centro invece di riprendere subito il pedone.',
+    6: 'Cambi prima di perdere l’alfiere, attaccato dal cavallo in d6.',
+    7: 'Riprendi il pedone e attacchi il cavallo in d6.',
+    8: 'Cambi le donne: il re nero non può più arroccare.',
+  },
+  'spanish:exchange': {
+    4: 'Cambi e raddoppi i pedoni neri sulla colonna c.',
+    5: 'Arrocchi: adesso minacci davvero il pedone in e5.',
+    6: 'Apri il centro: nel finale avrai un pedone in più sul lato di re.',
+    7: 'Riprendi con il cavallo.',
+    8: 'Il cavallo attaccato si ritira: con le donne cambiate sei contento.',
+  },
+  'spanish:marshall': {
+    8: 'Prepari d4, sapendo che il Nero può sacrificare un pedone con d5.',
+  },
+  'spanish:open': {
+    6: 'Apri il centro contro il cavallo in e4.',
+    7: 'La torre attacca il cavallo sulla colonna e.',
+    8: 'Riprendi il pedone e premi sul cavallo in c6, che è inchiodato.',
+  },
+  'spanish:schliemann': {
+    4: 'Difendi e4 sviluppando un pezzo.',
+    5: 'Riprendi con il cavallo al centro.',
+    6: 'Prendi in e5 invece di ritirarti: il tuo alfiere tiene legato il cavallo in c6.',
+    7: 'Cambi un cavallo e scopri altre minacce.',
+    8: 'Attacchi il pedone in e4 davanti al re nero: il pedone in g2 può anche cadere.',
+  },
+  'spanish:steinitz': {
+    4: 'Il Nero è chiuso: prendi spazio al centro.',
+    5: 'Sviluppi e difendi e4.',
+    6: 'Re al sicuro.',
+    7: 'Rinforzi e4: ora minacci di prendere in e5.',
+    8: 'Cambi per togliere il difensore di e5.',
+  },
+  'spanish:archangel': {
+    6: 'L’alfiere si ritira e guarda f7.',
+    7: 'Difendi e4 contro l’alfiere in b7.',
+    8: 'Prepari d4, che attaccherà l’alfiere in c5.',
+  },
+  'spanish:anti-marshall': {
+    8: 'Attacchi b5 ed eviti il sacrificio con d5 dell’attacco Marshall.',
+  },
+  'spanish:classical-bc5': {
+    4: 'Prepari d4, che attaccherà l’alfiere in c5.',
+    5: 'Prendi il centro guadagnando un tempo.',
+    6: 'Re al sicuro: il centro resta in tensione.',
+    7: 'Minacci a5, per chiudere l’alfiere in b6.',
+    8: 'Cambi il cavallo che difendeva e5.',
+  },
+  'spanish:anti-berlin': {
+    4: 'Difendi e4 ed eviti il finale della Berlinese.',
+    5: 'Offri il cambio dell’alfiere migliore del Nero.',
+    6: 'Riprendi con il pedone: apri la colonna f alla torre e controlli d4.',
+    7: 'L’alfiere in b5 non attacca più niente: lo porti verso f7.',
+    8: 'Arrocchi: la torre ha già la colonna f aperta.',
+  },
+}

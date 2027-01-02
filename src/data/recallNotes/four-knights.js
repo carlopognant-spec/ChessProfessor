@@ -1,0 +1,45 @@
+export default {
+  'four-knights': {
+    1: 'Occupi il centro e liberi la donna e l’alfiere.',
+    2: 'Sviluppi attaccando subito il pedone in e5.',
+    3: 'Difendi e4 con un pezzo sviluppato.',
+    4: 'Apri il centro: sei pronto quanto il Nero, ma muovi tu.',
+    5: 'Riprendi con il cavallo al centro.',
+    6: 'Cambi e togli il pezzo che attaccava d4.',
+    7: 'Difendi e4 e prepari l’arrocco.',
+    8: 'Cambi prima che il Nero spinga d4.',
+  },
+  'four-knights:spanish': {
+    4: 'Premi sul cavallo che difende e5.',
+    5: 'Re al sicuro.',
+    6: 'Difendi e4 e liberi l’alfiere in c1.',
+    7: 'Inchiodi il cavallo in f6 davanti alla donna.',
+    8: 'Riprendi: il pedone in c3 aiuterà la spinta d4.',
+  },
+  'four-knights:rubinstein': {
+    5: 'Conservi l’alfiere, attaccato dal cavallo in d4.',
+    6: 'Riprendi con l’alfiere, che difende e4.',
+    7: 'Re al sicuro.',
+    8: 'Liberi l’alfiere in c1. Il prossimo bersaglio è l’alfiere in c5.',
+  },
+  'four-knights:italian': {
+    4: 'Sviluppi puntando f7. Attento però: il Nero può prendere in e4.',
+    5: 'Invece di riprendere subito, togli l’arrocco al Nero.',
+    6: 'Riprendi il pezzo.',
+    7: 'Il cavallo attaccato torna indietro.',
+    8: 'Il cavallo attaccato si ritira: il centro nero è grande ma si può colpire.',
+  },
+  'four-knights:glek': {
+    4: 'Prepari l’alfiere in g2: un gioco più tranquillo della Spagnola.',
+    5: 'L’alfiere difende e4 e guarda d5.',
+    6: 'Difendi e4 e liberi l’alfiere in c1.',
+    7: 'Re al sicuro.',
+    8: 'Inchiodi il cavallo in f6, che controlla d5.',
+  },
+  'four-knights:belgrade': {
+    5: 'Offri il pedone in e4 e porti il cavallo al centro.',
+    6: 'Attacchi il cavallo in e4 sulla colonna del re.',
+    7: 'Attacchi ancora il cavallo in e4 e prepari lo scacco in h5.',
+    8: 'Riprendi e attacchi di nuovo il cavallo in e4.',
+  },
+}
