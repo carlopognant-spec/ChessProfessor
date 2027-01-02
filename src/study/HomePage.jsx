@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useGame } from '../context/GameContext.jsx'
 import { dueToday } from '../lib/studyProgress.js'
-import { recallDue } from '../lib/recall.js'
+import { recallDue, recallStarted } from '../lib/recall.js'
 import { allStudyCourses, coursesOf, familyTitle, moveLabel, positionAfter, sideLabel } from '../lib/studyCatalog.js'
 import { gameSide } from '../lib/theoryExit.js'
 import { GameRow, MiniBoard } from './shared.jsx'
@@ -16,12 +16,15 @@ export default function HomePage({ workspace, onTrain, onOpenFamily, onOpenGame,
     if (positions) return { due, positions, next: null }
     const dueCourse = due[0] && courses.find(course => course.id === due[0].courseId)
     if (dueCourse) return { due, next: { course: dueCourse, side: due[0].side, startPly: due[0].startPly } }
-    // Without reviews, continue the most played opening that still has something to learn.
+    // Without reviews, go on with the opening already begun.
+    const begun = recallStarted(data.recall)[0]
+    if (begun) return { due, next: null, begun }
+    // Otherwise take the most played opening that still has something to learn.
     const behind = openings.find(row => row.learned < row.total)
     const course = behind?.rows.find(row => row.status !== 'learned')?.course
     return { due, next: course ? { course, side: behind.side } : null }
   }, [workspace, data, openings])
-  const { next, due, positions } = study
+  const { next, due, positions, begun } = study
   const shown = next ? next.startPly > 1 ? next.startPly : Math.min(next.course.moves.length, 6) : 0
   return <main className="study-page">
     <header className="study-header"><h1>Cosa studiamo oggi?</h1></header>
@@ -33,6 +36,10 @@ export default function HomePage({ workspace, onTrain, onOpenFamily, onOpenGame,
             <p>{positions.count === 1 ? 'Una posizione torna' : `${positions.count} posizioni tornano`} oggi, {sideLabel(positions.side)}.{due.length > 0 && ` Hai anche ${due.length === 1 ? 'una linea' : `${due.length} linee`} di altre aperture.`}</p>
             <div className="study-actions"><button type="button" className="primary" onClick={() => onOpenFamily({ family: positions.family, side: positions.side, start: true })}>Inizia il ripasso</button>
               {due.length > 0 && <button type="button" onClick={() => onTrain({ courseId: due[0].courseId, side: due[0].side, startPly: due[0].startPly })}>Ripassa le altre</button>}</div></div></>
+          : begun ? <><MiniBoard fen={positionAfter(coursesOf(begun.family)[0].moves, 6)} side={begun.side} label={familyTitle(begun.family)} />
+          <div><p className="study-kicker">Nessun ripasso in scadenza</p><h2 id="today-title">{familyTitle(begun.family)}</h2>
+            <p>Hai studiato {begun.count === 1 ? 'una mossa' : `${begun.count} mosse`} {sideLabel(begun.side)}. Il prossimo ripasso arriva da solo: intanto puoi andare avanti.</p>
+            <button type="button" className="primary" onClick={() => onOpenFamily({ family: begun.family, side: begun.side })}>Continua</button></div></>
           : next ? <>
           <MiniBoard id="today-board" fen={positionAfter(next.course.moves, shown)} side={next.side} label={`${next.course.title}, posizione dopo ${shown} semimosse`} />
           <div>

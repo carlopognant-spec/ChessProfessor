@@ -105,6 +105,12 @@ export function recallDue(state, today = localDay()) {
   return RECALL_FAMILIES.flatMap(family => ['b', 'w'].map(side => ({ family, side, count: dueItems(state, recallDeck(family, side), today).length }))).filter(row => row.count)
 }
 
+/** Openings already begun and not finished, the most studied first. */
+export function recallStarted(state) {
+  return RECALL_FAMILIES.flatMap(family => ['b', 'w'].map(side => { const { learned, total } = deckProgress(state, recallDeck(family, side)); return { family, side, count: learned, total } }))
+    .filter(row => row.count && row.count < row.total).sort((a, b) => b.count - a.count)
+}
+
 export function lineProgress(state, deck, courseId) {
   const ids = [...new Set(deck.lines.get(courseId).map(row => row.id))], learned = ids.filter(id => state.items[id]).length
   return { learned, total: ids.length, status: learned === ids.length ? 'learned' : learned ? 'partial' : 'new' }
