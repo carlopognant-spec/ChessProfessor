@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
-import { boardSquares } from '../lib/boardTheme.js'
+import { ARROW, PICKED, RIGHT, TARGET, boardSquares } from '../lib/boardTheme.js'
 import { moveLabel, positionAfter } from '../lib/studyCatalog.js'
-import { ProgressBar } from './shared.jsx'
+import { ProgressBar, TypeMove } from './shared.jsx'
 
-const ARROW = '#2f7fd6', LAST = { backgroundColor: 'rgba(224,92,76,.5)' }, PICKED = { backgroundColor: 'rgba(255,214,102,.6)' }
-const RIGHT = { backgroundColor: 'rgba(129,182,76,.55)' }, TARGET = { backgroundImage: 'radial-gradient(circle, rgba(8,32,58,.45) 22%, transparent 24%)' }
+const LAST = { backgroundColor: 'rgba(224,92,76,.5)' }
 
 /** The opponent leaves the course with a mistake: find the move that takes advantage of it. */
 export default function PunishMistake({ rows, side, titleOf, onSolved, onExit }) {
@@ -69,6 +68,7 @@ function Mistake({ row, side, title, onDone }) {
       <div className="study-actions">
         {mine && help < 2 && <button type="button" onClick={ask}>{help ? 'Mostra la mossa' : 'Un indizio'}</button>}
         {done && <button type="button" className="primary" autoFocus onClick={() => onDone(clean)}>Avanti</button>}</div>
+      <details><summary>Altre opzioni</summary><TypeMove onPlay={play} disabled={!mine} /></details>
     </section>
   </div>
 }

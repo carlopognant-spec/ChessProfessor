@@ -3,7 +3,7 @@ import { Chess } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import './study.css'
 import MoveSound from '../components/MoveSound.jsx'
-import { boardSquares } from '../lib/boardTheme.js'
+import { ARROW, PICKED, RIGHT, TARGET, boardSquares } from '../lib/boardTheme.js'
 import { localDay } from '../lib/openingSrs.js'
 import { addDays, defaultSide, dueItems, gameMisses, gradeItem, lineProgress, markPunished, mistakesToPlay, noteGameMiss, recallDeck, updateRecall } from '../lib/recall.js'
 import { answerTask, buildSession, forkView, missFork, nextCourse, nextTask, showAnswer } from '../lib/recallSession.js'
@@ -11,13 +11,12 @@ import { readStudyData } from '../lib/studyProgress.js'
 import { familyTitle, moveLabel, positionAfter } from '../lib/studyCatalog.js'
 import { mistakesOf } from '../data/recallMistakes.js'
 import PunishMistake from './PunishMistake.jsx'
-import { MiniBoard, ProgressBar } from './shared.jsx'
+import { MiniBoard, ProgressBar, TypeMove } from './shared.jsx'
 import { useMyOpenings } from './myOpenings.jsx'
 
 const PHASES = [['learn', 'Impara'], ['link', 'Collega'], ['mix', 'Mischia']]
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
-const ARROW = '#2f7fd6', LAST = { backgroundColor: 'rgba(111,183,255,.45)' }, PICKED = { backgroundColor: 'rgba(255,214,102,.6)' }
-const RIGHT = { backgroundColor: 'rgba(129,182,76,.55)' }, TARGET = { backgroundImage: 'radial-gradient(circle, rgba(8,32,58,.45) 22%, transparent 24%)' }
+const LAST = { backgroundColor: 'rgba(111,183,255,.45)' }
 
 /** @param request {id, courseId, startPly, start} what another page asked to open */
 export default function RecallStudy({ family, side, onSide, workspace, request, active, onBack, extra }) {
@@ -112,7 +111,7 @@ function Session({ deck, session, setSession, record, active, onExit }) {
 
 function MoveTask({ deck, session, task, setSession, record, active, memo, setMemo }) {
   const { side } = deck, course = deck.course(task.courseId), item = deck.items.get(task.id)
-  const [from, setFrom] = useState(null), [typed, setTyped] = useState(''), [sound, setSound] = useState(null)
+  const [from, setFrom] = useState(null), [sound, setSound] = useState(null)
   const before = useMemo(() => positionAfter(course.moves, task.ply), [course, task.ply])
   const after = useMemo(() => positionAfter(course.moves, task.ply + 1), [course, task.ply])
   const answer = useMemo(() => new Chess(before).move(item.san), [before, item])
@@ -128,7 +127,7 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
   // A new move, or one just missed, stays on screen until its reason has been read.
   const [slipped, setSlipped] = useState(-1)
   const waits = task.help === 2 || slipped === session.index
-  useEffect(() => { setFrom(null); setTyped('') }, [session.index])
+  useEffect(() => { setFrom(null) }, [session.index])
   useEffect(() => {
     if (!done || waits || !active) return
     const timer = setTimeout(() => setSession(current => current === session ? nextTask(current) : current), 1100)
@@ -147,7 +146,7 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
     if (done) return false
     let played
     try { played = new Chess(before).move(move) } catch { return false }
-    setFrom(null); setTyped('')
+    setFrom(null)
     const outcome = answerTask(session, deck, played.san)
     finish(outcome)
     if (outcome.result !== 'right') return false
@@ -193,8 +192,7 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
         {!shown && !done && <button type="button" onClick={() => finish(showAnswer(session))}>Mostra la mossa</button>}</div>
       {!done && memoFits && <p className="recall-memo">{!follows && 'Posizione di prima: '}<strong>{memo.label}</strong> {memo.note}</p>}
       <details><summary>Altre opzioni</summary>
-        <form className="recall-type" onSubmit={event => { event.preventDefault(); if (typed.trim()) play(typed.trim()) }}>
-          <label>Scrivi la mossa<input value={typed} onChange={event => setTyped(event.target.value)} placeholder="es. Nf6" autoComplete="off" disabled={done} /></label><button disabled={done || !typed.trim()}>Gioca</button></form>
+        <TypeMove key={session.index} onPlay={play} disabled={done} />
         <MoveSound event={sound} active={active} /></details>
     </section>
   </div>

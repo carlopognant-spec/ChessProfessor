@@ -30,6 +30,13 @@ export function ProgressBar({ percent, label }) {
   </div>
 }
 
+/** For who prefers writing a move to touching the board. */
+export function TypeMove({ onPlay, disabled }) {
+  const [typed, setTyped] = useState('')
+  return <form className="recall-type" onSubmit={event => { event.preventDefault(); if (typed.trim()) { onPlay(typed.trim()); setTyped('') } }}>
+    <label>Scrivi la mossa<input value={typed} onChange={event => setTyped(event.target.value)} placeholder="es. Nf6" autoComplete="off" disabled={disabled} /></label><button disabled={disabled || !typed.trim()}>Gioca</button></form>
+}
+
 const gameDay = record => /^\d{4}\.\d{2}\.\d{2}$/.test(record.date) ? record.date : ''
 const newestFirst = (a, b) => gameDay(b).localeCompare(gameDay(a)) || b.importedAt.localeCompare(a.importedAt)
 export function useSavedGames() {
