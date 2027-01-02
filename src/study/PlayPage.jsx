@@ -9,9 +9,10 @@ import { createGameArchive } from '../lib/gameArchive.js'
 import { chooseReply, PLAY_LEVELS, playedPgn } from '../lib/playOpponent.js'
 import { dueToday, readStudyData } from '../lib/studyProgress.js'
 import { recallDue } from '../lib/recall.js'
-import { allStudyCourses, coursesOf, familyTitle, moveLabel, studyFamilies, theoryIndex } from '../lib/studyCatalog.js'
+import { allStudyCourses, coursesOf, familyTitle, moveLabel, studyFamilies } from '../lib/studyCatalog.js'
 import { theoryExit } from '../lib/theoryExit.js'
 import { useMyOpenings } from './myOpenings.jsx'
+import { useTheoryIndex } from './shared.jsx'
 
 const PLAY_KEY = 'chessprofessor.play.v1'
 const DEPTHS = [{ id: '4', label: 'Dopo 2 mosse' }, { id: '8', label: 'Dopo 4 mosse' }, { id: 'all', label: 'Alla fine della linea' }]
@@ -60,7 +61,7 @@ export default function PlayPage({ workspace, engine, active, onTrain, onOpenGam
   const over = Boolean(chess && (game.resigned || chess.isGameOver()))
   const myTurn = Boolean(chess && !over && chess.turn() === game.side)
   const waiting = Boolean(chess && !over && !myTurn)
-  const index = useMemo(() => theoryIndex(workspace), [workspace])
+  const index = useTheoryIndex(workspace)
   const theory = useMemo(() => game && theoryExit({ moves: game.moves, baseFen: new Chess().fen(), fens: fensOf(game.moves) }, game.side, index), [game, index])
 
   useEffect(() => {

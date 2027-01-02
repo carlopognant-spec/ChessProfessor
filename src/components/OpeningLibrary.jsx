@@ -116,7 +116,7 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
   const foundations=useMemo(()=>{
     if(!catalog)return[]
     return OPENING_LESSONS.flatMap(guide=>{const b=new Chess();b.loadPgn(guide.line);const key=b.history().join(' ')
-      const entry=catalog.find(e=>e.moves.join(' ')===key&&e.family===guide.id);return entry?[entry]:[]})
+      const entry=catalog.find(e=>e.family===guide.id&&e.moves.join(' ')===key);return entry?[entry]:[]})
   },[catalog])
   const selected=catalog?.find(e=>e.id===selectedId)??foundations.find(e=>e.family==='italian')??catalog?.[0]
   const trap=traps.find(t=>t.id===trapId)

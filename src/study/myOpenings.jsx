@@ -3,22 +3,22 @@ import { useGame } from '../context/GameContext.jsx'
 import { describePgn } from '../lib/gameArchive.js'
 import { chosenOpenings, openingProgress, playedOpenings, readMyOpenings, readStudyData, recallProgress } from '../lib/studyProgress.js'
 import { isRecallFamily } from '../lib/recall.js'
-import { coursesOf, familyTitle, positionAfter, sideLabel, studyFamilies, theoryIndex } from '../lib/studyCatalog.js'
+import { coursesOf, familyTitle, positionAfter, sideLabel, studyFamilies } from '../lib/studyCatalog.js'
 import { theoryReport } from '../lib/theoryExit.js'
-import { MiniBoard, ProgressBar, useSavedGames } from './shared.jsx'
+import { MiniBoard, ProgressBar, useSavedGames, useTheoryIndex } from './shared.jsx'
 
 // The openings come from the saved games of whoever uses the site, plus the ones added by hand.
 export function useMyOpenings(workspace, added) {
   const { boardView } = useGame()
   const games = useSavedGames(), { records } = games
-  const index = useMemo(() => theoryIndex(workspace), [workspace])
+  const index = useTheoryIndex(workspace)
   const report = useMemo(() => theoryReport(records ?? [], boardView.playerName, index, record => describePgn(record.pgn).document),
     [records, boardView.playerName, index])
   const data = useMemo(() => readStudyData(), [])
   const openings = useMemo(() => chosenOpenings(playedOpenings(report.games), added ?? readMyOpenings(studyFamilies.map(row => row.id)))
     .map(row => ({ ...row, ...(isRecallFamily(row.family) ? recallProgress(row.family, row.side, data.recall)
       : openingProgress(coursesOf(row.family), data.progress.trainingAttempts ?? [], row.side)) })), [report, added, data])
-  return { ...games, report, openings, data, loading: records === null }
+  return { ...games, report, openings, data, loading: records === null || !index.size }
 }
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`

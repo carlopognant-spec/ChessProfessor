@@ -11,7 +11,7 @@ export default function ProgressPage({ workspace, onTrain, onGo }) {
   const { boardView } = useGame()
   const [openings, setOpenings] = useState(() => readMyOpenings(studyFamilies.map(row => row.id)))
   const [family, setFamily] = useState('italian'), [side, setSide] = useState('w'), [saved, setSaved] = useState(true)
-  const { records, error, report, openings: rows, data } = useMyOpenings(workspace, openings)
+  const { records, error, report, openings: rows, data, loading } = useMyOpenings(workspace, openings)
   const attempts = data.progress.trainingAttempts ?? []
   const difficulties = useMemo(() => repeatedDifficulties(attempts, allStudyCourses(workspace)), [attempts, workspace])
   const exits = report.exits.filter(row => row.games.length > 1)
@@ -21,7 +21,7 @@ export default function ProgressPage({ workspace, onTrain, onGo }) {
   return <main className="study-page">
     <header className="study-header"><h1>Progressi</h1></header>
     {data.error && <p className="notice" role="alert">Alcuni progressi salvati non sono leggibili. Sono conservati, ma qui non vengono conteggiati.</p>}
-    {!rows.length && <p>Importa le partite da Chess.com e qui compariranno le aperture che giochi. Puoi anche aggiungerne una tu.</p>}
+    {!rows.length && !loading && <p>Importa le partite da Chess.com e qui compariranno le aperture che giochi. Puoi anche aggiungerne una tu.</p>}
     {rows.length > 0 && <p className="study-lead">{learned === 1 ? 'Hai imparato una variante' : `Hai imparato ${learned} varianti`} su {total}. Una variante è imparata quando la completi senza indizi. Per la Caro-Kann contano le singole mosse.</p>}
     <section aria-labelledby="mine-title"><h2 id="mine-title">Le mie aperture</h2>
       <div className="study-stack">{rows.map(row => <details className="study-card study-progress" key={`${row.family}-${row.side}`}>

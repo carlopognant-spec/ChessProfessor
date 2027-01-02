@@ -5,7 +5,7 @@ import { OPENING_LESSONS } from './openingLessons.js'
 import practicalCases from './openingPracticalLibrary.js'
 import { repertoireCourses } from './personalRepertoires.js'
 import { recallCourses } from './recall.js'
-import { createTheoryIndex } from './theoryExit.js'
+import { createTheoryIndex, loadTheoryIndex } from './theoryExit.js'
 
 export const publishedCourses = [...ALL_OPENING_JOURNEYS, ...practicalCases.entries]
 export const allStudyCourses = workspace => [...publishedCourses, ...repertoireCourses(workspace.repertoires), ...workspace.targetedCourses]
@@ -21,10 +21,12 @@ export function positionAfter(moves, count) {
   return game.fen()
 }
 
-let publishedIndex
 // A personal line counts as prepared theory as well.
-export function theoryIndex(workspace) {
-  const personal = repertoireCourses(workspace.repertoires)
-  if (personal.length) return createTheoryIndex([...ALL_OPENING_JOURNEYS, ...RECALL_LINES, ...personal])
-  return publishedIndex ??= createTheoryIndex([...ALL_OPENING_JOURNEYS, ...RECALL_LINES])
+const theoryCourses = workspace => [...ALL_OPENING_JOURNEYS, ...RECALL_LINES, ...repertoireCourses(workspace.repertoires)]
+export const theoryIndex = workspace => createTheoryIndex(theoryCourses(workspace))
+
+let published
+export function readyTheoryIndex(workspace) {
+  if (repertoireCourses(workspace.repertoires).length) return loadTheoryIndex(theoryCourses(workspace))
+  return published ??= loadTheoryIndex(theoryCourses(workspace))
 }

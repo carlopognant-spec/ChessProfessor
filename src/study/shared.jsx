@@ -3,6 +3,7 @@ import { defaultPieces } from 'react-chessboard'
 import './study.css'
 import { BOARD_DARK, BOARD_LIGHT } from '../lib/boardTheme.js'
 import { archiveAnalysisStatus, createGameArchive } from '../lib/gameArchive.js'
+import { readyTheoryIndex } from '../lib/studyCatalog.js'
 import { GAMES_EVENT } from '../lib/cloudSync.js'
 
 // A still picture of a position: many can stay on one page without slowing it down.
@@ -51,6 +52,18 @@ export function useSavedGames() {
     return () => { window.removeEventListener(GAMES_EVENT, reload); void archive.close() }
   }, [archive, reload])
   return { archive, records, error, reload }
+}
+
+const NOT_READY = new Map()
+/** The positions of every course. Empty until they are ready. */
+export function useTheoryIndex(workspace) {
+  const [index, setIndex] = useState(NOT_READY)
+  useEffect(() => {
+    let live = true
+    void readyTheoryIndex(workspace).then(ready => { if (live) setIndex(ready) })
+    return () => { live = false }
+  }, [workspace])
+  return index
 }
 
 export function gameOutcome(record, side) {

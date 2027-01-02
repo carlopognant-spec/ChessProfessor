@@ -194,7 +194,8 @@ export const OPENING_LESSONS = [
 ]
 
 export function openingFamily(name, eco='') {
-  return OPENING_LESSONS.find(lesson=>lesson.id===resolveOpeningFamily(name,eco).id)??OPENING_LESSONS.at(-1)
+  const {id}=resolveOpeningFamily(name,eco)
+  return OPENING_LESSONS.find(lesson=>lesson.id===id)??OPENING_LESSONS.at(-1)
 }
 
 // Preserve the original source snapshot and its hashes used by course evidence.

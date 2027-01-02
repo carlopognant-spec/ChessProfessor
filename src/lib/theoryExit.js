@@ -7,6 +7,21 @@ const positionKey = fen => fen.split(' ').slice(0, 4).join(' ')
 
 // Every position of the courses, with the moves each course plays from there.
 export function createTheoryIndex(courses) {
+  const parts = theoryIndexParts(courses)
+  for (;;) { const { done, value } = parts.next(); if (done) return value }
+}
+
+// Replaying every course takes about a second: a page does it in its free moments, so it never stops answering.
+export async function loadTheoryIndex(courses) {
+  const parts = theoryIndexParts(courses)
+  for (;;) {
+    const until = performance.now() + 12
+    while (performance.now() < until) { const { done, value } = parts.next(); if (done) return value }
+    await new Promise(resolve => (globalThis.requestIdleCallback ?? setTimeout)(resolve)) // Safari has no idle callback.
+  }
+}
+
+function* theoryIndexParts(courses) {
   const index = new Map(), seen = new Map()
   for (const course of courses) {
     const game = new Chess()
@@ -21,6 +36,7 @@ export function createTheoryIndex(courses) {
         prefix += ` ${course.moves[ply]}`
       }
     }
+    yield
   }
   return index
 }

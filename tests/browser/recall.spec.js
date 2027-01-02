@@ -207,6 +207,7 @@ for (const [device, width, family] of [['computer', 1366, 'caro'], ['telefono', 
   for (const [index, row] of rows.slice(0, 5).entries()) {
     await expect(panel.getByRole('heading')).toHaveText('È un errore. Come lo punisci?')
     if (index === 0) await shot(page, `${device}-punisci-errore`)
+    if (index === 0) await expect(board.getByRole('button', { name: 'Re bianco', exact: true })).toHaveCount(1)
     if (index === 1) { // A wrong try and two hints: this one is not counted.
       await panel.getByText('Altre opzioni').click()
       await panel.getByRole('textbox', { name: 'Scrivi la mossa' }).fill(turn === 'b' ? 'a6' : 'a3')

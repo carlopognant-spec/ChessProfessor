@@ -3,9 +3,9 @@ import { useGame } from '../context/GameContext.jsx'
 import { CHESS_COM_LIMITS, importChessComGames } from '../lib/chessComImport.js'
 import { describePgn } from '../lib/gameArchive.js'
 import { gameSide, theoryReport } from '../lib/theoryExit.js'
-import { familyTitle, moveLabel, sideLabel, theoryIndex } from '../lib/studyCatalog.js'
+import { familyTitle, moveLabel, sideLabel } from '../lib/studyCatalog.js'
 import { noteDeletedGame } from '../lib/cloudSync.js'
-import { GameRow, MiniBoard, useSavedGames } from './shared.jsx'
+import { GameRow, MiniBoard, useSavedGames, useTheoryIndex } from './shared.jsx'
 
 const PAGE = 15
 
@@ -38,7 +38,7 @@ export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, 
     } finally { if (!controller.signal.aborted) setBusy(false) }
   }
 
-  const index = useMemo(() => theoryIndex(workspace), [workspace])
+  const index = useTheoryIndex(workspace)
   const report = useMemo(() => theoryReport(records ?? [], boardView.playerName, index, record => describePgn(record.pgn).document),
     [records, boardView.playerName, index])
   const { exits } = report
@@ -59,7 +59,8 @@ export default function GamesPage({ workspace, onTrain, onOpenGame, onPastePgn, 
 
     <section aria-labelledby="exits-title">
       <h2 id="exits-title">Dove esci dalla teoria</h2>
-      {!report.games.length ? <p>{boardView.playerName ? 'Quando avrai partite salvate, qui vedrai la prima mossa diversa da quelle dei corsi.' : 'Importa le partite con il tuo nome utente: così so con quale colore giocavi.'}</p>
+      {records?.length && !index.size ? <p>Controllo le tue partite…</p>
+        : !report.games.length ? <p>{boardView.playerName ? 'Quando avrai partite salvate, qui vedrai la prima mossa diversa da quelle dei corsi.' : 'Importa le partite con il tuo nome utente: così so con quale colore giocavi.'}</p>
         : !exits.length ? <p>In {report.games.length === 1 ? 'una partita' : `${report.games.length} partite`} non sei mai uscito per primo dalla teoria.</p>
         : <><p>Sono le posizioni in cui la tua mossa non è nei corsi. Non è per forza un errore, ma lì ti mancava una preparazione.</p>
           <ul className="study-exits">{exits.slice(0, 12).map((row, i) => <li className="study-card" key={row.key}>
