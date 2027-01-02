@@ -1,0 +1,46 @@
+export default {
+  'benoni': {
+    1: 'Controlli e4 e d5.',
+    2: 'Attacchi subito d4.',
+    3: 'Attacchi il pedone in d5.',
+    4: 'Cambi e apri la colonna e.',
+    5: 'Blocchi il pedone in d5 e liberi l’alfiere in c8.',
+    6: 'Prepari l’alfiere in g7: la diagonale lunga è tutta aperta.',
+    7: 'L’alfiere è il tuo pezzo più forte.',
+    8: 'Re al sicuro. La torre andrà in e8, contro e4.',
+  },
+  'benoni:benko': {
+    3: 'Offri un pedone per aprire le colonne a e b.',
+    4: 'Insisti: vuoi aprire il lato di donna.',
+    5: 'Riprendi sviluppando: l’alfiere impedisce al Bianco di arroccare bene dopo e4.',
+    6: 'Controlli e5 e fermi l’avanzata del Bianco.',
+    7: 'Prepari l’alfiere in g7.',
+    8: 'L’alfiere guarda b2: con le torri premerai su tutto il lato di donna.',
+  },
+  'benoni:modern': {
+    7: 'L’alfiere guarda la diagonale aperta.',
+    8: 'Re al sicuro. Poi attaccherai il centro con la torre in e8.',
+  },
+  'benoni:benko-accepted': {
+    7: 'Cambi e costringi il re bianco a riprendere.',
+    8: 'Prepari l’alfiere in g7.',
+  },
+  'benoni:czech': {
+    3: 'Chiudi il centro: la partita sarà lenta.',
+    4: 'Difendi e5 e completi la catena di pedoni.',
+    5: 'Sviluppi e prepari l’arrocco.',
+    6: 'Re al sicuro.',
+    7: 'Liberi il pedone f e prepari f5.',
+    8: 'Il cavallo sostiene b5.',
+  },
+  'benoni:old': {
+    1: 'Attacchi d4 di lato fin dalla prima mossa.',
+    2: 'Blocchi il pedone in d5.',
+    3: 'Sviluppi attaccando e4.',
+    4: 'Prepari l’alfiere in g7.',
+    5: 'L’alfiere guarda la diagonale aperta.',
+    6: 'Re al sicuro.',
+    7: 'Il cavallo va verso c7 per sostenere b5.',
+    8: 'Sostieni la spinta b5, il tuo piano sul lato di donna.',
+  },
+}

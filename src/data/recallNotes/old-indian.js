@@ -1,0 +1,47 @@
+export default {
+  'old-indian': {
+    1: 'Controlli e4 e d5.',
+    2: 'Prepari la spinta e5.',
+    3: 'Colpisci subito d4.',
+    4: 'Sostieni e5 senza bloccare il pedone c.',
+    5: 'Sviluppo solido: l’alfiere va in e7.',
+    6: 'Re al sicuro.',
+    7: 'Controlli d5 e liberi c7 per la donna.',
+    8: 'La donna sostiene e5.',
+  },
+  'old-indian:exchange': {
+    4: 'Riprendi: il cambio delle donne non ti fa paura.',
+    5: 'Perdi l’arrocco, ma senza donne il re sta bene al centro.',
+    6: 'Sostieni e5 e sviluppi un cavallo.',
+    7: 'Togli d5 ai pezzi bianchi e dai una casa al re.',
+    8: 'Il re va al sicuro in c7.',
+  },
+  'old-indian:janowski': {
+    3: 'L’alfiere esce subito e controlla e4.',
+    4: 'Dai all’alfiere la casa h7.',
+    5: 'Controlli d5 e chiudi la diagonale dell’alfiere in g2.',
+    6: 'Liberi l’altro alfiere.',
+    7: 'Cambi e apri la colonna e.',
+    8: 'Sviluppi e prepari l’arrocco.',
+  },
+  'old-indian:fianchetto': {
+    4: 'Liberi l’altro alfiere.',
+    5: 'Occupi il centro e chiudi la diagonale dell’alfiere in g2.',
+    6: 'Riprendi e liberi la colonna e.',
+    7: 'Sviluppi e difendi b7 con un contrattacco.',
+    8: 'Il cavallo attacca la donna.',
+  },
+  'old-indian:ukrainian': {
+    3: 'Inchiodi il cavallo che difende d4.',
+    4: 'Prepari l’alfiere in g7.',
+    5: 'L’alfiere guarda d4.',
+    6: 'Cambi e non perdi tempo.',
+    7: 'Sviluppi e attacchi il pedone in d4.',
+    8: 'Re al sicuro.',
+  },
+  'old-indian:classical-e4': {
+    6: 'Controlli d5 e prepari gioco sul lato di donna.',
+    7: 'Re al sicuro.',
+    8: 'Prepari b5 per guadagnare spazio.',
+  },
+}

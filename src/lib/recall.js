@@ -1,15 +1,15 @@
 import { Chess } from 'chess.js'
 import { familyJourneys, openingWrittenContext } from './openingJourneys.js'
 import { localDay } from './openingSrs.js'
-import { authoredRecallNote } from './recallNotes.js'
+import { RECALL_LINES } from '../data/recallLines.js'
+import { RECALL_FAMILIES, authoredRecallNote, recallSide } from './recallNotes.js'
 
 // Study by single positions: what is missed comes back soon, what is known comes back later and later.
 export const RECALL_KEY = 'chessprofessor.recall.v1'
-// The openings that use this method instead of the lessons with questions.
-export const RECALL_FAMILIES = ['caro']
+export { RECALL_FAMILIES }
 export const isRecallFamily = family => RECALL_FAMILIES.includes(family)
 export const isRecallCourse = course => Boolean(course && isRecallFamily(course.family) && !course.personal && !course.practice && !course.targeted)
-export const defaultSide = family => ({ caro: 'b' })[family] ?? 'w'
+export const defaultSide = recallSide
 
 const INTERVALS = [1, 3, 7, 14, 30, 60, 90]
 const positionKey = fen => fen.split(' ').slice(0, 4).join(' ')
@@ -19,12 +19,15 @@ export function addDays(day, days) {
   return localDay(new Date(year, month - 1, date + days, 12))
 }
 
+/** The published lines of an opening, then the ones studied only with this method. */
+export const recallCourses = family => [...familyJourneys(family), ...RECALL_LINES.filter(row => row.family === family)]
+
 const cache = new Map()
 /** Every move to remember in one opening for one colour. Lines that share a position share the move as well. */
 export function recallDeck(family, side) {
   const cached = cache.get(`${family}:${side}`)
   if (cached) return cached
-  const courses = familyJourneys(family), items = new Map(), lines = new Map(), prepared = new Map()
+  const courses = recallCourses(family), items = new Map(), lines = new Map(), prepared = new Map()
   for (const course of courses) {
     const game = new Chess(), ids = []
     course.moves.forEach((san, ply) => {
@@ -33,7 +36,7 @@ export function recallDeck(family, side) {
         if (!items.has(id)) items.set(id, { id, courseId: course.id, ply, san, key, courses: [] })
         const item = items.get(id)
         if (!item.courses.includes(course.id)) item.courses.push(course.id)
-        item.note ??= authoredRecallNote(course.id, ply, side)
+        item.note ??= authoredRecallNote(course, ply, side)
         item.fallback ??= openingWrittenContext(course, ply).debrief ?? null
         ids.push({ id, ply })
         if (!prepared.has(key)) prepared.set(key, new Set())
@@ -85,7 +88,8 @@ export function gradeItem(state, id, right, today = localDay()) {
 export function importCompletedLines(state, attempts, today = localDay()) {
   let items = state.items
   const imported = [...state.imported]
-  for (const family of RECALL_FAMILIES) for (const side of ['w', 'b']) {
+  const studied = new Set(attempts.map(row => row.courseId?.split(':')[0]))
+  for (const family of RECALL_FAMILIES) if (studied.has(family)) for (const side of ['w', 'b']) {
     const deck = recallDeck(family, side)
     for (const course of deck.courses) {
       const mark = `${course.id}:${side}`
@@ -100,14 +104,19 @@ export function importCompletedLines(state, attempts, today = localDay()) {
 
 export const dueItems = (state, deck, today = localDay()) => [...deck.items.values()].filter(item => state.items[item.id]?.due <= today)
   .sort((a, b) => state.items[a.id].due.localeCompare(state.items[b.id].due))
+// Only the openings already begun: preparing all of them would slow the pages down.
+const begunDecks = state => [...new Set(Object.keys(state.items).map(id => id.split(':', 2).join(':')))].map(key => key.split(':'))
+  .filter(([family, side]) => isRecallFamily(family) && 'wb'.includes(side)).map(([family, side]) => recallDeck(family, side))
+
 /** What is waiting today, for the pages that only announce it. */
 export function recallDue(state, today = localDay()) {
-  return RECALL_FAMILIES.flatMap(family => ['b', 'w'].map(side => ({ family, side, count: dueItems(state, recallDeck(family, side), today).length }))).filter(row => row.count)
+  return begunDecks(state).map(deck => ({ family: deck.family, side: deck.side, count: dueItems(state, deck, today).length })).filter(row => row.count)
+    .sort((a, b) => b.count - a.count)
 }
 
 /** Openings already begun and not finished, the most studied first. */
 export function recallStarted(state) {
-  return RECALL_FAMILIES.flatMap(family => ['b', 'w'].map(side => { const { learned, total } = deckProgress(state, recallDeck(family, side)); return { family, side, count: learned, total } }))
+  return begunDecks(state).map(deck => { const { learned, total } = deckProgress(state, deck); return { family: deck.family, side: deck.side, count: learned, total } })
     .filter(row => row.count && row.count < row.total).sort((a, b) => b.count - a.count)
 }
 

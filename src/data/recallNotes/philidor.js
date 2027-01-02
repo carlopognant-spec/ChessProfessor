@@ -1,0 +1,43 @@
+export default {
+  'philidor': {
+    1: 'Occupi il centro anche tu.',
+    2: 'Difendi e5 con un pedone: solido, anche se chiude un po’ l’alfiere in f8.',
+    3: 'Attacchi e4 invece di cedere il centro.',
+    4: 'Sostieni e5 e non perdi la presa sul centro.',
+    5: 'Sviluppi e prepari l’arrocco.',
+    6: 'Re al sicuro.',
+    7: 'Controlli d5 e liberi c7 per la donna.',
+    8: 'La donna sostiene e5.',
+  },
+  'philidor:exchange': {
+    3: 'Cambi e lasci al Bianco un po’ più di spazio.',
+    4: 'Sviluppi attaccando e4.',
+    5: 'Prepari l’arrocco.',
+    6: 'Re al sicuro.',
+    7: 'Attacchi il cavallo in d4.',
+    8: 'Cambi un pezzo: con meno spazio ti conviene.',
+  },
+  'philidor:hanham': {
+    3: 'Sostieni e5 con il cavallo.',
+    4: 'Controlli d5 e togli b5 all’alfiere.',
+    5: 'Difendi f7, attaccato due volte.',
+    6: 'Attacchi il cavallo in g5.',
+    7: 'Re al sicuro.',
+    8: 'Colpisci il centro e attacchi l’alfiere in c4.',
+  },
+  'philidor:lion': {
+    1: 'Prepari la spinta e5 senza mostrarla subito.',
+    2: 'Sviluppi attaccando e4.',
+    3: 'Ecco la spinta: arrivi alla Philidor per un’altra strada.',
+    7: 'Controlli d5 e prepari spazio sul lato di donna.',
+    8: 'Cambi al momento giusto per attivare i pezzi.',
+  },
+  'philidor:countergambit': {
+    3: 'Contrattacchi subito: gioco rischioso ma molto aperto.',
+    4: 'Prendi in e4 e attacchi il cavallo.',
+    5: 'Sostieni e4 e occupi il centro.',
+    6: 'Sviluppi puntando f2.',
+    7: 'Sviluppi e difendi il centro: la forchetta in f7 la accetti.',
+    8: 'Lasci la torre e ti concentri sul cavallo bianco, che resterà chiuso.',
+  },
+}

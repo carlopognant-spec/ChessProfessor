@@ -1,113 +1,57 @@
-// One short reason for each move, shown after it has been played. Listed from the learner's first move;
-// null means the same move is already explained by a line above.
-const CARO_BLACK = {
-  caro: ['Prepara d5: il pedone in c6 lo sosterrà e l’alfiere in c8 resta libero di uscire.',
-    'Attacchi subito il pedone in e4 e prendi spazio al centro.',
-    'Cambi prima che il Bianco spinga in e5: così l’alfiere in c8 avrà una buona diagonale.',
-    'L’alfiere esce attaccando il cavallo in e4. Se giocassi prima e6, resterebbe chiuso.',
-    'Il cavallo in g3 attacca l’alfiere, che si sposta restando sulla stessa diagonale.',
-    'Il Bianco minaccia h5, che chiuderebbe l’alfiere: con h6 gli prepari la casa h7.',
-    'Sviluppi e controlli e5, dove il cavallo bianco vorrebbe arrivare.',
-    'L’alfiere attaccato si ritira nella casa preparata con h6.'],
-  'caro:advance': [null, null,
-    'Il centro è chiuso: porti fuori l’alfiere prima di giocare e6.',
-    'Sostieni d5 e liberi l’alfiere in f8. Quello campochiaro è già fuori.',
-    'Attacchi d4, la base della catena di pedoni. È la spinta tipica contro l’Avanzata.',
-    'Un altro pezzo che preme su d4.',
-    'Il cavallo non può usare f6, controllata dal pedone in e5: passa da e7.',
-    'Cambi in d4 e liberi la colonna c per le torri.'],
-  'caro:exchange': [null, null,
-    'Riprendi con il pedone c: tieni un pedone in d5 e liberi la colonna c per le torri.',
-    'L’alfiere in d3 copre la donna bianca: il cavallo attacca davvero d4.',
-    'Sviluppi e controlli e4.',
-    'Porti fuori l’alfiere attaccando la donna, prima di giocare e6.',
-    'La donna bianca attacca b7: con Qd7 lo difendi.',
-    'Sostieni d5 e prepari Bd6, per cambiare l’alfiere attivo del Bianco.'],
-  'caro:panov': [null, null, null,
-    'Sviluppi e difendi d5, che il Bianco sta attaccando.',
-    'Un altro sostegno a d5, e si libera l’alfiere in f8.',
-    'Inchiodi il cavallo in c3, uno dei pezzi che premono su d5.',
-    'Riprendi con il cavallo. Il pedone bianco in d4 ora è isolato: sarà il tuo bersaglio.',
-    'Metti il re al sicuro prima di attaccare il pedone isolato.'],
-  'caro:karpov': [null, null, null,
-    'Prepari Nf6: se il Bianco cambia, riprendi con l’altro cavallo e non rovini i pedoni.',
-    'Sviluppi. Non avere fretta di scacciare il cavallo: con h6 subito lui salta in e6.',
-    'Occupi e6, la casa su cui puntava il cavallo, e liberi l’alfiere in f8.',
-    'L’alfiere si mette sulla diagonale che porta ad h2 e prepari l’arrocco.',
-    'Adesso puoi scacciare il cavallo da g5.'],
-  'caro:tartakower': [null, null, null,
-    'Proponi subito il cambio dei cavalli, accettando i pedoni doppiati se il Bianco cattura.',
-    'Riprendi con il pedone e: l’alfiere in f8 è libero e puoi arroccare presto.',
-    'Sviluppi sulla diagonale che porta ad h2 e prepari l’arrocco.',
-    'Pari lo scacco offrendo il cambio delle donne.',
-    'Riprendi con l’alfiere, così il re può ancora arroccare.'],
-  'caro:bronstein-larsen': [null, null, null, null,
-    'Riprendi con il pedone g: liberi la colonna g per la torre e tieni il pedone e per il centro.',
-    'Porti fuori l’alfiere prima di chiudere con e6.',
-    'Completi la struttura e liberi l’alfiere in f8.',
-    'La donna va al centro e attacca il cavallo in f3.'],
-  'caro:two-knights': [null,
-    'Anche qui attacchi subito e4.',
-    'Inchiodi il cavallo in f3 davanti alla donna.',
-    'Mantieni l’inchiodatura invece di cambiare in f3.',
-    'Riprendi con il pedone c e tieni il centro.',
-    'Pari lo scacco sviluppando un pezzo.',
-    'L’alfiere attaccato da g4 si ritira.',
-    'Il Bianco vuole chiudere l’alfiere con h5: con f6 gli prepari la casa f7.'],
-  'caro:fantasy': [null, null,
-    'Cambi in e4: il Bianco riprende con il pedone f e scopre un po’ il suo re.',
-    'Colpisci subito d4. Se il Bianco prende in e5, la tua donna dà scacco in h4.',
-    'Cambi in d4 e apri il gioco mentre il re bianco è ancora al centro.',
-    'Sviluppi attaccando il pedone in e4.',
-    'Sostieni il cavallo in f6 e controlli e5.',
-    'Chiedi all’alfiere di decidere: cambiare in f6 o ritirarsi.'],
-  'caro:gurgenidze': [null, null,
-    'Prepari l’alfiere in g7, che guarderà il centro bianco.',
-    'L’alfiere punta contro i pedoni bianchi in d4 ed e5.',
-    'Freni g4: il Bianco non può avanzare facilmente sul lato di re.',
-    'L’alfiere esce prima di e6.',
-    'Chiudi il centro e sostieni d5.',
-    'Sviluppi e prepari la spinta c5.'],
-  'caro:tal': [null, null, null,
-    'Il Bianco vuole inseguire l’alfiere con g4 e h5: con h5 lo freni.',
-    'Accetti il cambio: era proprio l’alfiere che il Bianco voleva inseguire.',
-    'L’alfiere campochiaro è già stato cambiato: e6 non chiude più nessun pezzo.',
-    'Uno scacco che disturba lo sviluppo del Bianco. Poi la donna può andare in a6.',
-    'Il cavallo va verso f5, una casa da cui preme su d4.'],
-  'caro:advance-bayonet': [null, null, null,
-    'L’alfiere attaccato torna indietro, ma g4 ha indebolito il lato di re bianco.',
-    'Sostieni d5 e prepari c5.',
-    'Attacchi il pedone in g4, che si è spinto troppo presto.',
-    'Colpisci d4, la base della catena.',
-    'Prima sviluppi attaccando e5, poi penserai a riprendere il pedone in c5.'],
-  'caro:botvinnik-carls': [null, null,
-    'Attacchi subito d4, prima ancora di sviluppare l’alfiere.',
-    'Cambi in d4 e fissi il centro bianco.',
-    'L’alfiere esce prima di e6.',
-    'Sostieni d5 e liberi l’alfiere in f8.',
-    'L’alfiere attaccato da g4 si ritira restando sulla stessa diagonale.',
-    'Sviluppi attaccando d4.'],
-  'caro:panov-nc6': [null, null, null, null, null,
-    'Sviluppi e metti pressione su d4.',
-    'Il Bianco ha chiuso con c5: sviluppi e prepari l’arrocco.',
-    'Il cavallo va al centro e attacca quello in c3.'],
-  'caro:accelerated-panov': [null,
-    'Attacchi comunque il centro, anche se il Bianco ha giocato c4.',
-    'Riprendi con il pedone c.',
-    'Non serve riprendere subito in d5: sviluppi e intanto attacchi il pedone.',
-    'Recuperi il pedone con un pezzo già sviluppato.',
-    'Sviluppi il secondo cavallo e controlli d4.',
-    'Sviluppi l’alfiere e sostieni il cavallo in d5.',
-    'Lasci che il cavallo prenda in e6: intanto attacchi d4 e b2.'],
-  'caro:hillbilly': [null,
-    'Occupi il centro attaccando l’alfiere in c4.',
-    'Prendi il pedone: ora è il Bianco a dover dimostrare qualcosa.',
-    'Fermi la minaccia su f7 e attacchi la donna.',
-    'Difendi il pedone in e4 sviluppando l’alfiere.',
-    'L’alfiere attaccato da g4 torna a casa: il Bianco però ha indebolito i suoi pedoni.',
-    'Prepari a4, per disturbare l’alfiere in b3.',
-    'Da a6 il cavallo può andare in b4 o in c5.'],
-}
+import alekhine from '../data/recallNotes/alekhine.js'
+import benoni from '../data/recallNotes/benoni.js'
+import bird from '../data/recallNotes/bird.js'
+import bogo from '../data/recallNotes/bogo.js'
+import budapest from '../data/recallNotes/budapest.js'
+import caro from '../data/recallNotes/caro.js'
+import catalan from '../data/recallNotes/catalan.js'
+import colle from '../data/recallNotes/colle.js'
+import dutch from '../data/recallNotes/dutch.js'
+import english from '../data/recallNotes/english.js'
+import fourKnights from '../data/recallNotes/four-knights.js'
+import french from '../data/recallNotes/french.js'
+import grunfeld from '../data/recallNotes/grunfeld.js'
+import italian from '../data/recallNotes/italian.js'
+import kingsGambit from '../data/recallNotes/kings-gambit.js'
+import kingsIndian from '../data/recallNotes/kings-indian.js'
+import larsen from '../data/recallNotes/larsen.js'
+import london from '../data/recallNotes/london.js'
+import nimzo from '../data/recallNotes/nimzo.js'
+import nimzowitsch from '../data/recallNotes/nimzowitsch.js'
+import oldIndian from '../data/recallNotes/old-indian.js'
+import openGames from '../data/recallNotes/open-games.js'
+import other from '../data/recallNotes/other.js'
+import owen from '../data/recallNotes/owen.js'
+import petrov from '../data/recallNotes/petrov.js'
+import philidor from '../data/recallNotes/philidor.js'
+import pirc from '../data/recallNotes/pirc.js'
+import queensGambit from '../data/recallNotes/queens-gambit.js'
+import queensIndian from '../data/recallNotes/queens-indian.js'
+import queensPawn from '../data/recallNotes/queens-pawn.js'
+import reti from '../data/recallNotes/reti.js'
+import scandinavian from '../data/recallNotes/scandinavian.js'
+import scotch from '../data/recallNotes/scotch.js'
+import sicilian from '../data/recallNotes/sicilian.js'
+import spanish from '../data/recallNotes/spanish.js'
+import trompowsky from '../data/recallNotes/trompowsky.js'
+import vienna from '../data/recallNotes/vienna.js'
 
-export const authoredRecallNote = (courseId, ply, side) =>
-  side === 'b' ? CARO_BLACK[courseId]?.[(ply - 1) / 2] ?? null : null
+// One short reason for each move, shown after it has been played. Notes are listed by move number, for the colour
+// that studies the opening. A move already explained by an earlier line of the same opening is not repeated.
+const BLACK = { alekhine, benoni, bogo, budapest, caro, dutch, french, grunfeld, 'kings-indian': kingsIndian, nimzo, nimzowitsch, 'old-indian': oldIndian, owen, petrov, philidor, pirc, 'queens-indian': queensIndian, scandinavian, sicilian }
+const WHITE = { bird, catalan, colle, english, 'four-knights': fourKnights, italian, 'kings-gambit': kingsGambit, larsen, london, 'open-games': openGames, other, 'queens-gambit': queensGambit, 'queens-pawn': queensPawn, reti, scotch, spanish, trompowsky, vienna }
+const NOTES = Object.fromEntries([['b', BLACK], ['w', WHITE]].flatMap(([side, families]) => Object.entries(families).map(([family, notes]) => [family, [side, notes]])))
+
+export const recallSide = family => NOTES[family]?.[0] ?? 'w'
+// The openings that use this method instead of the lessons with questions.
+export const RECALL_FAMILIES = Object.keys(NOTES)
+export function authoredRecallNote({ id, family }, ply, side) {
+  const [colour, notes] = NOTES[family] ?? []
+  return colour === side ? notes[id]?.[Math.floor(ply / 2) + 1] ?? null : null
+}
+/** Notes written for a move that another line already explains, or that does not exist. */
+export function unusedNotes({ family, courses, items, lines }) {
+  const shown = new Set([...items.values()].map(item => item.note))
+  return courses.flatMap(course => Object.entries(NOTES[family][1][course.id] ?? {})
+    .filter(([number, text]) => !shown.has(text) || !lines.get(course.id).some(row => Math.floor(row.ply / 2) + 1 === Number(number))).map(([number]) => `${course.id} ${number}`))
+}

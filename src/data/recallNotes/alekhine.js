@@ -1,0 +1,45 @@
+export default {
+  'alekhine': {
+    1: 'Attacchi e4 e inviti il pedone ad avanzare.',
+    2: 'Il cavallo va al centro: il Bianco guadagna spazio ma dovrà difenderlo.',
+    3: 'Attacchi subito il pedone avanzato in e5.',
+    4: 'Inchiodi il cavallo che difende e5.',
+    5: 'Sostieni il cavallo in d5 e liberi l’altro alfiere.',
+    6: 'Prepari l’arrocco.',
+    7: 'Il cavallo attaccato va in b6 e guarda c4.',
+    8: 'Riprendi con il pedone c: avrai la colonna c per la torre.',
+  },
+  'alekhine:four-pawns': {
+    4: 'Il cavallo attaccato va in b6 e guarda c4.',
+    5: 'Cambi: quattro pedoni avanzati sono anche quattro bersagli.',
+    6: 'Premi su d4 ed e5.',
+    7: 'Porti fuori l’alfiere prima di e6.',
+    8: 'Liberi l’altro alfiere e controlli d5.',
+  },
+  'alekhine:exchange': {
+    5: 'Riprendi con il pedone c: la colonna c sarà utile alla torre.',
+    6: 'Prepari l’alfiere in g7, contro il pedone in d4.',
+    7: 'L’alfiere preme su d4.',
+    8: 'Re al sicuro.',
+  },
+  'alekhine:modern': {
+    8: 'Conservi l’alfiere e l’inchiodatura.',
+  },
+  'alekhine:two-pawns': {
+    3: 'Il cavallo attaccato va in b6.',
+    4: 'Il cavallo torna in d5: il pedone in c5 si è spinto troppo avanti.',
+    5: 'Sostieni il cavallo e liberi l’alfiere contro c5.',
+    6: 'Attacchi i pedoni avanzati.',
+    7: 'Riprendi e apri la strada all’alfiere in c8.',
+    8: 'Riprendi uno dei pedoni avanzati.',
+  },
+  'alekhine:scandinavian': {
+    2: 'Il Bianco non avanza: occupi tu il centro.',
+    3: 'Riprendi con il cavallo al centro.',
+    4: 'Sostieni il cavallo in d5.',
+    5: 'Cambi e rovini un po’ i pedoni bianchi.',
+    6: 'Prepari l’arrocco.',
+    7: 'Re al sicuro.',
+    8: 'Sviluppi e prepari c5.',
+  },
+}

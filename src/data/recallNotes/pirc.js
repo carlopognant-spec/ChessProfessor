@@ -1,0 +1,48 @@
+export default {
+  'pirc': {
+    1: 'Controlli e5 e lasci al Bianco il centro, per attaccarlo dopo.',
+    2: 'Sviluppi attaccando il pedone in e4.',
+    3: 'Prepari l’alfiere in g7.',
+    4: 'L’alfiere guarda d4 dalla diagonale lunga.',
+    5: 'Re al sicuro.',
+    6: 'Premi su d4 e inviti il Bianco ad avanzare.',
+    7: 'Il cavallo torna indietro, ma adesso potrai attaccare il pedone in d5.',
+    8: 'Attacchi il centro avanzato.',
+  },
+  'pirc:austrian': {
+    4: 'Sviluppi: il centro largo è anche un bersaglio.',
+    5: 'Re al sicuro prima della battaglia al centro.',
+    6: 'Il cavallo sostiene c5 da a6.',
+    7: 'Colpisci d4: un centro largo va attaccato subito.',
+    8: 'Il cavallo va in c7 e prepara b5 ed e6.',
+  },
+  'pirc:classical': {
+    6: 'Inchiodi il cavallo che difende d4.',
+    7: 'Premi ancora su d4.',
+    8: 'Colpisci il centro con tutti i pezzi pronti.',
+  },
+  'pirc:150-attack': {
+    4: 'Sviluppi, ma aspetta ad arroccare: il Bianco vuole cambiare l’alfiere in g7.',
+    5: 'Prepari b5, perché il Bianco arroccherà lungo.',
+    6: 'Prendi spazio sul lato dove andrà il re bianco.',
+    7: 'Cambi: la donna bianca si allontana dal centro.',
+    8: 'La donna attacca d4 e b2.',
+  },
+  'pirc:modern': {
+    1: 'Prepari l’alfiere in g7 e non mostri ancora il resto.',
+    2: 'L’alfiere guarda subito d4.',
+    3: 'Controlli e5 e liberi l’alfiere in c8.',
+    4: 'Controlli d5 e prepari la donna in b6.',
+    5: 'La donna attacca b2, rimasto senza l’alfiere.',
+    6: 'Prendi il pedone, ma poi riporta subito indietro la donna.',
+    7: 'La donna attaccata dalla torre si sposta.',
+    8: 'Sviluppi e controlli e5.',
+  },
+  'pirc:fianchetto': {
+    4: 'L’alfiere guarda d4 dalla diagonale lunga.',
+    5: 'Chiudi la diagonale dell’alfiere in g2.',
+    6: 'Re al sicuro.',
+    7: 'Prepari la spinta e5.',
+    8: 'Colpisci il centro.',
+  },
+}
