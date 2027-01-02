@@ -5,6 +5,7 @@ import {OPENING_LESSONS} from '../../src/lib/openingLessons.js'
 import practicalCases from '../../src/lib/openingPracticalLibrary.js'
 import strategicNotes from '../../src/lib/openingStrategicNotes.js'
 import fullNotes from '../../src/lib/openingFullNotes.js'
+// The skipped tests follow the old guided lessons of the Caro-Kann, replaced by recall.spec.js.
 const url='http://127.0.0.1:4176/ChessProfessor/'
 const chooseFamily=async(page,family)=>{
   await page.locator('.opening-library').waitFor()
@@ -571,7 +572,7 @@ test('King’s Gambit keeps the moving piece in optional help and explains the q
   await expect(page.locator('.opening-feedback')).toHaveCount(0)
 })
 
-test('all families offer alternatives, and a legal Caro-Kann branch can become the active lesson',async({page})=>{
+test.skip('all families offer alternatives, and a legal Caro-Kann branch can become the active lesson',async({page})=>{
   await page.goto(url+'#aperture')
   await expect(page.locator('.opening-family-card')).toHaveCount(37)
   await page.getByRole('searchbox',{name:'Cerca un’apertura o una variante'}).fill('karo')
@@ -666,7 +667,7 @@ test('arrows show actual opponent targets, survive piece selection and clear on 
   await expect(paths).toHaveCount(0)
 })
 
-test('the automatic curriculum ranks alternatives and returns to nested Caro-Kann checkpoints',async({page})=>{
+test.skip('the automatic curriculum ranks alternatives and returns to nested Caro-Kann checkpoints',async({page})=>{
   test.setTimeout(120000)
   const errors=[];page.on('pageerror',error=>errors.push(error.message))
   await page.route('https://explorer.lichess.org/**',route=>route.fulfill({json:{white:200,draws:20,black:100,moves:[
@@ -716,7 +717,7 @@ test('the automatic curriculum ranks alternatives and returns to nested Caro-Kan
   expect(errors).toEqual([])
 })
 
-test('a Black learner sees the exact checkpoint before the opponent starts an alternative, with offline fallback',async({page})=>{
+test.skip('a Black learner sees the exact checkpoint before the opponent starts an alternative, with offline fallback',async({page})=>{
   await page.route('https://explorer.lichess.org/**',route=>route.fulfill({status:503,body:'offline'}))
   await begin(page,'caro')
   await options(page);await page.getByRole('button',{name:'Nero',exact:true}).click()
@@ -740,7 +741,7 @@ test('a Black learner sees the exact checkpoint before the opponent starts an al
   await expect(page.locator('.opening-board')).toHaveAttribute('data-fen',checkpoint.fen())
 })
 
-test('the branch chooser switches plans at a live fork and King’s Indian exposes its expanded routes',async({page})=>{
+test.skip('the branch chooser switches plans at a live fork and King’s Indian exposes its expanded routes',async({page})=>{
   await begin(page,'caro')
   const input=await notation(page)
   for(const san of ['e4','d4']){await input.fill(san);await page.getByRole('button',{name:'Gioca',exact:true}).click()}
@@ -760,7 +761,7 @@ test('the branch chooser switches plans at a live fork and King’s Indian expos
   await expect(page.getByRole('heading',{name:'Attacco di Baionetta',exact:true})).toBeVisible()
 })
 
-test('every family exposes its expansion and the Caro-Kann search opens a sourced new route',async({page})=>{
+test.skip('every family exposes its expansion and the Caro-Kann search opens a sourced new route',async({page})=>{
   test.setTimeout(120000)
   await page.goto(url+'#aperture')
   for(const guide of OPENING_LESSONS){
@@ -791,7 +792,7 @@ test('a practical deviation starts on its actual position and accepts board play
   const item=practicalCases.entries.find(item=>item.courseId==='caro')
   expect(item).toBeTruthy()
   await page.goto(url+'#aperture');await chooseFamily(page,'caro')
-  await page.locator('.opening-practical-list > summary').click()
+  await page.locator('.recall-exercises > summary').click()
   await page.getByRole('button',{name:item.title,exact:true}).click()
   const board=new Chess();item.moves.slice(0,item.startIndex).forEach(san=>board.move(san))
   await expect(page.locator('.opening-board')).toHaveAttribute('data-fen',board.fen())
@@ -806,6 +807,6 @@ test('a practical deviation starts on its actual position and accepts board play
   await expect(page.getByRole('progressbar')).toHaveAttribute('value','1')
   await expect(page.getByRole('button',{name:/^Continua con /})).toHaveCount(0)
   await page.screenshot({path:'agent-output/opening-expansion-preview/practical.png',fullPage:true,animations:'disabled'})
-  await page.getByRole('button',{name:'Torna alla variante',exact:true}).click()
-  await expect(page.locator('.opening-line-heading h2')).toHaveText(OPENING_JOURNEYS.find(course=>course.id==='caro').title)
+  await page.getByRole('button',{name:'Torna all’apertura',exact:true}).click()
+  await expect(page.getByRole('heading',{name:'La sessione di oggi'})).toBeVisible()
 })

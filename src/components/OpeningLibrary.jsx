@@ -12,6 +12,9 @@ import {publishedCourses} from '../lib/studyCatalog.js'
 import {OPENING_JOURNEYS,familyJourneys} from '../lib/openingJourneys.js'
 import OpeningCourses from './OpeningCourses.jsx'
 import MyOpenings from '../study/myOpenings.jsx'
+import RecallStudy from '../study/RecallStudy.jsx'
+import practicalCases from '../lib/openingPracticalLibrary.js'
+import {defaultSide,isRecallCourse,isRecallFamily} from '../lib/recall.js'
 import {DIAGNOSTICS} from '../lib/diagnostics.js'
 import OpeningBranchPanel from './OpeningBranchPanel.jsx'
 import OpeningTurnReview from './OpeningTurnReview.jsx'
@@ -58,6 +61,7 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
   if(savedSession.current===undefined){try{savedSession.current={raw:JSON.parse(localStorage.getItem(OPENING_SESSION_KEY))}}catch{savedSession.current={error:true}}}
   const [hintLevel,setHintLevel]=useState(0)
   const [screen,setScreen]=useState('courses'),[courseFamily,setCourseFamily]=useState(null),[journeyId,setJourneyId]=useState('italian')
+  const [recallRequest,setRecallRequest]=useState(null)
   const [lastMoveCorrect,setLastMoveCorrect]=useState(false)
   const [reviewIndex,setReviewIndex]=useState(null)
   const [suggestedRoute,setSuggestedRoute]=useState(null)
@@ -98,7 +102,8 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
     window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh)
     return()=>{clearTimeout(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
   },[today])
-  const revisionReviews=useMemo(()=>openingRevisionReviews(srs,srsCourses),[srs,srsCourses])
+  // Openings studied by single positions keep their reviews elsewhere.
+  const revisionReviews=useMemo(()=>openingRevisionReviews(srs,srsCourses).filter(row=>!isRecallCourse(row.current)),[srs,srsCourses])
   const dueReviews=revisionReviews.filter(row=>!row.historical&&row.item.dueDate<=today).map(row=>row.item)
     .sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.id.localeCompare(b.id))
   const scheduledCount=revisionReviews.filter(row=>!row.historical).length
@@ -173,11 +178,13 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
     if(!trainingRequest||!sessionReady||!catalog||handledTraining.current===trainingRequest.id)return
     handledTraining.current=trainingRequest.id
     if(trainingRequest.family){
+      setRecallRequest(trainingRequest)
       setSide(trainingRequest.side);setCourseFamily(trainingRequest.family);setScreen('courses');onTrainingHandled(true);return
     }
     const targeted=workspace.targetedCourses.find(item=>item.id===trainingRequest.courseId)
     const course=targeted??srsCourses.find(item=>item.id===trainingRequest.courseId)
     const color=trainingRequest.side??course?.exerciseSide??'w'
+    if(isRecallCourse(course)){openRecall(course,color,trainingRequest.startPly);onTrainingHandled(true);return}
     const start=targeted?{side:course.exerciseSide,startPly:course.startIndex}
       :course&&{side:color,startPly:trainingRequest.startPly??course.startIndex??initialPracticeIndex(course.moves,color)}
     const success=course?startDueReview(start,course):false
@@ -321,6 +328,7 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
     if(migrationBlocked)return
     setHistoricalCourse(null)
     const lesson=filter==='fundamentals'&&!query.trim()
+    if(lesson&&isRecallFamily(entry.family)){openRecall(OPENING_JOURNEYS.find(c=>c.family===entry.family),defaultSide(entry.family));return}
     setSelectedId(entry.id);setTrapId(null);setMode(lesson?'lesson':'study');setStep(lesson&&side==='b'?1:0);clearExercise()
     if(lesson){
       setJourneyId(entry.family);setCourseFamily(entry.family);setScreen('lesson');setSessionNotice('')
@@ -329,8 +337,14 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
     }
   }
   function startPractice(color=side){if(migrationBlocked)return;const course=trap??selected,index=initialPracticeIndex(course.moves,color);if(!trap)setSelectedId(course.id);setSide(color);setMode('train');setStep(index);clearExercise();setAttempt(createOpeningAttempt(course,color,index));setSessionNotice('')}
+  function openRecall(course,color,startPly){
+    setRecallRequest({id:crypto.randomUUID(),courseId:course.id,startPly})
+    setSide(color);setCourseFamily(course.family);setScreen('courses')
+  }
+  function openFamily(id){setRecallRequest(null);if(isRecallFamily(id))setSide(defaultSide(id));setCourseFamily(id)}
   function startJourney(color=side,course=guided?journey:OPENING_JOURNEYS.find(j=>j.family===selected.family),automatic=curriculum.automatic){
     if(migrationBlocked)return false
+    if(isRecallCourse(course)){openRecall(course,color);return false}
     if(!personalCanTrain(course,color,automatic))return false
     setHistoricalCourse(srsCourses.some(row=>courseRevision(row)===courseRevision(course))?null:course)
     if(course.practice)color=course.exerciseSide
@@ -496,9 +510,15 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
   if(unavailableJourney&&screen==='lesson')return <main className="opening-library">{sessionBanner}<p role="status">Il percorso è cambiato, è stato eliminato o la conferma è stata rimossa. La sessione e lo storico sono conservati.</p><button onClick={()=>setScreen('courses')}>Torna ai corsi</button></main>
   if(screen==='repertoires')return <>{sessionBanner}<PersonalRepertoires state={repertoires} onChange={saveRepertoires} onTrain={trainRepertoire}
     onBack={()=>setScreen('courses')} readOnly={workspace.readOnly} storageError={workspace.repertoireError} engine={engine} active={active}/></>
-  if(screen==='courses')return <>{sessionBanner}<OpeningCourses family={courseFamily} side={side} onFamily={setCourseFamily} onStart={course=>startJourney(side,course)} onCatalog={openCatalog} progress={progress}
+  if(screen==='courses'&&isRecallFamily(courseFamily)){
+    const exercises=practicalCases.entries.filter(item=>item.family===courseFamily)
+    return <RecallStudy key={courseFamily+side} family={courseFamily} side={side} onSide={value=>{setRecallRequest(null);setSide(value)}} workspace={workspace} request={recallRequest} active={active}
+      onBack={()=>openFamily(null)}
+      extra={exercises.length>0&&<details className="recall-exercises"><summary>Deviazioni da riconoscere ({exercises.length})</summary><div className="study-actions">{exercises.map(item=><button type="button" key={item.id} onClick={()=>startJourney(side,item)}>{item.title}</button>)}</div></details>}/>
+  }
+  if(screen==='courses')return <>{sessionBanner}<OpeningCourses family={courseFamily} side={side} onFamily={openFamily} onStart={course=>startJourney(side,course)} onCatalog={openCatalog} progress={progress}
     actions={<button onClick={()=>setScreen('repertoires')}>I miei repertori</button>}
-    myOpenings={active&&<MyOpenings workspace={workspace} onOpen={({family,side})=>{setSide(side);setCourseFamily(family);window.scrollTo(0,0)}}/>}
+    myOpenings={active&&<MyOpenings workspace={workspace} onOpen={({family,side})=>{setRecallRequest(null);setSide(side);setCourseFamily(family);window.scrollTo(0,0)}}/>}
     hasDue={dueReviews.length>0} reviewSection={<><OpeningDueReviews items={dueReviews} courses={srsCourses} total={scheduledCount} onStart={startDueReview} history={revisionReviews}/>
       <ConfirmedRepertoireStudies workspace={workspace} onTrain={course=>startDueReview({side:course.exerciseSide,startPly:course.startIndex},course)}/></>}/></>
   const notationForm=<form onSubmit={e=>{e.preventDefault();if(sanInput.trim())submit(sanInput.trim())}}><label>Mossa in notazione<input value={sanInput} onChange={e=>setSanInput(e.target.value)} placeholder="es. Nf3" disabled={!!pendingReply||!!preview||complete||!!revisit||!canTrain} autoComplete="off" /></label><button disabled={!!pendingReply||!!preview||complete||!!revisit||!canTrain||!sanInput.trim()}>Gioca</button></form>
@@ -528,10 +548,11 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
             {suggestedRoute&&<button className="opening-primary" onClick={followAlternative}>Segui {suggestedRoute.course.title}</button>}
             {!revisit&&coach.opponent&&editorialReview?.[1]?.fenAfter!==coach.before&&<p className="opening-opponent" role="note" aria-label="Ultima mossa dell’avversario">{DIAGNOSTICS&&coach.opponent.origin==='editorial-original'&&<span className="opening-small">Nota editoriale originale · </span>}{coach.opponent.text}</p>}
             <h3>{revisit?(revisit.reason==='contained-route'?'Ripassiamo dall’inizio':revisit.reason==='continuation'?'Proseguiamo il percorso':'Torniamo al bivio'):complete?(journey.practice?'Esercizio completato':'Percorso completato'):`Tocca a te · ${side==='w'?'Bianco':'Nero'}`}</h3>
-            {!complete&&!revisit&&<>{!coach.opponent&&!coach.situation.includes(coach.from)&&!coach.situation.includes(coach.to)&&<p className="opening-coach-situation">{coach.situation}</p>}{DIAGNOSTICS&&coach.editorial&&<p className="opening-small">Nota editoriale originale</p>}<p className="opening-coach-question" data-commentary-origin={coach.editorial?.origin}>{coach.question}</p></>}
+            {!complete&&!revisit&&isRecallFamily(journey.family)&&<p className="opening-coach-question">{journey.practice?'Trova la mossa.':'Continua la variante.'}</p>}
+            {!complete&&!revisit&&!isRecallFamily(journey.family)&&<>{!coach.opponent&&!coach.situation.includes(coach.from)&&!coach.situation.includes(coach.to)&&<p className="opening-coach-situation">{coach.situation}</p>}{DIAGNOSTICS&&coach.editorial&&<p className="opening-small">Nota editoriale originale</p>}<p className="opening-coach-question" data-commentary-origin={coach.editorial?.origin}>{coach.question}</p></>}
             {revisit&&<div className="opening-checkpoint" role="status">{revisit.reason==='contained-route'?<p>Le mosse di <strong>{journey.title}</strong> sono già contenute nel percorso studiato. Puoi ripassarle dall’inizio: il completamento verrà registrato dopo averle giocate.</p>:revisit.reason==='continuation'?<p>Riprendiamo dalla posizione comune per proseguire con <strong>{journey.title}</strong>. Non occorre rigiocare le mosse già studiate.</p>:<><p>Riprendiamo dalla posizione comune, prima della scelta che distingue <strong>{journey.title}</strong>. Non occorre rigiocare le mosse già studiate.</p><p>Osserva come cambiano la struttura e le possibilità dell’avversario rispetto alla linea precedente.</p></>}<button className="opening-primary" onClick={beginBranch}>{revisit.reason==='contained-route'?'Ripassa questo percorso dall’inizio':revisit.reason==='continuation'?'Prosegui da questa posizione':'Inizia questa variante'}</button></div>}
             {fork&&<OpeningBranchPanel fork={fork} statistics={branchStatistics} main={courses[0]} active={journey} completed={curriculum.completed} onChoose={chooseBranch} onRetry={()=>requestFrequency(forkKey,true)}/>}
-            {complete&&journey.practice&&<div className="opening-recap"><h3>{journey.targeted?'La continuazione scelta':'La risorsa nella posizione'}</h3><p>{journey.explanation}</p><h3>{journey.targeted?'Contesto del ripasso':'Come evitare questa deviazione'}</h3><p>{journey.prevention}</p><button onClick={()=>startJourney(side,srsCourses.find(course=>course.id===journey.courseId),false)}>Torna alla variante</button></div>}
+            {complete&&journey.practice&&<div className="opening-recap"><h3>{journey.targeted?'La continuazione scelta':'La risorsa nella posizione'}</h3><p>{journey.explanation}</p><h3>{journey.targeted?'Contesto del ripasso':'Come evitare questa deviazione'}</h3><p>{journey.prevention}</p><button onClick={()=>isRecallFamily(journey.family)?(setRecallRequest(null),setScreen('courses')):startJourney(side,srsCourses.find(course=>course.id===journey.courseId),false)}>{isRecallFamily(journey.family)?'Torna all’apertura':'Torna alla variante'}</button></div>}
             {complete&&!journey.practice&&<div className="opening-recap"><h3>Rifletti sulla partita</h3><p>Quale cambio ha trasformato il centro? Quale pezzo hai migliorato? Dove cercheresti gioco adesso?</p><p>Confronta il tuo piano con quello avversario nelle note qui sotto.</p>
               {nextRoute?<button className="opening-primary" onClick={()=>returnToBranch(nextRoute.course,nextRoute.index)}>Continua con {nextRoute.course.title}</button>:curriculum.automatic&&<p className="opening-curriculum-complete" role="status">Hai affrontato tutte le {courses.length} linee guidate di questa apertura nella sessione.</p>}
               <details className="opening-other-routes"><summary>Scegli un’altra variante</summary>{courses.filter(course=>course.id!==journey.id).map(course=><button key={course.id} onClick={()=>returnToBranch(course,curriculumReturnIndex(courses,curriculum.completed.filter(id=>id!==course.id),course))}>{course.title}</button>)}</details>

@@ -7,7 +7,7 @@ Un sito per studiare le aperture di scacchi e capire le proprie partite. È in i
 ## Cosa puoi fare
 
 - **Oggi**: il ripasso del giorno, le ultime partite e a che punto sei con le tue aperture.
-- **Aperture**: corsi guidati, varianti, trappole e un catalogo di oltre 12.000 linee. Puoi aggiungere anche i tuoi repertori.
+- **Aperture**: corsi guidati, varianti, trappole e un catalogo di oltre 12.000 linee. Puoi aggiungere anche i tuoi repertori. La Caro-Kann usa un metodo nuovo, in prova: impari poche mosse, le colleghi alle varianti simili e le ripassi mischiate, sempre più di rado.
 - **Le mie partite**: importi le partite da Chess.com con il nome utente e vedi dove esci dalla teoria. Ogni uscita può diventare un esercizio.
 - **Analisi**: Stockfish controlla ogni mossa e il sito spiega gli errori.
 - **Allenamento**: giochi contro Stockfish partendo già dentro la tua apertura.

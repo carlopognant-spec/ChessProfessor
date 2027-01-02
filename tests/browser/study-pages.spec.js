@@ -66,10 +66,11 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
 
     await nav(page, 'Le mie partite')
     await page.getByRole('button', { name: 'Allena questa posizione' }).first().click()
-    await expect(page.locator('.opening-board')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Da una tua partita' })).toBeVisible()
+    await expect(page.getByText('Qui avevi giocato a6.')).toBeVisible()
     // The exercise opens after 3. e5, with Black to move.
-    await expect(page.locator('.opening-board [data-square="e5"] [data-piece="wP"]')).toBeVisible()
-    await expect(page.locator('.opening-board [data-square="a7"] [data-piece="bP"]')).toBeVisible()
+    await expect(page.locator('#recall-board-square-e5 [data-piece="wP"]')).toBeVisible()
+    await expect(page.locator('#recall-board-square-a7 [data-piece="bP"]')).toBeVisible()
     await fits(page); await shot(page, `${device}-esercizio`)
     expect(errors).toEqual([])
   })

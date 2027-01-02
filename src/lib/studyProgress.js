@@ -2,6 +2,7 @@ import { dueOpeningItems, emptyOpeningSrs, OPENING_SRS_KEY, OPENING_SRS_LEGACY_K
 import { OPENING_PROGRESS_KEY, validOpeningProgress } from './openingLibrary.js'
 import { archiveAnalysisStatus } from './gameArchive.js'
 import { gameSide } from './theoryExit.js'
+import { deckProgress, importCompletedLines, isRecallCourse, lineProgress, readRecall, recallDeck, updateRecall } from './recall.js'
 
 export const MY_OPENINGS_KEY = 'chessprofessor.my-openings.v1'
 
@@ -39,9 +40,18 @@ export function readStudyData(storage = globalThis.localStorage) {
   let progress = validOpeningProgress(null), srs = emptyOpeningSrs(), error = false
   try { progress = validOpeningProgress(JSON.parse(storage.getItem(OPENING_PROGRESS_KEY))) } catch { error = true }
   try { srs = validateOpeningSrs(JSON.parse(storage.getItem(OPENING_SRS_KEY) ?? storage.getItem(OPENING_SRS_LEGACY_KEY))) } catch { error = true }
-  return { progress, srs, error }
+  const unreadable = readRecall(storage).error
+  const recall = updateRecall(state => importCompletedLines(state, progress.trainingAttempts ?? []), storage).state
+  return { progress, srs, recall, error: error || unreadable }
 }
-export const dueToday = (srs, courses, now) => dueOpeningItems(srs, courses, now)
+// Openings studied by single positions have their own reviews.
+export const dueToday = (srs, courses, now) => dueOpeningItems(srs, courses.filter(course => !isRecallCourse(course)), now)
+
+export function recallProgress(family, side, state) {
+  const deck = recallDeck(family, side), { percent, ...moves } = deckProgress(state, deck)
+  const rows = deck.courses.map(course => ({ course, ...lineProgress(state, deck, course.id) }))
+  return { rows: rows.map(({ course, status }) => ({ course, status })), learned: rows.filter(row => row.status === 'learned').length, total: rows.length, percent, moves }
+}
 
 // A variation is learned after one complete run without hints, for that colour and for its current moves.
 export function openingProgress(courses, attempts, side) {

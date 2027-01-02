@@ -4,13 +4,14 @@ import { MY_OPENINGS_KEY } from './studyProgress.js'
 import { PERSONAL_REPERTOIRES_KEY } from './personalRepertoires.js'
 import { REPERTOIRE_STUDY_KEY } from './repertoireStudy.js'
 import { REVIEW_PRACTICE_PROGRESS_KEY } from './reviewPracticeProgress.js'
+import { RECALL_KEY } from './recall.js'
 import { BOARD_VIEW_KEY } from './boardOrientation.js'
 import { archiveAnalysisStatus } from './gameArchive.js'
 
 // The browser stays the working copy. This keeps it equal to the account and never drops anything silently:
 // when both sides changed, the person chooses.
 export const SYNC_STATE_KEY = 'chessprofessor.cloud-sync.v1'
-export const SYNCED_KEYS = [OPENING_PROGRESS_KEY, OPENING_SRS_KEY, MY_OPENINGS_KEY, PERSONAL_REPERTOIRES_KEY,
+export const SYNCED_KEYS = [OPENING_PROGRESS_KEY, OPENING_SRS_KEY, RECALL_KEY, MY_OPENINGS_KEY, PERSONAL_REPERTOIRES_KEY,
   REPERTOIRE_STUDY_KEY, REVIEW_PRACTICE_PROGRESS_KEY, BOARD_VIEW_KEY]
 // Belongs to this browser only, but it must not pass from one account to another.
 const DEVICE_KEYS = ['chessprofessor.opening-session.v1', 'chessprofessor.play.v1', 'chessprofessor.opening-srs.v1',
