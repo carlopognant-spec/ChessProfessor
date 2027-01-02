@@ -2,7 +2,11 @@ import { ENGINE_CONFIG } from './engineConfig.js'
 
 export const ENGINE_CACHE_NAME = 'chessprofessor-engine-' + ENGINE_CONFIG.engine.workerFile.replace(/\.js$/, '')
 export function engineAssetUrls() {
-  return [ENGINE_CONFIG.engine.workerFile, ENGINE_CONFIG.engine.wasmFile].map(name => new URL(import.meta.env.BASE_URL + name, location.href).href)
+  const { workerFile, wasmFile } = ENGINE_CONFIG.engine
+  const parts = Number(import.meta.env.VITE_ENGINE_PARTS ?? 0)
+  const files = parts ? [workerFile, workerFile.replace(/\.js$/, '-engine.js'), ...Array.from({ length: parts }, (_, i) => `${wasmFile}.part${i}`)]
+    : [workerFile, wasmFile]
+  return files.map(name => new URL(import.meta.env.BASE_URL + name, location.href).href)
 }
 export async function engineAssetsCached() {
   try {

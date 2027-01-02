@@ -36,3 +36,4 @@ test-results/
 # Local research output. The files still tracked here are evidence used by the tests.
 /agent-output/*/
 /tools/stockfish-16/
+dist-cloudflare/

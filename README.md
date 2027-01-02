@@ -7,13 +7,13 @@ Un sito per studiare le aperture di scacchi e capire le proprie partite. È in i
 ## Cosa puoi fare
 
 - **Oggi**: il ripasso del giorno, le ultime partite e a che punto sei con le tue aperture.
-- **Aperture**: corsi guidati, varianti, trappole e un catalogo di oltre 12.000 linee. Puoi aggiungere anche i tuoi repertori.
+- **Aperture**: corsi guidati, varianti, trappole e un catalogo di oltre 12.000 linee. Puoi aggiungere anche i tuoi repertori. La Caro-Kann usa un metodo nuovo, in prova: impari poche mosse, le colleghi alle varianti simili e le ripassi mischiate, sempre più di rado.
 - **Le mie partite**: importi le partite da Chess.com con il nome utente e vedi dove esci dalla teoria. Ogni uscita può diventare un esercizio.
 - **Analisi**: Stockfish controlla ogni mossa e il sito spiega gli errori.
 - **Allenamento**: giochi contro Stockfish partendo già dentro la tua apertura.
 - **Progressi**: varianti imparate ed errori che si ripetono.
 
-Partite e progressi restano nel browser che usi: non passano da un dispositivo all'altro.
+Partite e progressi restano nel browser che usi. Passano da un dispositivo all'altro solo nella versione con gli account, che non è ancora online.
 
 ## Cosa c'è nelle cartelle
 
@@ -24,6 +24,8 @@ Partite e progressi restano nel browser che usi: non passano da un dispositivo a
 | `tests` | Controlli automatici. Quelli che usano il browser sono in `tests/browser` |
 | `Partite` | Partite di prova usate dai controlli |
 | `agent-output` | Calcoli di Stockfish già fatti, che i controlli confrontano con il sito |
+| `supabase` | Tabelle e regole degli account |
+| `cloudflare` | File aggiunti alla versione per Cloudflare Pages |
 | `scripts` | Strumenti per costruire i corsi e avviare i controlli |
 | `docs` | Documentazione. I documenti storici sono in `docs/archivio` |
 
@@ -45,6 +47,7 @@ Poi apri l'indirizzo che compare nel terminale.
 ```
 npm test                 controlli della logica
 npm run test:study       prova nel browser delle pagine nuove
+npm run test:cloud       prova degli account con un finto Supabase
 npm run build            versione da pubblicare
 ```
 
@@ -54,6 +57,8 @@ Non metterle mai in un file caricato su GitHub.
 ## Pubblicazione
 
 Ogni modifica che arriva sul ramo `main` viene controllata e pubblicata da sola con GitHub Pages.
+
+È pronta anche la versione per Cloudflare Pages, con gli account su Supabase: la guida è in [docs/PUBBLICAZIONE.md](docs/PUBBLICAZIONE.md).
 
 ## Licenze
 

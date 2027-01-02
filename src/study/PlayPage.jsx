@@ -8,6 +8,7 @@ import { historyFromSan } from '../lib/analysisHistory.js'
 import { createGameArchive } from '../lib/gameArchive.js'
 import { chooseReply, PLAY_LEVELS, playedPgn } from '../lib/playOpponent.js'
 import { dueToday, readStudyData } from '../lib/studyProgress.js'
+import { recallDue } from '../lib/recall.js'
 import { allStudyCourses, coursesOf, familyTitle, moveLabel, studyFamilies, theoryIndex } from '../lib/studyCatalog.js'
 import { theoryExit } from '../lib/theoryExit.js'
 import { useMyOpenings } from './myOpenings.jsx'
@@ -49,7 +50,11 @@ export default function PlayPage({ workspace, engine, active, onTrain, onOpenGam
   useEffect(() => {
     try { game ? localStorage.setItem(PLAY_KEY, JSON.stringify(game)) : localStorage.removeItem(PLAY_KEY) } catch { /* The game goes on without being saved. */ }
   }, [game])
-  const due = useMemo(() => active ? dueToday(readStudyData().srs, allStudyCourses(workspace)) : [], [active, workspace])
+  const { due, positions } = useMemo(() => {
+    if (!active) return { due: [], positions: [] }
+    const data = readStudyData()
+    return { due: dueToday(data.srs, allStudyCourses(workspace)), positions: recallDue(data.recall) }
+  }, [active, workspace])
 
   const chess = useMemo(() => game ? replay(game.moves) : null, [game])
   const over = Boolean(chess && (game.resigned || chess.isGameOver()))
@@ -144,7 +149,9 @@ export default function PlayPage({ workspace, engine, active, onTrain, onOpenGam
         {!engine?.ready && <p className="study-form-note">La prima volta il browser scarica Stockfish, circa 100 MB.</p>}
       </form>
       <section className="study-card" aria-labelledby="due-title"><h2 id="due-title">Ripassi di oggi</h2>
-        {due.length ? <ul className="study-list">{due.slice(0, 6).map(item => { const course = allStudyCourses(workspace).find(row => row.id === item.courseId)
+        {due.length + positions.length ? <ul className="study-list">{positions.map(row => <li className="study-row" key={row.family + row.side}>
+          <span><strong>{familyTitle(row.family)}</strong><small>{row.side === 'w' ? 'Bianco' : 'Nero'}, {row.count === 1 ? 'una posizione' : `${row.count} posizioni`}</small></span>
+          <button type="button" onClick={() => onTrain({ family: row.family, side: row.side, start: true })}>Ripassa</button></li>)}{due.slice(0, 6).map(item => { const course = allStudyCourses(workspace).find(row => row.id === item.courseId)
           return <li className="study-row" key={item.id}><span><strong>{course?.title}</strong><small>{item.side === 'w' ? 'Bianco' : 'Nero'}{item.startPly > 1 ? `, dalla mossa ${Math.floor(item.startPly / 2) + 1}` : ''}</small></span>
             <button type="button" onClick={() => onTrain({ courseId: item.courseId, side: item.side, startPly: item.startPly })}>Ripassa</button></li> })}</ul>
           : <p>Oggi non hai ripassi in scadenza. Le linee che completi tornano qui al momento giusto.</p>}

@@ -5,7 +5,7 @@ import { allStudyCourses, familyTitle, moveLabel, sideLabel, studyFamilies } fro
 import { ProgressBar } from './shared.jsx'
 import { playedLabel, useMyOpenings } from './myOpenings.jsx'
 
-const STATUS = { learned: 'Imparata', started: 'Completata con aiuto', new: 'Da studiare' }
+const STATUS = { learned: 'Imparata', started: 'Completata con aiuto', partial: 'In corso', new: 'Da studiare' }
 
 export default function ProgressPage({ workspace, onTrain, onGo }) {
   const { boardView } = useGame()
@@ -22,14 +22,14 @@ export default function ProgressPage({ workspace, onTrain, onGo }) {
     <header className="study-header"><h1>Progressi</h1></header>
     {data.error && <p className="notice" role="alert">Alcuni progressi salvati non sono leggibili. Sono conservati, ma qui non vengono conteggiati.</p>}
     {!rows.length && <p>Importa le partite da Chess.com e qui compariranno le aperture che giochi. Puoi anche aggiungerne una tu.</p>}
-    {rows.length > 0 && <p className="study-lead">{learned === 1 ? 'Hai imparato una variante' : `Hai imparato ${learned} varianti`} su {total}. Una variante è imparata quando la completi senza indizi.</p>}
+    {rows.length > 0 && <p className="study-lead">{learned === 1 ? 'Hai imparato una variante' : `Hai imparato ${learned} varianti`} su {total}. Una variante è imparata quando la completi senza indizi. Per la Caro-Kann contano le singole mosse.</p>}
     <section aria-labelledby="mine-title"><h2 id="mine-title">Le mie aperture</h2>
       <div className="study-stack">{rows.map(row => <details className="study-card study-progress" key={`${row.family}-${row.side}`}>
-        <summary><span><strong>{familyTitle(row.family)}</strong> <small>{sideLabel(row.side)} · {playedLabel(row)}</small></span><span>{row.learned} su {row.total}</span>
+        <summary><span><strong>{familyTitle(row.family)}</strong> <small>{sideLabel(row.side)} · {playedLabel(row)}</small></span><span>{row.moves ? `${row.moves.learned} mosse su ${row.moves.total}` : `${row.learned} su ${row.total}`}</span>
           <ProgressBar percent={row.percent} label={`${familyTitle(row.family)}: varianti imparate`} /></summary>
         <ul className="study-list">{row.rows.map(({ course, status }) => <li className="study-row" key={course.id}>
           <span><strong>{course.title}</strong><small>{STATUS[status]}</small></span>
-          <button type="button" onClick={() => onTrain({ courseId: course.id, side: row.side })}>{status === 'new' ? 'Studia' : 'Ripeti'}</button></li>)}</ul>
+          <button type="button" onClick={() => onTrain({ courseId: course.id, side: row.side })}>{status === 'new' ? 'Studia' : status === 'partial' ? 'Continua' : 'Ripeti'}</button></li>)}</ul>
         {row.added && !row.games && <button type="button" onClick={() => change(openings.filter(item => item.family !== row.family || item.side !== row.side))}>Togli dalle mie aperture</button>}
       </details>)}</div>
       <form className="study-add" onSubmit={event => { event.preventDefault()

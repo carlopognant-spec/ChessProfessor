@@ -2,11 +2,13 @@
 const stem = new URL(self.location.href).searchParams.get('engine')
 if (!/^stockfish-\d+\.\d+\.\d+-single$/.test(stem ?? '')) throw new Error('Invalid engine cache version')
 const cacheName = 'chessprofessor-engine-' + stem
-const assets = new Set(['.js', '.wasm'].map(extension => new URL(stem + extension, self.registration.scope).href))
+const prefix = new URL(stem, self.registration.scope).href
+// The engine is one file, or several parts where the host limits the size of a file.
+const isAsset = url => url.startsWith(prefix) && /^(\.js|-engine\.js|\.wasm|\.wasm\.part\d)$/.test(url.slice(prefix.length))
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()))
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || !assets.has(event.request.url)) return
+  if (event.request.method !== 'GET' || !isAsset(event.request.url)) return
   event.respondWith((async () => {
     let cache
     try {
@@ -15,7 +17,7 @@ self.addEventListener('fetch', event => {
       if (cached) return cached
     } catch { /* Private browsing/storage restrictions: use the HTTP cache. */ }
     const response = await fetch(event.request)
-    if (response.ok && cache) {
+    if (response.ok && cache && !response.headers?.get('Content-Type')?.startsWith('text/html')) {
       // Stream to the worker while the browser writes its clone to disk.
       event.waitUntil(cache.put(event.request, response.clone()).catch(() => {}))
     }

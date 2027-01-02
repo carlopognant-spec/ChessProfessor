@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useGame } from '../context/GameContext.jsx'
 import { dueToday } from '../lib/studyProgress.js'
-import { allStudyCourses, familyTitle, moveLabel, positionAfter, sideLabel } from '../lib/studyCatalog.js'
+import { recallDue } from '../lib/recall.js'
+import { allStudyCourses, coursesOf, familyTitle, moveLabel, positionAfter, sideLabel } from '../lib/studyCatalog.js'
 import { gameSide } from '../lib/theoryExit.js'
 import { GameRow, MiniBoard } from './shared.jsx'
 import { OpeningCards, useMyOpenings } from './myOpenings.jsx'
@@ -11,6 +12,8 @@ export default function HomePage({ workspace, onTrain, onOpenFamily, onOpenGame,
   const { records, error, openings, data, loading } = useMyOpenings(workspace)
   const study = useMemo(() => {
     const courses = allStudyCourses(workspace), due = dueToday(data.srs, courses)
+    const positions = recallDue(data.recall)[0]
+    if (positions) return { due, positions, next: null }
     const dueCourse = due[0] && courses.find(course => course.id === due[0].courseId)
     if (dueCourse) return { due, next: { course: dueCourse, side: due[0].side, startPly: due[0].startPly } }
     // Without reviews, continue the most played opening that still has something to learn.
@@ -18,14 +21,19 @@ export default function HomePage({ workspace, onTrain, onOpenFamily, onOpenGame,
     const course = behind?.rows.find(row => row.status !== 'learned')?.course
     return { due, next: course ? { course, side: behind.side } : null }
   }, [workspace, data, openings])
-  const { next, due } = study
+  const { next, due, positions } = study
   const shown = next ? next.startPly > 1 ? next.startPly : Math.min(next.course.moves.length, 6) : 0
   return <main className="study-page">
     <header className="study-header"><h1>Cosa studiamo oggi?</h1></header>
     {data.error && <p className="notice" role="alert">Alcuni progressi salvati non sono leggibili. Sono conservati, ma qui non vengono conteggiati.</p>}
     <div className="study-home-top">
       <section className="study-card study-today" aria-labelledby="today-title">
-        {next ? <>
+        {positions ? <><MiniBoard fen={positionAfter(coursesOf(positions.family)[0].moves, 6)} side={positions.side} label={familyTitle(positions.family)} />
+          <div><p className="study-kicker">Ripasso di oggi</p><h2 id="today-title">{familyTitle(positions.family)}</h2>
+            <p>{positions.count === 1 ? 'Una posizione torna' : `${positions.count} posizioni tornano`} oggi, {sideLabel(positions.side)}.{due.length > 0 && ` Hai anche ${due.length === 1 ? 'una linea' : `${due.length} linee`} di altre aperture.`}</p>
+            <div className="study-actions"><button type="button" className="primary" onClick={() => onOpenFamily({ family: positions.family, side: positions.side, start: true })}>Inizia il ripasso</button>
+              {due.length > 0 && <button type="button" onClick={() => onTrain({ courseId: due[0].courseId, side: due[0].side, startPly: due[0].startPly })}>Ripassa le altre</button>}</div></div></>
+          : next ? <>
           <MiniBoard id="today-board" fen={positionAfter(next.course.moves, shown)} side={next.side} label={`${next.course.title}, posizione dopo ${shown} semimosse`} />
           <div>
             <p className="study-kicker">{due.length ? `Ripasso di oggi: ${due.length === 1 ? 'una linea' : `${due.length} linee`}` : 'Nessun ripasso in scadenza'}</p>

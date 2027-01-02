@@ -74,3 +74,41 @@
 .study-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .button-link { display: inline-grid; place-items: center; min-height: 44px; padding: .5rem .9rem; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: .9rem; text-decoration: none; }
 @media (max-width: 480px) { .study-row { flex-wrap: wrap; } .study-row > span:first-child { flex-basis: 60%; } }
+.account-form { display: grid; gap: .9rem; max-width: 420px; }
+.account-form > button:not(.primary) { justify-self: start; }
+.study-page .account-form p { margin: 0; font-size: .9rem; }
+.account-notice { margin: 1rem 1.8rem 0; padding: 1rem 1.2rem; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; font-style: normal; }
+.account-notice p { margin: 0 0 .7rem; color: var(--text); }
+.study-page .study-back { border: 0; background: none; padding: 0; color: var(--text-dim); }
+.recall-today { display: grid; grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.recall-steps { list-style: none; padding: 0; margin: 0 0 1.1rem; display: grid; gap: .55rem; color: var(--text-dim); }
+.recall-steps li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: .6rem; }
+.recall-steps strong { color: var(--text); font-weight: 600; }
+.recall-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.recall-bar ol { list-style: none; display: flex; gap: .9rem; padding: 0; margin: 0; color: var(--text-dim); font-size: .92rem; }
+.recall-bar [aria-current] { color: var(--text); font-weight: 600; box-shadow: 0 2px var(--accent); }
+.recall-side h2 { font-size: 1.35rem; }
+.study-page .recall-line { color: var(--text); font-size: 1.05rem; line-height: 1.55; }
+.study-page .recall-memo { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--line); font-size: .92rem; }
+.recall-side details { margin-top: 1rem; color: var(--text-dim); font-size: .9rem; }
+.recall-side summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.recall-type { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; margin-bottom: .7rem; }
+.recall-fork-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); gap: 1rem; margin-bottom: 1rem; }
+.recall-fork-boards h3 { margin: .8rem 0 .2rem; }
+.study-page .recall-fork-boards p { margin: 0; }
+.recall-summary { max-width: 640px; }
+.recall-summary h1 { margin-bottom: .8rem; }
+@media (max-width: 760px) {
+  .recall-today { grid-template-columns: minmax(0, 1fr); }
+  .recall-today .mini-board { max-width: 190px; }
+  .recall-bar { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; margin-bottom: .7rem; }
+  .recall-bar .study-meter { grid-column: 1 / -1; grid-row: 2; }
+  .recall-side { padding: 1rem; }
+}
+@media (max-width: 560px) {
+  .recall-fork-boards { grid-template-columns: minmax(0, 250px); justify-content: center; gap: .6rem; }
+  .recall-fork-boards .study-card { padding: .4rem; }
+  .recall-fork-boards h3 { margin-top: .4rem; }
+  .recall-fork:not([data-found]) h3 { position: absolute; clip-path: inset(50%); }
+}
+.recall-exercises summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }

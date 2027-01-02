@@ -3,6 +3,7 @@ import { defaultPieces } from 'react-chessboard'
 import './study.css'
 import { BOARD_DARK, BOARD_LIGHT } from '../lib/boardTheme.js'
 import { archiveAnalysisStatus, createGameArchive } from '../lib/gameArchive.js'
+import { GAMES_EVENT } from '../lib/cloudSync.js'
 
 // A still picture of a position: many can stay on one page without slowing it down.
 export const MiniBoard = memo(function MiniBoard({ fen, side = 'w', label }) {
@@ -37,7 +38,11 @@ export function useSavedGames() {
   const [error, setError] = useState('')
   const reload = useCallback(() => archive.list().then(rows => { setRecords(rows.sort(newestFirst)); setError('') })
     .catch(problem => { setRecords(rows => rows ?? []); setError(problem.message) }), [archive])
-  useEffect(() => { void reload(); return () => { void archive.close() } }, [archive, reload])
+  useEffect(() => {
+    void reload()
+    window.addEventListener(GAMES_EVENT, reload)
+    return () => { window.removeEventListener(GAMES_EVENT, reload); void archive.close() }
+  }, [archive, reload])
   return { archive, records, error, reload }
 }
 

@@ -7,12 +7,15 @@
     "openings:build": "node scripts/build-opening-catalog.mjs",
     "dev": "vite",
     "build": "vite build",
+    "build:cloudflare": "vite build --config scripts/cloudflare-build.config.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "test:study": "playwright test --config scripts/qa-study.config.js"
+    "test:study": "playwright test --config scripts/qa-study.config.js",
+    "test:cloud": "playwright test --config scripts/qa-cloud.config.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
     "chess.js": "^1.0.0",
     "react": "^19.0.0",
     "react-chessboard": "^5.8.0",
