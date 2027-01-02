@@ -107,6 +107,7 @@ for (const width of [1497, 390]) test(`personal branch, illegal move, assistance
   expect((await session(page)).attempt.deviations).toEqual([])
   await play(page, 'Nf3')
   expect((await session(page)).attempt.deviations[0].kind).toBe('outside')
+  await page.getByRole('button', { name: 'Riprova la posizione', exact: true }).click()
   await page.getByRole('button', { name: 'Chiedi un indizio', exact: true }).click()
   const snapshot = await session(page)
   await page.reload()
@@ -185,7 +186,7 @@ test('corrupted and older-version data remain untouched; write failure is visibl
   await openReps(other)
   await other.getByRole('textbox', { name: 'Nome del repertorio', exact: true }).fill('In memoria')
   await other.getByRole('button', { name: 'Crea repertorio', exact: true }).click()
-  await expect(other.getByRole('alert')).toContainText('non permette di salvare')
+  await expect(other.getByRole('alert').filter({ hasText: 'non permette di salvare' })).toBeVisible()
   await other.close()
 })
 

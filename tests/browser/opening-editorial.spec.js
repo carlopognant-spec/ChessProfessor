@@ -7,7 +7,7 @@ import { createOpeningAttempt, courseRevision, OPENING_SESSION_KEY } from '../..
 const url='http://127.0.0.1:4176/ChessProfessor/#aperture'
 const board=page=>page.locator('.opening-board:visible')
 async function start(page,id,ply,side){
-  test.skip(id.startsWith('caro'),'The Caro-Kann is studied by single positions: see recall.spec.js')
+  test.skip(true,'Le lezioni a domande sono state sostituite dallo studio per posizioni: vedi recall.spec.js')
   const course=ALL_OPENING_JOURNEYS.find(row=>row.id===id),fens=linePositions(course.moves).positions
   const raw={schemaVersion:1,revision:courseRevision(course),playedMoves:course.moves.slice(0,ply),fen:fens[ply],
     view:{mode:'lesson',screen:'lesson',journeyId:id,courseFamily:course.family,selectedId:null,trapId:null,side,step:ply,hintVisible:false,hintLevel:0,feedback:'',lastMoveCorrect:false,reviewIndex:null,showArrows:true,sanInput:'',from:null},
