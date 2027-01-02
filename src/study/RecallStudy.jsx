@@ -6,7 +6,7 @@ import MoveSound from '../components/MoveSound.jsx'
 import { boardSquares } from '../lib/boardTheme.js'
 import { localDay } from '../lib/openingSrs.js'
 import { addDays, dueItems, gameMisses, gradeItem, lineProgress, noteGameMiss, recallDeck, updateRecall } from '../lib/recall.js'
-import { answerTask, buildSession, forkView, nextCourse, nextTask, showAnswer } from '../lib/recallSession.js'
+import { answerTask, buildSession, forkView, missFork, nextCourse, nextTask, showAnswer } from '../lib/recallSession.js'
 import { readStudyData } from '../lib/studyProgress.js'
 import { familyTitle, moveLabel, positionAfter } from '../lib/studyCatalog.js'
 import { MiniBoard, ProgressBar } from './shared.jsx'
@@ -15,6 +15,7 @@ import { useMyOpenings } from './myOpenings.jsx'
 const PHASES = [['learn', 'Impara'], ['link', 'Collega'], ['mix', 'Mischia']]
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
 const ARROW = '#2f7fd6', LAST = { backgroundColor: 'rgba(111,183,255,.45)' }, PICKED = { backgroundColor: 'rgba(255,214,102,.6)' }
+const RIGHT = { backgroundColor: 'rgba(129,182,76,.55)' }, TARGET = { backgroundImage: 'radial-gradient(circle, rgba(8,32,58,.45) 22%, transparent 24%)' }
 
 /** @param request {id, courseId, startPly, start} what another page asked to open */
 export default function RecallStudy({ family, side, onSide, workspace, request, active, onBack, extra }) {
@@ -60,7 +61,7 @@ export default function RecallStudy({ family, side, onSide, workspace, request, 
       <div><h2 id="recall-today">La sessione di oggi</h2>
         <ol className="recall-steps">
           <li><strong>Impara</strong>{next ? `Poche mosse nuove: ${next.title}. Prima con la freccia, poi da solo.` : 'Hai già studiato tutte le mosse.'}</li>
-          <li><strong>Collega</strong>Rigiochi la variante e trovi il bivio con una che le somiglia.</li>
+          <li><strong>Collega</strong>Rigiochi la variante e impari a riconoscerla da una che le somiglia.</li>
           <li><strong>Mischia</strong>{reviews ? `${plural(reviews, 'posizione', 'posizioni')} da ripassare, senza sapere quale variante arriva.` : 'Posizioni a sorpresa da quello che hai studiato.'}</li>
         </ol>
         <div className="study-actions"><button type="button" className="primary" onClick={() => begin({})}>Comincia</button>
@@ -92,7 +93,7 @@ function Session({ deck, session, setSession, record, active, onExit }) {
       <ProgressBar percent={Math.round(100 * session.index / session.tasks.length)} label="Avanzamento della sessione" />
       <button type="button" onClick={onExit}>Esci</button>
     </header>
-    {task.kind === 'fork' ? <Fork key={session.index} deck={deck} task={task} onNext={() => setSession(nextTask(session))} />
+    {task.kind === 'fork' ? <Fork key={session.index} deck={deck} task={task} record={record} onMiss={row => setSession(current => missFork(current, row))} onNext={() => setSession(current => nextTask(current))} />
       : task.kind === 'plan' ? <Plan deck={deck} session={session} task={task} onNext={() => setSession(nextTask(session))} />
       : <MoveTask deck={deck} session={session} task={task} setSession={setSession} record={record} active={active} memo={memo} setMemo={setMemo} />}
   </>
@@ -106,9 +107,16 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
   const answer = useMemo(() => new Chess(before).move(item.san), [before, item])
   const opponent = useMemo(() => task.ply ? new Chess(positionAfter(course.moves, task.ply - 1)).move(course.moves[task.ply - 1]) : null, [course, task.ply])
   const done = session.status === 'right', previous = session.tasks[session.index - 1]
-  const follows = previous?.kind === 'move' && previous.courseId === task.courseId && previous.ply === task.ply - 2
-  // The first meeting with a move stays on screen until its reason has been read.
-  const waits = task.help === 2
+  const continues = index => { const now = session.tasks[index], old = session.tasks[index - 1]; return old?.kind === 'move' && old.courseId === now.courseId && old.ply === now.ply - 2 }
+  const follows = continues(session.index)
+  // A position that does not follow gets a new board: a piece still sliding would stay drawn on the wrong square.
+  let boardStart = session.index
+  while (continues(boardStart)) boardStart--
+  // The reason of the last move stays readable, unless it gives this answer away.
+  const memoFits = memo?.note && task.help !== 2 && (follows || (task.phase === 'mix' && previous?.kind === 'move' && previous.id === memo.id && memo.ply < task.ply))
+  // A new move, or one just missed, stays on screen until its reason has been read.
+  const [slipped, setSlipped] = useState(-1)
+  const waits = task.help === 2 || slipped === session.index
   useEffect(() => { setFrom(null); setTyped('') }, [session.index])
   useEffect(() => {
     if (!done || waits || !active) return
@@ -121,6 +129,7 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
       const next = gradeItem(state, task.id, outcome.grade === 'right')
       return task.miss ? noteGameMiss(next, task.miss) : next
     })
+    if (outcome.session.status === 'wrong') setSlipped(session.index)
     setSession(outcome.session)
   }
   function play(move) {
@@ -132,7 +141,7 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
     finish(outcome)
     if (outcome.result !== 'right') return false
     setSound({ id: `${session.index}`, san: item.san })
-    setMemo({ label: moveLabel(task.ply, item.san), note: item.note, title: course.title })
+    setMemo({ label: moveLabel(task.ply, item.san), note: item.note, id: task.id, ply: task.ply })
     return true
   }
   const drop = ({ sourceSquare, targetSquare }) => Boolean(targetSquare) && play({ from: sourceSquare, to: targetSquare, promotion: 'q' })
@@ -145,10 +154,10 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
   const shown = session.status === 'wrong' || task.help === 2
   const squares = {}
   if (!done && opponent) squares[opponent.from] = squares[opponent.to] = LAST
-  if (done) squares[answer.from] = squares[answer.to] = { backgroundColor: 'rgba(129,182,76,.55)' }
+  if (done) squares[answer.from] = squares[answer.to] = RIGHT
   else if (task.help === 1 && !shown) squares[answer.from] = PICKED
   if (!done && from) { squares[from] = PICKED
-    for (const move of new Chess(before).moves({ square: from, verbose: true })) squares[move.to] = { ...squares[move.to], backgroundImage: 'radial-gradient(circle, rgba(8,32,58,.45) 22%, transparent 24%)' } }
+    for (const move of new Chess(before).moves({ square: from, verbose: true })) squares[move.to] = { ...squares[move.to], ...TARGET } }
   const several = deck.prepared.get(item.key).size > 1
   const title = done ? 'Giusto.' : session.status === 'wrong' ? `Qui si gioca ${item.san}.`
     : task.help === 2 ? `Nuova mossa: ${item.san}` : task.help === 1 ? 'Dove va il pezzo evidenziato?'
@@ -159,7 +168,7 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
     : several && task.phase === 'mix' ? `Gioca la mossa di «${course.title}».` : null
   return <div className="study-play">
     <div><div className="study-play-board" data-position={done ? after : before}>
-      <Chessboard options={{ id: 'recall-board', position: done ? after : before, boardOrientation: side === 'b' ? 'black' : 'white', allowDragging: !done, allowDrawingArrows: false,
+      <Chessboard key={boardStart} options={{ id: 'recall-board', position: done ? after : before, boardOrientation: side === 'b' ? 'black' : 'white', allowDragging: !done, allowDrawingArrows: false,
         showAnimations: done || follows, animationDurationInMs: 180, ...boardSquares, squareStyles: squares, onPieceDrop: drop, onSquareClick: click,
         arrows: shown && !done ? [{ startSquare: answer.from, endSquare: answer.to, color: ARROW }] : [] }} />
     </div></div>
@@ -171,7 +180,7 @@ function MoveTask({ deck, session, task, setSession, record, active, memo, setMe
       <div className="study-actions">
         {done && waits && <button type="button" className="primary" autoFocus onClick={() => setSession(nextTask(session))}>Avanti</button>}
         {!shown && !done && <button type="button" onClick={() => finish(showAnswer(session))}>Mostra la mossa</button>}</div>
-      {!done && memo && task.help !== 2 && <p className="recall-memo"><strong>{memo.label}</strong> {memo.note}</p>}
+      {!done && memoFits && <p className="recall-memo">{!follows && 'Posizione di prima: '}<strong>{memo.label}</strong> {memo.note}</p>}
       <details><summary>Altre opzioni</summary>
         <form className="recall-type" onSubmit={event => { event.preventDefault(); if (typed.trim()) play(typed.trim()) }}>
           <label>Scrivi la mossa<input value={typed} onChange={event => setTyped(event.target.value)} placeholder="es. Nf6" autoComplete="off" disabled={done} /></label><button disabled={done || !typed.trim()}>Gioca</button></form>
@@ -184,24 +193,68 @@ function Plan({ deck, session, task, onNext }) {
   const course = deck.course(task.courseId)
   const last = session.tasks.slice(0, session.index).filter(row => row.courseId === task.courseId && row.kind === 'move').reduce((ply, row) => Math.max(ply, row.ply), 0)
   return <section className="study-card study-today"><MiniBoard fen={positionAfter(course.moves, last + 1)} side={deck.side} label={`${course.title}, fin dove sei arrivato`} />
-    <div><p className="study-kicker">{course.title}</p><h2>Il piano</h2><p className="recall-line">{deck.side === 'w' ? course.whitePlan : course.blackPlan}</p>
+    <div><p className="study-kicker">{course.title}</p><h2>Il piano</h2><p className="recall-line">{(deck.side === 'w' ? course.whitePlan : course.blackPlan).replace(/…(?=\S)/g, '…\u2060')}</p>
       <button type="button" className="primary" autoFocus onClick={onNext}>Avanti</button></div></section>
 }
 
-function Fork({ deck, task, onNext }) {
-  const { sides, squares } = useMemo(() => forkView(deck, task), [deck, task])
-  const [found, setFound] = useState(false), [missed, setMissed] = useState(false)
-  const styles = found ? Object.fromEntries(squares.map(square => [square, PICKED])) : {}
-  const ply = task.a.ply - 1
-  return <section className="recall-fork" data-found={found || undefined}><div role="status"><h2>{found ? 'Ecco il bivio' : 'Trova il bivio'}</h2>
-    <p>{found ? 'Fin qui era tutto uguale. Ora gioca la risposta giusta a ciascuna.' : missed ? 'Quella casa è uguale nelle due scacchiere. Riprova.'
-      : `Le due posizioni differiscono solo per l’ultima mossa ${deck.side === 'b' ? 'del Bianco' : 'del Nero'}. Tocca una casa che è cambiata.`}</p></div>
-    <div className="recall-fork-boards">{sides.map((side, i) => <article className="study-card" key={side.courseId}>
-      <div className="study-play-board"><Chessboard options={{ id: `fork-${i}`, position: side.fen, boardOrientation: deck.side === 'b' ? 'black' : 'white', allowDragging: false, allowDrawingArrows: false,
-        showNotation: false, ...boardSquares, squareStyles: styles, onSquareClick: ({ square }) => { if (!found) { setFound(squares.includes(square)); setMissed(!squares.includes(square)) } } }} /></div>
-      <h3>{found ? side.course.title : i ? 'Seconda posizione' : 'Prima posizione'}</h3>{found && <p><strong>{moveLabel(ply, side.move)}</strong></p>}</article>)}</div>
-    <div className="study-actions">{found ? <button type="button" className="primary" autoFocus onClick={onNext}>Gioca le risposte</button>
-      : <button type="button" onClick={() => setFound(true)}>Mostra il bivio</button>}</div></section>
+// One board: the opponent moves, the learner names the variation and then answers. Then the same with the other move.
+function Fork({ deck, task, record, onMiss, onNext }) {
+  const rows = useMemo(() => forkView(deck, task), [deck, task])
+  const [index, setIndex] = useState(0), [stage, setStage] = useState('wait'), [named, setNamed] = useState(null)
+  const [from, setFrom] = useState(null), [other, setOther] = useState(null)
+  const row = rows[index], item = deck.items.get(row.id), done = stage === 'right', playing = stage === 'move' || stage === 'wrong'
+  const last = useMemo(() => new Chess(row.before).move(row.move), [row])
+  const answer = useMemo(() => new Chess(row.fen).move(item.san), [row, item])
+  const names = deck.courses.filter(course => rows.some(branch => branch.courseId === course.id))
+  const white = deck.side === 'b' ? 'Il Bianco' : 'Il Nero', label = moveLabel(row.ply - 1, row.move)
+  // The common position stays still for a moment, so the move that decides is seen.
+  useEffect(() => { if (stage !== 'wait') return
+    const timer = setTimeout(() => setStage(index ? 'move' : 'name'), index ? 1400 : 900)
+    return () => clearTimeout(timer) }, [stage, index])
+  function miss() {
+    if (stage === 'move') { record(state => gradeItem(state, row.id, false)); onMiss(row) }
+    setOther(null); setStage('wrong')
+  }
+  function play(move) {
+    if (!playing) return false
+    let played
+    try { played = new Chess(row.fen).move(move) } catch { return false }
+    setFrom(null)
+    if (played.san === item.san) { if (stage === 'move') record(state => gradeItem(state, row.id, true)); setOther(null); setStage('right'); return true }
+    const prepared = [...deck.prepared.get(item.key)].map(key => deck.items.get(key)).find(known => known.san === played.san)
+    if (prepared) setOther(prepared); else miss()
+    return false
+  }
+  function click({ square }) {
+    if (!playing || (from && from !== square && play({ from, to: square, promotion: 'q' }))) return
+    setFrom(new Chess(row.fen).get(square)?.color === deck.side ? square : null)
+  }
+  function next() { if (index) onNext(); else { setIndex(1); setNamed(null); setStage('wait') } }
+  const squares = done ? { [answer.from]: RIGHT, [answer.to]: RIGHT } : stage === 'wait' ? {} : { [last.from]: LAST, [last.to]: LAST }
+  if (from) { squares[from] = PICKED
+    for (const move of new Chess(row.fen).moves({ square: from, verbose: true })) squares[move.to] = { ...squares[move.to], ...TARGET } }
+  const position = done ? answer.after : stage === 'wait' ? row.before : row.fen
+  const title = done ? 'Giusto.' : stage === 'wrong' ? `Qui si gioca ${item.san}.` : stage === 'move' ? 'E tu che cosa giochi?'
+    : stage === 'name' ? 'Che variante è?' : index ? 'Torniamo indietro di una mossa' : `Guarda che cosa gioca ${white.toLowerCase()}`
+  return <div className="study-play">
+    <div><div className="study-play-board" data-position={position}><Chessboard options={{ id: 'fork-board', position, boardOrientation: deck.side === 'b' ? 'black' : 'white',
+      allowDragging: playing, allowDrawingArrows: false, animationDurationInMs: 250, ...boardSquares, squareStyles: squares, onSquareClick: click,
+      onPieceDrop: ({ sourceSquare, targetSquare }) => Boolean(targetSquare) && play({ from: sourceSquare, to: targetSquare, promotion: 'q' }),
+      arrows: stage === 'wrong' ? [{ startSquare: answer.from, endSquare: answer.to, color: ARROW }] : [] }} /></div></div>
+    <section className="study-card recall-side" aria-label="Riconosci la variante">
+      <p className="study-kicker">Riconosci la variante, {index + 1} di 2</p>
+      <div role="status"><h2>{title}</h2>
+        {stage === 'wait' ? <p>{index ? `Stavolta ${white.toLowerCase()} cambia mossa.` : 'La sua mossa decide la variante.'}</p>
+          : stage === 'name' ? <p>{white} ha giocato <strong>{label}</strong>.</p>
+          : <p>{index ? 'Ora con' : named === row.courseId ? 'Sì: con' : 'No: con'} <strong>{label}</strong> è «{row.course.title}».</p>}
+        {done && <p className="recall-line">{item.note}</p>}
+        {other && <p>Va bene anche {other.san}, ma qui alleniamo «{row.course.title}».</p>}</div>
+      <div className="study-actions">
+        {stage === 'name' && names.map(course => <button type="button" key={course.id} data-name={course.id} onClick={() => { setNamed(course.id); setStage('move') }}>{course.title}</button>)}
+        {stage === 'move' && <button type="button" onClick={miss}>Mostra la mossa</button>}
+        {done && <button type="button" className="primary" autoFocus onClick={next}>{index ? 'Avanti' : 'E se cambia mossa?'}</button>}</div>
+    </section>
+  </div>
 }
 
 function Summary({ deck, session, recall, onAgain, onExit }) {

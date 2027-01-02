@@ -27,7 +27,7 @@ export function findFork(deck, courseId, known) {
     if (split < 0 || split >= other.moves.length || split % 2 === (deck.side === 'w' ? 0 : 1)) continue
     const a = mine.find(row => row.ply === split + 1), b = deck.lines.get(other.id).find(row => row.ply === split + 1)
     if (!a || !b || !known.has(a.id) || !known.has(b.id)) continue
-    if (!best || split > best.split) best = { split, a: { courseId, ply: split + 1 }, b: { courseId: other.id, ply: split + 1 } }
+    if (!best || split > best.split) best = { split, a: { courseId, ply: split + 1, id: a.id }, b: { courseId: other.id, ply: split + 1, id: b.id } }
   }
   return best
 }
@@ -59,14 +59,7 @@ export function buildSession({ state, deck, courseId = null, exits = [], focus =
     if (studied.length > (lesson?.moves.length ?? 0)) for (const row of studied) move('link', course.id, row)
     tasks.push({ kind: 'plan', phase: 'link', courseId: course.id })
     const fork = findFork(deck, course.id, known)
-    if (fork) {
-      tasks.push({ kind: 'fork', phase: 'link', ...fork })
-      for (const side of shuffle([fork.a, fork.b], random)) {
-        const rows = deck.lines.get(side.courseId).filter(row => row.ply >= side.ply)
-        const stop = rows.findIndex(row => !known.has(row.id))
-        for (const row of (stop < 0 ? rows : rows.slice(0, stop)).slice(0, side === fork.b ? 3 : 1)) move('link', side.courseId, row)
-      }
-    }
+    if (fork) { const [a, b] = shuffle([fork.a, fork.b], random); tasks.push({ kind: 'fork', phase: 'link', split: fork.split, a, b }) }
   }
   const mixed = new Map(), add = (item, extra = {}) => { if (!mixed.has(item.id)) mixed.set(item.id, { item, extra }) }
   if (focus) {
@@ -114,21 +107,20 @@ function miss(session, task) {
   return { grade: first && task.help === 0 ? 'wrong' : null, session: { ...session, tasks, retries, status: 'wrong', other: null,
     missed: first && task.help === 0 && !session.missed.includes(task.id) ? [...session.missed, task.id] : session.missed } }
 }
+/** A wrong answer at the fork: the position comes back at the end, like any other missed move. */
+export function missFork(session, { courseId, ply, id }) {
+  if (session.missed.includes(id)) return session
+  return { ...session, missed: [...session.missed, id], tasks: [...session.tasks, { kind: 'move', phase: 'mix', courseId, ply, id, help: 0, retry: true }] }
+}
 /** Asking for the move counts as not remembering it. */
 export const showAnswer = session => miss(session, session.tasks[session.index])
 export const nextTask = session => ({ ...session, index: session.index + 1, status: 'ask', other: null })
 
 const fenAfter = (moves, count) => { const game = new Chess(); for (const san of moves.slice(0, count)) game.move(san); return game.fen() }
-/** The squares where two positions differ: any of them answers "what changed?". */
+/** The two branches of a fork: same game until the opponent's last move. */
 export function forkView(deck, task) {
-  const sides = [task.a, task.b].map(side => {
+  return [task.a, task.b].map(side => {
     const course = deck.course(side.courseId)
-    return { ...side, course, fen: fenAfter(course.moves, side.ply), move: course.moves[side.ply - 1], answer: course.moves[side.ply] }
+    return { ...side, course, before: fenAfter(course.moves, side.ply - 1), fen: fenAfter(course.moves, side.ply), move: course.moves[side.ply - 1] }
   })
-  const boards = sides.map(side => new Chess(side.fen)), squares = []
-  for (const file of 'abcdefgh') for (let rank = 1; rank <= 8; rank++) {
-    const pieces = boards.map(board => { const piece = board.get(file + rank); return piece ? piece.color + piece.type : '' })
-    if (pieces[0] !== pieces[1]) squares.push(file + rank)
-  }
-  return { sides, squares }
 }

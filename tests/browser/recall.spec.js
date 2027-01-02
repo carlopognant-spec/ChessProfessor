@@ -62,6 +62,7 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
     const san = (await heading.textContent()).match(/^Qui si gioca (.+)\.$/)[1]
     await answer(page, san)
     await expect(heading).toHaveText('Giusto.')
+    await side(page).getByRole('button', { name: 'Avanti' }).click()
     if (++shown > 40) throw Error('La sessione non finisce.')
   }
   expect(fromGame).toBe(true)
@@ -71,8 +72,10 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
 
   // The next sitting brings a similar line and its fork.
   await page.getByRole('button', { name: 'Comincia', exact: true }).click()
-  while (!await page.getByRole('heading', { name: 'Trova il bivio' }).isVisible()) {
+  const fork = page.getByRole('region', { name: 'Riconosci la variante' })
+  while (!await page.getByRole('heading', { name: 'Che variante è?' }).isVisible()) {
     if (await page.getByRole('heading', { name: 'Il piano' }).isVisible()) { await page.getByRole('button', { name: 'Avanti' }).click(); continue }
+    if (await fork.isVisible()) { await page.waitForTimeout(100); continue }
     const heading = side(page).getByRole('heading')
     if (await heading.textContent().catch(() => 'Giusto.') === 'Giusto.') { const next = side(page).getByRole('button', { name: 'Avanti' }); if (await next.isVisible()) await next.click(); else await page.waitForTimeout(100); continue }
     const show = side(page).getByRole('button', { name: 'Mostra la mossa' })
@@ -81,12 +84,26 @@ for (const [device, viewport] of [['computer', { width: 1366, height: 820 }], ['
     await answer(page, text.match(/(?:Qui si gioca |Nuova mossa: )([^ ]+?)\.?$/)[1])
     await expect(heading).toHaveText('Giusto.')
   }
-  await page.locator('#fork-0-square-a8').click()
-  await expect(page.getByText('Quella casa è uguale')).toBeVisible()
-  await page.locator('#fork-0-square-e4').click()
-  await expect(page.getByRole('heading', { name: 'Ecco il bivio' })).toBeVisible()
-  await fits(); await shot(page, `${device}-bivio`)
-  await page.getByRole('button', { name: 'Gioca le risposte' }).click()
+  // The opponent moves, the learner names the variation and answers; then the other move on the same board.
+  const reply = { 'caro:advance': ['c8', 'f5', 'Bf5'], caro: ['d5', 'e4', 'dxe4'] }
+  const tap = async square => page.locator(`#fork-board-square-${square}`).click()
+  const first = await fork.getByText('3. e5').isVisible() ? 'caro:advance' : 'caro', second = first === 'caro' ? 'caro:advance' : 'caro'
+  await fits(); await shot(page, `${device}-riconosci`)
+  await fork.locator(`[data-name="${first}"]`).click()
+  await expect(fork.getByText('Sì: con')).toBeVisible()
+  await tap('a7'); await tap('a6')
+  await expect(fork.getByRole('heading')).toHaveText(`Qui si gioca ${reply[first][2]}.`)
+  await tap(reply[first][0]); await tap(reply[first][1])
+  await expect(fork.getByRole('heading')).toHaveText('Giusto.')
+  await shot(page, `${device}-risposta`)
+  await fork.getByRole('button', { name: 'E se cambia mossa?' }).click()
+  await expect(fork.getByRole('heading')).toHaveText('Torniamo indietro di una mossa')
+  await expect(fork.getByRole('heading')).toHaveText('E tu che cosa giochi?')
+  await fits(); await shot(page, `${device}-cambia`)
+  await tap(reply[second][0]); await tap(reply[second][1])
+  await expect(fork.getByRole('heading')).toHaveText('Giusto.')
+  await fork.getByRole('button', { name: 'Avanti' }).click()
+  await expect(side(page).getByText('Posizione a sorpresa')).toBeVisible()
   await side(page).locator('summary').click()
   await expect(side(page).getByLabel('Scrivi la mossa')).toBeVisible()
   await page.getByRole('button', { name: 'Esci' }).click()

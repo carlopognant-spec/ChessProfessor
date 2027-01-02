@@ -17,6 +17,7 @@
 .study-actions, .study-choice { display: flex; flex-wrap: wrap; gap: .5rem; }
 .study-home-top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.1rem; align-items: start; }
 .study-today { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 1.3rem; align-items: center; }
+.study-today > :only-child { grid-column: 1 / -1; max-width: 60ch; }
 .study-today h2 { font-size: 1.4rem; }
 .study-page .study-kicker { color: var(--accent); font-size: .88rem; margin-bottom: .35rem; }
 .mini-board { display: block; width: 100%; height: auto; border-radius: 6px; overflow: hidden; pointer-events: none; min-width: 0; align-self: start; }
@@ -60,7 +61,8 @@
 .study-text { max-width: 720px; }
 .study-text p { color: var(--text); font-size: 1.02rem; line-height: 1.65; }
 .study-text > button { margin-top: 1.4rem; }
-@media (max-width: 1050px) { .study-home-top { grid-template-columns: minmax(0, 1fr); } .study-play { grid-template-columns: minmax(0, 1fr); } .study-play-board { max-width: 600px; } }
+@media (max-width: 1050px) { .study-home-top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .study-play { grid-template-columns: minmax(0, 1fr); } .study-play-board { max-width: min(600px, calc(100dvh - 300px)); } }
 @media (max-width: 760px) {
   .study-page { padding: 1.1rem .9rem 1.6rem; }
   .study-page h1 { font-size: 1.55rem; }
@@ -93,9 +95,6 @@
 .recall-side details { margin-top: 1rem; color: var(--text-dim); font-size: .9rem; }
 .recall-side summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .recall-type { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; margin-bottom: .7rem; }
-.recall-fork-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); gap: 1rem; margin-bottom: 1rem; }
-.recall-fork-boards h3 { margin: .8rem 0 .2rem; }
-.study-page .recall-fork-boards p { margin: 0; }
 .recall-summary { max-width: 640px; }
 .recall-summary h1 { margin-bottom: .8rem; }
 @media (max-width: 760px) {
@@ -104,11 +103,5 @@
   .recall-bar { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; margin-bottom: .7rem; }
   .recall-bar .study-meter { grid-column: 1 / -1; grid-row: 2; }
   .recall-side { padding: 1rem; }
-}
-@media (max-width: 560px) {
-  .recall-fork-boards { grid-template-columns: minmax(0, 250px); justify-content: center; gap: .6rem; }
-  .recall-fork-boards .study-card { padding: .4rem; }
-  .recall-fork-boards h3 { margin-top: .4rem; }
-  .recall-fork:not([data-found]) h3 { position: absolute; clip-path: inset(50%); }
 }
 .recall-exercises summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }

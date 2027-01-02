@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
 import { RECALL_KEY, addDays, deckProgress, dueItems, emptyRecall, gameMisses, gradeItem, importCompletedLines, noteGameMiss, readRecall, recallDeck, updateRecall } from '../src/lib/recall.js'
-import { answerTask, buildSession, findFork, forkView, nextTask, showAnswer } from '../src/lib/recallSession.js'
+import { answerTask, buildSession, findFork, forkView, missFork, nextTask, showAnswer } from '../src/lib/recallSession.js'
 import { theoryIndex } from '../src/lib/studyCatalog.js'
 import { theoryReport } from '../src/lib/theoryExit.js'
 import { parsePgnDocument } from '../src/lib/pgnDocument.js'
@@ -89,10 +89,14 @@ describe('a study session', () => {
     const session = buildSession({ state, deck, today, random })
     expect(session.courseId).toBe('caro:advance')
     const fork = session.tasks.find(task => task.kind === 'fork')
-    expect([fork.a, fork.b].map(row => row.courseId)).toEqual(['caro:advance', 'caro'])
+    expect([fork.a, fork.b].map(row => row.courseId).sort()).toEqual(['caro', 'caro:advance'])
     const view = forkView(deck, fork)
-    expect(view.sides.map(row => [row.move, row.answer])).toEqual([['e5', 'Bf5'], ['Nc3', 'dxe4']])
-    expect(view.squares.sort()).toEqual(['b1', 'c3', 'e4', 'e5'])
+    expect(view.map(row => [row.move, deck.items.get(row.id).san]).sort((a, b) => b[0].localeCompare(a[0], 'en') * -1)).toEqual([['e5', 'Bf5'], ['Nc3', 'dxe4']])
+    expect(view[0].before).toBe(view[1].before)
+    const missed = missFork(missFork(session, view[0]), view[0])
+    expect(missed.missed).toEqual([view[0].id])
+    expect(missed.tasks).toHaveLength(session.tasks.length + 1)
+    expect(missed.tasks.at(-1)).toMatchObject({ kind: 'move', phase: 'mix', id: view[0].id })
     expect(run(session, state).session.missed).toEqual([])
   })
   it('never offers a fork whose answers are unknown, nor the learner’s own choice', () => {
