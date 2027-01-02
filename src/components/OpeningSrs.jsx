@@ -1,12 +1,16 @@
 import { OPENING_SRS_GRADES } from '../lib/openingSrs.js'
+import { familyTitle, sideLabel } from '../lib/studyCatalog.js'
 
 const calendarDate = day => new Date(day + 'T12:00:00').toLocaleDateString('it-IT')
 
-export function OpeningDueReviews({ items, courses, total, onStart, history = [] }) {
+export function OpeningDueReviews({ items, courses, total, onStart, history = [], positions = [], onReview }) {
   return <section className="opening-srs" aria-labelledby="opening-due-title">
     <h2 id="opening-due-title">Ripassa oggi</h2>
-    <p>{items.length ? items.length === 1 ? 'Una linea da ripassare.' : `${items.length} linee da ripassare.` : 'Nessun ripasso in scadenza.'}{total > items.length ? ` Altre ${total - items.length} torneranno nei prossimi giorni.` : ''}</p>
-    {!total && <p className="opening-small">Quando completi una variante, torna qui dopo qualche giorno per non dimenticarla.</p>}
+    <p>{items.length ? items.length === 1 ? 'Una linea da ripassare.' : `${items.length} linee da ripassare.` : positions.length ? '' : 'Nessun ripasso in scadenza.'}{total > items.length ? ` Altre ${total - items.length} torneranno nei prossimi giorni.` : ''}</p>
+    {positions.length > 0 && <ul>{positions.map(row => <li key={row.family + row.side} data-recall-due={row.family}>
+      <span><strong>{familyTitle(row.family)}</strong> · {sideLabel(row.side)}<br/><span className="opening-small">{row.count === 1 ? 'Una posizione' : `${row.count} posizioni`} da ripassare</span></span>
+      <button onClick={() => onReview(row)} aria-label={`Ripassa ${familyTitle(row.family)}, ${sideLabel(row.side)}`}>Ripassa</button></li>)}</ul>}
+    {!total && !positions.length && <p className="opening-small">Quando impari una mossa, torna qui il giorno dopo per non dimenticarla.</p>}
     {items.length > 0 && <ul>{items.map(item => {
       const course = courses.find(row => row.id === item.courseId)
       return <li key={item.id}>

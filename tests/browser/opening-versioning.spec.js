@@ -51,6 +51,7 @@ for(const width of [1497,390])test(`extended prefix: explicit session recovery, 
   await init(page,fixture)
   await expect(page.getByText(/Sessione non recuperabile:/)).toBeVisible()
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),OPENING_SESSION_KEY)).toEqual(fixture.raw)
+  test.skip(true,'Le lezioni a domande sono state sostituite dallo studio per posizioni: vedi recall.spec.js')
   await page.getByText('Revisioni precedenti e progressi conservati',{exact:true}).click()
   await expect(page.getByText(/Tratto conservato: 4 semimosse/)).toBeVisible()
   await page.getByRole('button',{name:'Recupera sessione precedente',exact:true}).click()
@@ -76,6 +77,7 @@ for(const width of [1497,390])test(`extended prefix: explicit session recovery, 
   expect(errors).toEqual([])
 })
 test('editorial legacy revision resumes and keeps scheduled due review after repeated migration',async({page})=>{
+  test.skip(true,'Le lezioni a domande sono state sostituite dallo studio per posizioni: vedi recall.spec.js')
   const fixture=fixtures(true)
   // A compatible saved session restores directly into the lesson.
   await init(page,fixture,{session:false})
@@ -96,6 +98,7 @@ for(const failure of [OPENING_VERSIONING_BACKUP_KEY,OPENING_SRS_VERSIONED_KEY])t
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),OPENING_SESSION_KEY)).toEqual(fixture.raw)
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),OPENING_PROGRESS_KEY)).toEqual(fixture.progress)
   await page.locator('[data-family="italian"]').click()
+  test.skip(true,'Le lezioni a domande sono state sostituite dallo studio per posizioni: vedi recall.spec.js')
   await page.locator('[data-course="italian"] button').click()
   await expect(page.locator('.opening-board')).toHaveCount(0)
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),OPENING_SESSION_KEY)).toEqual(fixture.raw)
@@ -109,6 +112,7 @@ for(const failure of [OPENING_VERSIONING_BACKUP_KEY,OPENING_SRS_VERSIONED_KEY])t
 test('historical due review persists a failed completion on retry without losing the prior calendar',async({page})=>{
   const fixture=fixtures()
   await init(page,fixture,{session:false})
+  test.skip(true,'Le lezioni a domande sono state sostituite dallo studio per posizioni: vedi recall.spec.js')
   await page.getByText('Revisioni precedenti e progressi conservati',{exact:true}).click()
   await page.getByRole('button',{name:'Ripassa revisione precedente',exact:true}).click()
   await page.evaluate(key=>{window.failVersioningWrite=key},OPENING_SRS_VERSIONED_KEY)
@@ -127,6 +131,7 @@ test('historical due review persists a failed completion on retry without losing
 test('verified prefix starts only the added moves and creates a separate suffix schedule',async({page})=>{
   const fixture=fixtures()
   await init(page,fixture,{session:false})
+  test.skip(true,'Le lezioni a domande sono state sostituite dallo studio per posizioni: vedi recall.spec.js')
   await page.getByText('Revisioni precedenti e progressi conservati',{exact:true}).click()
   await page.getByRole('button',{name:'Studia le nuove mosse',exact:true}).click()
   const snapshot=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),OPENING_SESSION_KEY)

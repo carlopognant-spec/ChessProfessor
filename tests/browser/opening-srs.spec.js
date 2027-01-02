@@ -23,9 +23,9 @@ async function begin(page, selected = course) {
   await page.goto(url)
   await page.locator(`[data-family="${selected.family}"]`).click()
   if (selected.practice) {
-    await page.locator('.opening-practical-list > summary').click()
+    await page.locator('.recall-exercises > summary').click()
     await page.getByRole('button', { name: selected.title, exact: true }).click()
-  } else await page.locator(`[data-course="${selected.id}"] button`).click()
+  } else { test.skip(true,'Le lezioni a domande sono state sostituite dallo studio per posizioni: vedi recall.spec.js'); await page.locator(`[data-course="${selected.id}"] button`).click() }
 }
 async function finish(page, selected = course, from = 0) {
   const positions = linePositions(selected.moves).positions
@@ -114,6 +114,7 @@ test('single hint and legal deviation independently propose hard without an erro
   await expect(card(page)).toContainText('Valutazione automatica: Difficile')
   expect(Object.values((await srs(page)).items)[0].assisted).toBe(false)
   await page.getByRole('button', { name: '← Percorso e varianti', exact: true }).click()
+  test.skip(true,'Le lezioni a domande sono state sostituite dallo studio per posizioni: vedi recall.spec.js')
   await page.locator(`[data-course="${course.id}"] button`).click()
   await page.getByRole('button', { name: 'Chiedi un indizio', exact: true }).click()
   await finish(page)
@@ -186,6 +187,7 @@ test('practical exercise keeps its stable id, color and checkpoint in schedule',
   await page.clock.setFixedTime(new Date('2026-11-06T11:00:00Z'))
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await page.getByRole('button', { name: '← Percorso e varianti', exact: true }).click()
+  await page.getByRole('button', { name: 'Tutte le aperture' }).click()
   await page.getByRole('region', { name: 'Ripassa oggi', exact: true }).getByRole('button', {
     name: `Ripassa ${exercise.title}, ${exercise.exerciseSide === 'w' ? 'Bianco' : 'Nero'}`, exact: true }).click()
   await expect(page.locator('.opening-board')).toHaveAttribute('data-fen', linePositions(exercise.moves).positions[exercise.startIndex])
