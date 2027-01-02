@@ -134,3 +134,27 @@ test('the day after, the home page opens the review', async ({ page }) => {
   await page.goto(url + '#aperture')
   await expect(side(page)).toBeVisible()
 })
+
+for (const [family, moves, side] of [['kings-indian', ['Nf6', 'g6', 'Bg7', 'd6', 'O-O'], 'Nero'], ['english', ['c4', 'Nc3', 'g3', 'cxd5', 'Bg2'], 'Bianco']]) test(`${family}: the first moves and the added lines`, async ({ page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(url + '#aperture')
+  await page.locator(`[data-family="${family}"]`).click()
+  const { recallDeck } = await import('../../src/lib/recall.js')
+  const deck = recallDeck(family, side === 'Nero' ? 'b' : 'w')
+  await expect(page.locator('[data-course]')).toHaveCount(deck.courses.length)
+  await shot(page, family)
+  await page.getByRole('button', { name: 'Comincia', exact: true }).click()
+  for (const san of moves) {
+    await expect(page.getByRole('region', { name: 'Esercizio' }).getByRole('heading')).toHaveText(`Nuova mossa: ${san}`)
+    await answer(page, san)
+    await expect(page.getByRole('region', { name: 'Esercizio' }).getByRole('heading')).toHaveText('Giusto.')
+    await page.getByRole('region', { name: 'Esercizio' }).getByRole('button', { name: 'Avanti' }).click()
+  }
+  await page.getByRole('button', { name: 'Esci' }).click()
+  const added = deck.courses.at(-1)
+  await page.locator(`[data-course="${added.id}"]`).click()
+  await expect(page.getByText(added.title).first()).toBeVisible()
+  expect(errors).toEqual([])
+})

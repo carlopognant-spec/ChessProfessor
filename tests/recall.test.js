@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
-import { RECALL_KEY, addDays, deckProgress, dueItems, emptyRecall, gameMisses, gradeItem, importCompletedLines, noteGameMiss, readRecall, recallDeck, updateRecall } from '../src/lib/recall.js'
+import { RECALL_LINES } from '../src/data/recallLines.js'
+import { ALL_OPENING_JOURNEYS } from '../src/lib/openingJourneys.js'
+import { unusedNotes } from '../src/lib/recallNotes.js'
+import { RECALL_FAMILIES, RECALL_KEY, addDays, deckProgress, defaultSide, dueItems, emptyRecall, gameMisses, gradeItem, importCompletedLines, isRecallCourse, noteGameMiss, readRecall, recallDeck, recallDue, recallStarted, updateRecall } from '../src/lib/recall.js'
 import { answerTask, buildSession, findFork, forkView, missFork, nextTask, showAnswer } from '../src/lib/recallSession.js'
 import { theoryIndex } from '../src/lib/studyCatalog.js'
 import { theoryReport } from '../src/lib/theoryExit.js'
@@ -27,15 +30,36 @@ function run(session, state, plays = () => null) {
 }
 
 describe('positions to remember', () => {
-  it('shares equal positions between lines and explains the first eight moves of each', () => {
-    expect(deck.courses).toHaveLength(16)
-    expect(deck.items.size).toBe(217) // out of 256 moves
+  it('shares equal positions between lines', () => {
+    expect(deck.courses).toHaveLength(23)
+    expect(deck.items.size).toBeLessThan([...deck.lines.values()].flat().length)
+  })
+  it.each(RECALL_FAMILIES)('explains the first eight moves of each line: %s', family => {
+    const side = defaultSide(family), deck = recallDeck(family, side)
     for (const course of deck.courses) for (const { id, ply } of deck.lines.get(course.id)) {
       const item = deck.items.get(id)
-      if (ply <= 15) expect(item.note, `${course.id} ${ply}`).toMatch(/^[A-ZÈ].{10,120}\.$/)
+      if (ply <= 15 || course.recallOnly) expect(item.note, `${course.id} ${ply} ${item.san}`).toMatch(/^[A-ZÈ].{10,120}\.$/)
       const game = new Chess(); for (const san of course.moves.slice(0, ply)) game.move(san)
-      expect(game.turn()).toBe('b'); expect(game.moves()).toContain(item.san)
+      expect(game.turn()).toBe(side); expect(game.moves()).toContain(item.san)
     }
+    // A note under a move that is never shown would be lost in silence.
+    expect(unusedNotes(deck)).toEqual([])
+  })
+  it('adds legal lines, different from the published ones', () => {
+    expect(new Set(RECALL_LINES.map(row => row.id)).size).toBe(RECALL_LINES.length)
+    const published = new Set(ALL_OPENING_JOURNEYS.map(row => row.id))
+    for (const row of RECALL_LINES) {
+      expect(published.has(row.id), row.id).toBe(false); expect(isRecallCourse(row)).toBe(true)
+      const game = new Chess(); for (const san of row.moves) expect(game.move(san).san).toBe(san)
+      expect(row.moves.length).toBeGreaterThanOrEqual(20)
+      for (const plan of [row.whitePlan, row.blackPlan]) expect(plan).toMatch(/^.{40,200}\.$/)
+    }
+  })
+  it('prepares only the openings already begun', () => {
+    const id = recallDeck('english', 'w').lines.get('english')[0].id, state = gradeItem(emptyRecall(), id, true, today)
+    expect(recallStarted(state)).toMatchObject([{ family: 'english', side: 'w', count: 1 }])
+    expect(recallDue(state, '2027-02-01')).toEqual([{ family: 'english', side: 'w', count: 1 }])
+    expect(recallDue(emptyRecall())).toEqual([])
   })
   it('spaces what is known and brings back tomorrow what is missed', () => {
     const id = deck.lines.get('caro')[0].id
@@ -127,12 +151,12 @@ describe('a study session', () => {
   })
   it('ends, and covers the whole opening in the end', () => {
     let state = emptyRecall(), sittings = 0, day = today
-    while (deckProgress(state, deck).percent < 100 && sittings++ < 80) {
+    while (deckProgress(state, deck).percent < 100 && sittings++ < 100) {
       const session = buildSession({ state, deck, today: day, random: () => (sittings * 7919 % 101) / 101 })
       expect(session.tasks.length).toBeLessThan(55)
       for (const task of session.tasks) if (task.kind === 'move') state = gradeItem(state, task.id, true, day)
       day = addDays(day, 1)
     }
-    expect(sittings).toBeLessThan(75)
+    expect(sittings).toBeLessThan(95)
   })
 })

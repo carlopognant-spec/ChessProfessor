@@ -13,6 +13,7 @@ import {OPENING_JOURNEYS,familyJourneys} from '../lib/openingJourneys.js'
 import OpeningCourses from './OpeningCourses.jsx'
 import MyOpenings from '../study/myOpenings.jsx'
 import RecallStudy from '../study/RecallStudy.jsx'
+import {RECALL_LINES} from '../data/recallLines.js'
 import practicalCases from '../lib/openingPracticalLibrary.js'
 import {defaultSide,isRecallCourse,isRecallFamily} from '../lib/recall.js'
 import {DIAGNOSTICS} from '../lib/diagnostics.js'
@@ -182,7 +183,7 @@ export default function OpeningLibrary({workspace,trainingRequest,onTrainingHand
       setSide(trainingRequest.side);setCourseFamily(trainingRequest.family);setScreen('courses');onTrainingHandled(true);return
     }
     const targeted=workspace.targetedCourses.find(item=>item.id===trainingRequest.courseId)
-    const course=targeted??srsCourses.find(item=>item.id===trainingRequest.courseId)
+    const course=targeted??srsCourses.find(item=>item.id===trainingRequest.courseId)??RECALL_LINES.find(item=>item.id===trainingRequest.courseId)
     const color=trainingRequest.side??course?.exerciseSide??'w'
     if(isRecallCourse(course)){openRecall(course,color,trainingRequest.startPly);onTrainingHandled(true);return}
     const start=targeted?{side:course.exerciseSide,startPly:course.startIndex}
