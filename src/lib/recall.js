@@ -102,6 +102,11 @@ export function importCompletedLines(state, attempts, today = localDay()) {
   return imported.length === state.imported.length ? state : { ...state, items, imported }
 }
 
+/** Mistakes punished without help. They live next to the reviews, so they are saved and copied together. */
+export const markPunished = (state, id, today = localDay()) => ({ ...state, punished: { ...state.punished, [id]: today } })
+/** The ones still to punish come first, then the ones punished longest ago. */
+export const mistakesToPlay = (state, rows, limit = 5) => [...rows].sort((a, b) => (state.punished?.[a.id] ?? '').localeCompare(state.punished?.[b.id] ?? '')).slice(0, limit)
+
 export const dueItems = (state, deck, today = localDay()) => [...deck.items.values()].filter(item => state.items[item.id]?.due <= today)
   .sort((a, b) => state.items[a.id].due.localeCompare(state.items[b.id].due))
 // Only the openings already begun: preparing all of them would slow the pages down.

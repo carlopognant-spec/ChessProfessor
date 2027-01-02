@@ -5,10 +5,12 @@ import './study.css'
 import MoveSound from '../components/MoveSound.jsx'
 import { boardSquares } from '../lib/boardTheme.js'
 import { localDay } from '../lib/openingSrs.js'
-import { addDays, dueItems, gameMisses, gradeItem, lineProgress, noteGameMiss, recallDeck, updateRecall } from '../lib/recall.js'
+import { addDays, defaultSide, dueItems, gameMisses, gradeItem, lineProgress, markPunished, mistakesToPlay, noteGameMiss, recallDeck, updateRecall } from '../lib/recall.js'
 import { answerTask, buildSession, forkView, missFork, nextCourse, nextTask, showAnswer } from '../lib/recallSession.js'
 import { readStudyData } from '../lib/studyProgress.js'
 import { familyTitle, moveLabel, positionAfter } from '../lib/studyCatalog.js'
+import { mistakesOf } from '../data/recallMistakes.js'
+import PunishMistake from './PunishMistake.jsx'
 import { MiniBoard, ProgressBar } from './shared.jsx'
 import { useMyOpenings } from './myOpenings.jsx'
 
@@ -22,17 +24,18 @@ export default function RecallStudy({ family, side, onSide, workspace, request, 
   const deck = useMemo(() => recallDeck(family, side), [family, side])
   const [recall, setRecall] = useState(() => readStudyData().recall)
   const [saved, setSaved] = useState(true)
-  const [session, setSession] = useState(null)
+  const [session, setSession] = useState(null), [punishing, setPunishing] = useState(null)
   const { report, loading } = useMyOpenings(workspace)
   const today = localDay()
   useEffect(() => { if (active) setRecall(readStudyData().recall) }, [active])
-  useEffect(() => { window.scrollTo(0, 0) }, [Boolean(session)])
+  useEffect(() => { window.scrollTo(0, 0) }, [Boolean(session), Boolean(punishing)])
 
   const begin = options => setSession(buildSession({ state: recall, deck, exits: report.exits, today, ...options }))
   const handled = useRef(null)
   useEffect(() => {
     if (!request || loading || handled.current === request.id) return
     handled.current = request.id
+    setPunishing(null)
     if (request.startPly > 1) begin({ focus: { courseId: request.courseId, ply: request.startPly } })
     else if (request.courseId) begin({ courseId: request.courseId })
     else if (request.start) begin({ reviewOnly: true })
@@ -50,6 +53,10 @@ export default function RecallStudy({ family, side, onSide, workspace, request, 
       : <Summary deck={deck} session={session} recall={recall} onAgain={() => begin({})} onExit={() => setSession(null)} />}
   </main>
 
+  if (punishing) return <main className="study-page">{warning}<PunishMistake rows={punishing} side={side} titleOf={id => deck.course(id).title}
+    onSolved={id => record(state => markPunished(state, id))} onExit={() => setPunishing(null)} /></main>
+
+  const mistakes = side === defaultSide(family) ? mistakesOf(family) : [], punished = mistakes.filter(row => recall.punished?.[row.id]).length
   const due = dueItems(recall, deck, today), misses = gameMisses(recall, deck, report.exits), next = nextCourse(recall, deck)
   const reviews = new Set([...due.map(item => item.id), ...misses.map(row => row.item.id)]).size
   return <main className="study-page">{warning}
@@ -67,6 +74,10 @@ export default function RecallStudy({ family, side, onSide, workspace, request, 
         <div className="study-actions"><button type="button" className="primary" onClick={() => begin({})}>Comincia</button>
           {reviews > 0 && <button type="button" onClick={() => begin({ reviewOnly: true })}>Solo ripasso</button>}</div></div>
     </section>
+    {mistakes.length > 0 && <section className="study-card recall-punish" aria-labelledby="recall-punish">
+      <div><h2 id="recall-punish">Punisci l’errore</h2><p>{side === 'b' ? 'Il Bianco' : 'Il Nero'} sbaglia in apertura: trova la mossa che ne approfitta.</p>
+        <ProgressBar percent={Math.round(100 * punished / mistakes.length)} label="Errori puniti" /><small>{punished} su {mistakes.length} puniti senza aiuto</small></div>
+      <button type="button" onClick={() => setPunishing(mistakesToPlay(recall, mistakes))}>Trova gli errori</button></section>}
     {misses.length > 0 && <section aria-labelledby="recall-games"><h2 id="recall-games">Dalle tue partite</h2>
       <p>Qui non hai giocato la mossa del corso. Queste posizioni entrano da sole nel ripasso.</p>
       <ul className="study-card study-list">{misses.slice(0, 5).map(({ item, played, games }) => <li className="study-row" key={item.id}>

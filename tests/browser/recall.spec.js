@@ -186,3 +186,47 @@ test('every opening uses the same method, from its own side', async ({ page }) =
   }
   expect(errors).toEqual([])
 })
+
+for (const [device, width, family] of [['computer', 1366, 'caro'], ['telefono', 390, 'english']]) test(`${device}: punishes the opponent's mistakes in ${family}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const { mistakesOf } = await import('../../src/data/recallMistakes.js')
+  const rows = mistakesOf(family), panel = page.getByRole('region', { name: 'Punisci l’errore' }), board = page.locator('.study-play-board[data-position]')
+  const turn = (await import('../../src/lib/recall.js')).defaultSide(family)
+  const play = async san => {
+    await expect.poll(async () => new Chess(await board.getAttribute('data-position')).turn()).toBe(turn)
+    const move = new Chess(await board.getAttribute('data-position')).move(san)
+    await page.locator(`#punish-board-square-${move.from}`).click(); await page.locator(`#punish-board-square-${move.to}`).click()
+  }
+  await page.goto(url + '#aperture')
+  await page.locator(`[data-family="${family}"]`).click()
+  await expect(panel).toContainText(`0 su ${rows.length} puniti`)
+  await shot(page, `${device}-punisci-inizio`)
+  await panel.getByRole('button', { name: 'Trova gli errori' }).click()
+  for (const [index, row] of rows.slice(0, 5).entries()) {
+    await expect(panel.getByRole('heading')).toHaveText('È un errore. Come lo punisci?')
+    if (index === 0) await shot(page, `${device}-punisci-errore`)
+    if (index === 1) { // A wrong try and two hints: this one is not counted.
+      await play(turn === 'b' ? 'a6' : 'a3')
+      await expect(panel).toContainText('non basta')
+      await panel.getByRole('button', { name: 'Un indizio' }).click()
+      await panel.getByRole('button', { name: 'Mostra la mossa' }).click()
+      await shot(page, `${device}-punisci-aiuto`)
+    }
+    for (let i = 0; i < row.answer.length; i += 2) {
+      if (i) await expect(panel.getByRole('heading')).toHaveText('E adesso?')
+      await play(row.answer[i])
+    }
+    await expect(panel).toContainText(row.why)
+    if (index === 1) await shot(page, `${device}-punisci-perche`)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await panel.getByRole('button', { name: 'Avanti' }).click()
+  }
+  await expect(page.getByText('Ne hai puniti 4 su 5 senza aiuto.')).toBeVisible()
+  await page.getByRole('button', { name: 'Ho finito' }).click()
+  await page.reload()
+  await page.locator(`[data-family="${family}"]`).click()
+  await expect(panel).toContainText(`4 su ${rows.length} puniti`)
+  expect(errors).toEqual([])
+})

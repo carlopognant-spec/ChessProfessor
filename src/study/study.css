@@ -95,6 +95,9 @@
 .recall-side details { margin-top: 1rem; color: var(--text-dim); font-size: .9rem; }
 .recall-side summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .recall-type { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; margin-bottom: .7rem; }
+.recall-punish { display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; align-items: center; justify-content: space-between; }
+.recall-punish > div { flex: 1 1 260px; }
+.recall-punish small { color: var(--text-dim); }
 .recall-summary { max-width: 640px; }
 .recall-summary h1 { margin-bottom: .8rem; }
 @media (max-width: 760px) {
